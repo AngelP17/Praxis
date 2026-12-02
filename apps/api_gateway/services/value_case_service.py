@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import sys
 import uuid
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 
 import yaml
@@ -210,7 +210,7 @@ class ValueCaseService:
             "value_case_id": value_case_id,
             "estimated_annual_value": computed["estimated_annual_value"],
             "confidence": computed["confidence"],
-            "updated_at": datetime.utcnow().isoformat(),
+            "updated_at": datetime.now(UTC).replace(tzinfo=None).isoformat(),
         }
 
     def get_executive_summary(self, value_case_id: str) -> dict:

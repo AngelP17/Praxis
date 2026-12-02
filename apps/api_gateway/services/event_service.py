@@ -1,10 +1,14 @@
 import json
+import logging
 from datetime import UTC
 
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from apps.api_gateway.services.operational_intelligence import fetch_ticket_row
+
+
+logger = logging.getLogger(__name__)
 
 
 def _json_serialize(obj: object) -> str:
@@ -164,7 +168,7 @@ class EventService:
         event_id = payload.get("event_id") or f"evt_{uuid.uuid4().hex[:12]}"
         occurred_at = payload.get("occurred_at")
         if isinstance(occurred_at, str):
-            occurred_at = datetime.fromisoformat(occurred_at.replace("Z", "+00:00"))
+            occurred_at = datetime.fromisoformat(occurred_at)
         else:
             occurred_at = datetime.now(UTC)
 
@@ -220,7 +224,7 @@ class EventService:
                 "payload": payload.get("payload", {})
             })
         except Exception:
-            pass
+            logger.exception("Failed to publish ingested event side effects")
         return {"event_id": event_id, "status": "ingested"}
 
     def _normalize_payload(self, payload: dict[str, object]) -> dict[str, object]:
