@@ -5,7 +5,7 @@ on:
     paths: ['.github/workflows/ruff-remediation-candidate.yml']
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   candidate:
     runs-on: ubuntu-24.04
@@ -32,3 +32,14 @@ jobs:
           name: ruff-safe-remediation
           path: remediation/
           if-no-files-found: error
+      - name: Commit safe changes only to remediation branch
+        if: github.event_name == 'push' && github.ref == 'refs/heads/chatgpt/ruff-safe-remediation'
+        run: |
+          test "$(git branch --show-current)" = chatgpt/ruff-safe-remediation
+          git add -- apps packages services
+          git diff --cached --check
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Apply Ruff safe fixes without suppressing rules'
+          git push origin HEAD:refs/heads/chatgpt/ruff-safe-remediation
