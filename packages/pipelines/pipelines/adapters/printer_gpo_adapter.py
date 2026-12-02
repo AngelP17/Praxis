@@ -1,9 +1,11 @@
+from typing import ClassVar
+
 from .base import BaseAdapter
 
 
 class PrinterGPOAdapter(BaseAdapter):
     adapter_name = "printer-gpo"
-    supported_formats = ["application/json", "json", "jsonl"]
+    supported_formats: ClassVar[list[str]] = ["application/json", "json", "jsonl"]
 
     def parse(self, raw_data: str) -> list[dict]:
         import json

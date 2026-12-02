@@ -97,5 +97,5 @@ def _parse_date(value) -> datetime:
         return value
     try:
         return datetime.strptime(str(value), "%Y-%m-%d")
-    except Exception:
+    except (TypeError, ValueError):
         return datetime.now()

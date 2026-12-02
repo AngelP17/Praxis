@@ -114,9 +114,9 @@ async def instrument_requests(request, call_next):
     try:
         response = await call_next(request)
         status = response.status_code
-    except Exception as e:
+    except Exception:
         status = 500
-        raise e
+        raise
     finally:
         duration = time.time() - start
         REQUEST_COUNT.labels(method=method, endpoint=endpoint, status=status).inc()

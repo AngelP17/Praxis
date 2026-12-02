@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import UTC, datetime
 
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -342,5 +342,5 @@ class IncidentService:
             "events_count": len(events),
             "decisions_count": len(decisions),
             "tickets_count": len(tickets),
-            "generated_at": datetime.utcnow().isoformat(),
+            "generated_at": datetime.now(UTC).replace(tzinfo=None).isoformat(),
         }

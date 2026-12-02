@@ -1,12 +1,15 @@
 """Floci state store — DynamoDB operational state persistence with streaming support."""
 
 import json
+import logging
 import threading
 from collections.abc import Callable
 from datetime import UTC, datetime
 from typing import Any
 
 from .floci_client import FlociClient
+
+logger = logging.getLogger(__name__)
 
 
 class FlociStateStore:
@@ -85,6 +88,7 @@ class FlociStateStore:
                 "stream_arn": self._stream_arn,
             }
         except Exception as e:
+            logger.exception("Failed to enable DynamoDB streams")
             self.client.cw.log_error("dynamodb_streams/enable_failed")
             return {"status": "error", "error": str(e)}
 
@@ -107,7 +111,7 @@ class FlociStateStore:
             try:
                 listener(run_id, status, metadata)
             except Exception:
-                pass
+                logger.exception("DynamoDB state listener failed")
 
     def start_stream_poller(self, interval: float = 5.0) -> threading.Thread:
         """Start a background thread that polls for DynamoDB changes.
@@ -133,7 +137,7 @@ class FlociStateStore:
                             "metadata": meta,
                         }
                 except Exception:
-                    pass
+                    logger.exception("DynamoDB state polling failed")
                 threading.Event().wait(interval)
 
         self._polling = True

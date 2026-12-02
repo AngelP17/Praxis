@@ -47,7 +47,7 @@ class CloudWatchMiddleware(BaseHTTPMiddleware):
                         ],
                     )
                 except Exception:
-                    pass
+                    logger.exception("CloudWatch request log delivery failed")
 
             print(json.dumps(log_entry))
             return response

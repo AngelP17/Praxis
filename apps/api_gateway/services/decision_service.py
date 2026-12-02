@@ -1,4 +1,5 @@
 import json
+import logging
 from dataclasses import asdict
 from datetime import UTC, datetime
 
@@ -16,6 +17,8 @@ from apps.api_gateway.services.operational_intelligence import (
     fetch_ticket_row,
 )
 from infrastructure.db.models.outbox_message import OutboxMessage
+
+logger = logging.getLogger(__name__)
 
 EVENT_POLICY = {
     "version": "operational-resilience-v1",
@@ -520,7 +523,7 @@ class DecisionService:
                 "decision_ts": decision_ts,
             })
         except Exception:
-            pass
+            logger.exception("Failed to publish decision side effects")
         return {
             "id": decision_id,
             "event_id": event_id,

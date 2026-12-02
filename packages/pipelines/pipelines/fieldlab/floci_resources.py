@@ -1,6 +1,12 @@
 """Floci resources — provision and verify local AWS resources."""
 
+import logging
+
+from botocore.exceptions import BotoCoreError, ClientError
+
 from .floci_client import FlociClient
+
+logger = logging.getLogger(__name__)
 
 QUEUES = {
     "praxis-incident-events": {},
@@ -55,7 +61,8 @@ class FlociResources:
                 self._report.append({"type": "sqs", "name": name, "status": "created"})
             except self.client.sqs.exceptions.QueueNameExists:
                 self._report.append({"type": "sqs", "name": name, "status": "exists"})
-            except Exception as e:
+            except (BotoCoreError, ClientError, OSError) as e:
+                logger.exception("Failed to provision SQS queue %s", name)
                 self._report.append(
                     {"type": "sqs", "name": name, "status": "error", "error": str(e)}
                 )
@@ -67,11 +74,12 @@ class FlociResources:
                 self._report.append({"type": "s3", "name": name, "status": "created"})
             except self.client.s3.exceptions.BucketAlreadyExists:
                 self._report.append({"type": "s3", "name": name, "status": "exists"})
-            except Exception as e:
+            except (BotoCoreError, ClientError, OSError) as e:
                 # LocalStack/Floci may return different error shape
                 if "BucketAlreadyExists" in str(e) or "already exists" in str(e):
                     self._report.append({"type": "s3", "name": name, "status": "exists"})
                 else:
+                    logger.exception("Failed to provision S3 bucket %s", name)
                     self._report.append(
                         {"type": "s3", "name": name, "status": "error", "error": str(e)}
                     )
@@ -83,10 +91,11 @@ class FlociResources:
                 self._report.append({"type": "dynamodb", "name": name, "status": "created"})
             except self.client.dynamodb.exceptions.ResourceInUseException:
                 self._report.append({"type": "dynamodb", "name": name, "status": "exists"})
-            except Exception as e:
+            except (BotoCoreError, ClientError, OSError) as e:
                 if "already exists" in str(e) or "ResourceInUse" in str(e):
                     self._report.append({"type": "dynamodb", "name": name, "status": "exists"})
                 else:
+                    logger.exception("Failed to provision DynamoDB table %s", name)
                     self._report.append(
                         {"type": "dynamodb", "name": name, "status": "error", "error": str(e)}
                     )
@@ -96,10 +105,11 @@ class FlociResources:
             try:
                 self.client.events.create_event_bus(Name=name)
                 self._report.append({"type": "eventbridge", "name": name, "status": "created"})
-            except Exception as e:
+            except (BotoCoreError, ClientError, OSError) as e:
                 if "already exists" in str(e) or "EventBusAlreadyExists" in str(e):
                     self._report.append({"type": "eventbridge", "name": name, "status": "exists"})
                 else:
+                    logger.exception("Failed to provision EventBridge bus %s", name)
                     self._report.append(
                         {"type": "eventbridge", "name": name, "status": "error", "error": str(e)}
                     )

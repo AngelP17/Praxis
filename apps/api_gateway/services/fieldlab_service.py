@@ -1,4 +1,5 @@
 import json
+import logging
 import time
 import uuid
 from datetime import UTC, datetime
@@ -16,6 +17,8 @@ from pipelines.fieldlab import (
 from sqlalchemy.orm import Session
 
 from apps.api_gateway.config import settings
+
+logger = logging.getLogger(__name__)
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -99,6 +102,7 @@ def _floci_is_available(endpoint_url: str = "http://localhost:4566") -> bool:
         health = floci.healthcheck()
         _FLOCI_CACHE["available"] = health.get("status") == "ok"
     except Exception:
+        logger.exception("Floci availability probe failed")
         _FLOCI_CACHE["available"] = False
     return bool(_FLOCI_CACHE["available"])
 
@@ -145,7 +149,7 @@ class FieldLabService:
                 self.store.write_run_state(run_id, pack_id, "created", profile)
                 self.bus.run_started(run_id, pack_id)
             except Exception:
-                pass
+                logger.exception("FieldLab failed to persist newly created run; using memory fallback")
 
         return {
             "run_id": run_id,
@@ -176,7 +180,7 @@ class FieldLabService:
                     for i in dynamo_items
                 ]
             except Exception:
-                pass
+                logger.exception("FieldLab failed to list persisted runs; using memory fallback")
         return [
             {
                 "run_id": item["run_id"],
@@ -201,7 +205,7 @@ class FieldLabService:
                 if dynamo_item:
                     item = dynamo_item
             except Exception:
-                pass
+                logger.exception("FieldLab failed to read persisted run; using memory fallback")
         if item:
             return {
                 "run_id": item["run_id"],
@@ -248,7 +252,7 @@ class FieldLabService:
                 )
                 return result
             except Exception:
-                pass
+                logger.exception("FieldLab failed to ingest events through Floci; using memory fallback")
         return {
             "sqs": len(events),
             "s3": {"key": f"runs/{run_id}/events.jsonl"},
@@ -332,7 +336,7 @@ class FieldLabService:
                     "estimated_annual_value": proof["value_case"]["estimated_annual_value"],
                 }
             except Exception:
-                pass
+                logger.exception("FieldLab failed to execute Floci workflow; using local compute fallback")
 
         # Fallback to local FastAPI compute
         proof = self._build_run_proof(run_id)
@@ -362,7 +366,7 @@ class FieldLabService:
                     },
                 )
             except Exception:
-                pass
+                logger.exception("FieldLab failed to persist locally computed proof state")
         return {
             "run_id": run_id,
             "status": "executed",
@@ -449,7 +453,7 @@ class FieldLabService:
             try:
                 self.store.update_run_status(run_id, "action_captured", metadata)
             except Exception:
-                pass
+                logger.exception("FieldLab failed to persist captured action state")
         proof = self._build_run_proof(run_id)
         return {
             "run_id": run_id,
@@ -470,7 +474,7 @@ class FieldLabService:
                     "proof_available": replay is not None,
                 }
             except Exception:
-                pass
+                logger.exception("FieldLab failed to read persisted replay; using memory fallback")
         return {
             "run_id": run_id,
             "decisions": [],
@@ -511,7 +515,7 @@ class FieldLabService:
                 self.store.update_run_status(run_id, "proof_emitted", {"proof_hash": proof_hash})
                 return result
             except Exception:
-                pass
+                logger.exception("FieldLab failed to publish completed proof; using memory fallback")
         return {"run_id": run_id, "status": "proof_emitted", "stored": "memory_only"}
 
     def _build_run_proof(self, run_id: str) -> dict:
