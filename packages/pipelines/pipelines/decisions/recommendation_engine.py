@@ -4,9 +4,8 @@ Returns 3-5 recommendations with confidence and rationale.
 """
 
 from dataclasses import dataclass
-from typing import Optional
 
-from domain.enums import RootCauseClass, RiskLevel, ActionType
+from domain.enums import ActionType, RiskLevel, RootCauseClass
 from pipelines.decisions.root_cause_rules import suggest_runbook
 
 
@@ -19,7 +18,7 @@ class Recommendation:
     risk_level: str
     confidence: float
     expected_benefit: str
-    recommended_runbook_id: Optional[str] = None
+    recommended_runbook_id: str | None = None
 
 
 def generate_recommendations(

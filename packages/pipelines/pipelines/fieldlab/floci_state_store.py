@@ -2,8 +2,9 @@
 
 import json
 import threading
-from datetime import datetime, timezone
-from typing import Any, Callable
+from collections.abc import Callable
+from datetime import UTC, datetime
+from typing import Any
 
 from .floci_client import FlociClient
 
@@ -27,7 +28,7 @@ class FlociStateStore:
             "run_id": run_id,
             "pack_id": pack_id,
             "status": status,
-            "updated_at": datetime.now(timezone.utc).isoformat(),
+            "updated_at": datetime.now(UTC).isoformat(),
             "metadata": json.dumps(metadata or {}),
         }
         self.table.put_item(Item=item)
@@ -48,7 +49,7 @@ class FlociStateStore:
         return items
 
     def update_run_status(self, run_id: str, status: str, metadata: dict | None = None) -> dict:
-        updates = {"status": status, "updated_at": datetime.now(timezone.utc).isoformat()}
+        updates = {"status": status, "updated_at": datetime.now(UTC).isoformat()}
         if metadata:
             updates["metadata"] = json.dumps(metadata)
         self.table.update_item(

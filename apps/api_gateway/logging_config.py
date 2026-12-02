@@ -1,6 +1,7 @@
-import structlog
 import logging
 import sys
+
+import structlog
 
 from apps.api_gateway.config import settings
 
