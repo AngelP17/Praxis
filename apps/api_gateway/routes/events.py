@@ -1,11 +1,12 @@
-from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.orm import Session
-from sse_starlette.sse import EventSourceResponse
 import asyncio
 import json
 
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.orm import Session
+from sse_starlette.sse import EventSourceResponse
+
 from apps.api_gateway.deps import get_db
-from apps.api_gateway.schemas.event import OperationalEventIngest, OperationalEventBatch
+from apps.api_gateway.schemas.event import OperationalEventBatch, OperationalEventIngest
 from apps.api_gateway.services.decision_service import DecisionService
 from apps.api_gateway.services.event_service import EventService
 

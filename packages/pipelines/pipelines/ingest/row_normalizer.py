@@ -8,7 +8,6 @@ from dataclasses import dataclass
 from domain.enums import TicketStatus
 from pipelines.ingest.excel_loader import NormalizedTicket
 
-
 STATUS_MAP = {
     "open": TicketStatus.OPEN,
     "in progress": TicketStatus.IN_PROGRESS,

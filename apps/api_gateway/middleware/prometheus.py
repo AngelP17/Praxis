@@ -1,7 +1,8 @@
 import time
-from starlette.middleware.base import BaseHTTPMiddleware
+
 from fastapi import Request
 from prometheus_client import Counter, Histogram
+from starlette.middleware.base import BaseHTTPMiddleware
 
 # Initialize Prometheus metrics
 REQUEST_COUNT = Counter(

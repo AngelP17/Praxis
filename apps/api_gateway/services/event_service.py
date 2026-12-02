@@ -1,4 +1,5 @@
 import json
+from datetime import UTC
 
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -156,8 +157,8 @@ class EventService:
         }
 
     def ingest_event(self, payload: dict[str, object]) -> dict[str, object]:
-        from datetime import datetime, timezone
         import uuid
+        from datetime import datetime
 
         payload = self._normalize_cloudevent(payload)
         event_id = payload.get("event_id") or f"evt_{uuid.uuid4().hex[:12]}"
@@ -165,7 +166,7 @@ class EventService:
         if isinstance(occurred_at, str):
             occurred_at = datetime.fromisoformat(occurred_at.replace("Z", "+00:00"))
         else:
-            occurred_at = datetime.now(timezone.utc)
+            occurred_at = datetime.now(UTC)
 
         self.db.execute(
             text(

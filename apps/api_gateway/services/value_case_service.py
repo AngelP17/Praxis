@@ -2,19 +2,20 @@ from __future__ import annotations
 
 import sys
 import uuid
-import yaml
 from datetime import datetime
 from pathlib import Path
+
+import yaml
 from sqlalchemy.orm import Session
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "packages" / "astraea-core"))
 
-from astraea.praxis.roi_calculator import RoiCalculator  # noqa: E402
-from astraea.praxis.use_case_score import UseCaseScorer  # noqa: E402
-from astraea.praxis.expansion_graph import ExpansionGraph  # noqa: E402
+from astraea.praxis.expansion_graph import ExpansionGraph
+from astraea.praxis.roi_calculator import RoiCalculator
+from astraea.praxis.use_case_score import UseCaseScorer
 
-from infrastructure.db.models.value_case import ValueCase  # noqa: E402
+from infrastructure.db.models.value_case import ValueCase
 
 PACKS_DIR = ROOT / "solution-packs"
 DEMO_PACK_IDS = [

@@ -18,8 +18,8 @@ from typing import Any
 from jsonschema import Draft202012Validator
 
 try:
-    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
     from cryptography.exceptions import InvalidSignature
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
     HAS_CRYPTOGRAPHY = True
 except ImportError:
