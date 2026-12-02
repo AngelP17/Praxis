@@ -1,0 +1,34 @@
+name: Ruff safe remediation candidate
+on:
+  push:
+    branches: [chatgpt/ruff-safe-remediation]
+    paths: ['.github/workflows/ruff-remediation-candidate.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install ruff==0.17.6
+      - name: Generate safe fixes only
+        run: |
+          mkdir -p remediation
+          code=0
+          ruff check apps packages services --fix --output-format json > remediation/remaining.json || code=$?
+          if [ "$code" -gt 1 ]; then exit "$code"; fi
+          git diff --check
+          git diff -- apps packages services > remediation/ruff-safe.patch
+          echo 'PRAXIS_PATCH_BEGIN'
+          cat remediation/ruff-safe.patch
+          echo 'PRAXIS_PATCH_END'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ruff-safe-remediation
+          path: remediation/
+          if-no-files-found: error
