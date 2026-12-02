@@ -2,12 +2,11 @@
 Incident Clustering: Groups related tickets into incidents.
 """
 
-from typing import Optional
 
 from apps.api_gateway.services.operational_intelligence import synthesize_incidents
 
 
-def find_or_create_incident(ticket_ids: list[int]) -> Optional[int]:
+def find_or_create_incident(ticket_ids: list[int]) -> int | None:
     """
     Given a list of ticket IDs, find an existing incident or create a new one.
     Returns incident_id.

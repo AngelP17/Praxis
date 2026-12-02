@@ -4,9 +4,6 @@ from collections import Counter
 from datetime import UTC, date, datetime
 from typing import Any
 
-from sqlalchemy import text
-from sqlalchemy.orm import Session
-
 from domain.policies import CLUSTERING_THRESHOLDS, SLATargetHours
 from pipelines.decisions.recommendation_engine import generate_recommendations
 from pipelines.decisions.root_cause_rules import (
@@ -23,14 +20,16 @@ from pipelines.decisions.scoring import (
     severity_from_priority,
 )
 from pipelines.ingest.thread_cleaner import (
-    clean_text,
     clean_assignee,
     clean_site_id,
+    clean_text,
     extract_clean_summary,
     normalize_category,
     normalize_priority,
     normalize_status,
 )
+from sqlalchemy import text
+from sqlalchemy.orm import Session
 
 
 def fetch_ticket_row(db: Session, ticket_id: str) -> dict[str, Any] | None:

@@ -9,8 +9,8 @@ from .printer_gpo_adapter import PrinterGPOAdapter
 __all__ = [
     "BaseAdapter",
     "CSVTicketAdapter",
-    "EmailSecurityAdapter",
     "ERPAccessAdapter",
+    "EmailSecurityAdapter",
     "K8sAlertAdapter",
     "MachineTelemetryAdapter",
     "PrinterGPOAdapter",

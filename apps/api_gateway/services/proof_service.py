@@ -1,11 +1,9 @@
+import json
 from pathlib import Path
 from typing import Any
-import json
-
-from sqlalchemy.orm import Session
 
 from astraea.praxis import PraxisProofBuilder, PraxisProofVerifier, ProofInputs
-
+from sqlalchemy.orm import Session
 
 ROOT = Path(__file__).resolve().parents[3]
 

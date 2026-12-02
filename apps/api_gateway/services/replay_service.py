@@ -1,13 +1,13 @@
 from __future__ import annotations
 
+from domain.hashing import scenario_replay_hash
+from domain.scenarios import Scenario, get_scenario_by_external_id
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from apps.api_gateway.services.decision_service import DecisionService
 from apps.api_gateway.services.event_service import EventService
 from apps.api_gateway.services.operational_intelligence import fetch_similar_cases, fetch_ticket_row
-from domain.hashing import scenario_replay_hash
-from domain.scenarios import Scenario, get_scenario_by_external_id
 
 
 class ReplayService:

@@ -13,9 +13,10 @@ SRE Concepts Demonstrated:
 - Chaos engineering hooks
 """
 
-import time
 import random
+import time
 from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -25,12 +26,12 @@ try:
 except ImportError:  # pragma: no cover - supports direct local uvicorn execution.
     from platform_api import router as platform_router
 from prometheus_client import (
-    Counter,
-    Histogram,
-    Gauge,
-    generate_latest,
     CONTENT_TYPE_LATEST,
     REGISTRY,
+    Counter,
+    Gauge,
+    Histogram,
+    generate_latest,
 )
 
 # ============================================================================

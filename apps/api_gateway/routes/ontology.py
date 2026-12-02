@@ -1,16 +1,17 @@
 from fastapi import APIRouter, Depends
+
 from apps.api_gateway.deps import get_db
-from apps.api_gateway.services.ontology_service import OntologyService
 from apps.api_gateway.schemas.ontology import (
-    OntologyCompileRequest,
-    OntologyCompileResponse,
-    OntologyObjectList,
-    OntologyObjectDetail,
-    OntologyLinkList,
     OntologyActionList,
     OntologyActionSimulateRequest,
     OntologyActionSimulateResponse,
+    OntologyCompileRequest,
+    OntologyCompileResponse,
+    OntologyLinkList,
+    OntologyObjectDetail,
+    OntologyObjectList,
 )
+from apps.api_gateway.services.ontology_service import OntologyService
 
 router = APIRouter()
 

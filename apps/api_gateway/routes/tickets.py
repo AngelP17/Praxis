@@ -1,4 +1,3 @@
-from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
@@ -10,7 +9,7 @@ from apps.api_gateway.schemas.management import (
     TicketMoveRequest,
     TicketUpdateRequest,
 )
-from apps.api_gateway.schemas.ticket import TicketResponse, TicketDetailResponse
+from apps.api_gateway.schemas.ticket import TicketDetailResponse, TicketResponse
 from apps.api_gateway.security import require_ticket_write
 from apps.api_gateway.services.ticket_service import TicketService
 
@@ -20,10 +19,10 @@ router = APIRouter()
 @router.get("/", response_model=list[TicketResponse], include_in_schema=False)
 @router.get("", response_model=list[TicketResponse])
 def list_tickets(
-    status: Optional[str] = Query(None),
-    priority: Optional[str] = Query(None),
-    category: Optional[str] = Query(None),
-    assignee: Optional[str] = Query(None),
+    status: str | None = Query(None),
+    priority: str | None = Query(None),
+    category: str | None = Query(None),
+    assignee: str | None = Query(None),
     ranking: bool = Query(False),
     limit: int = Query(50, ge=1, le=500),
     offset: int = Query(0, ge=0),

@@ -1,8 +1,7 @@
-from fastapi import APIRouter, Depends, HTTPException
 import httpx
+from fastapi import APIRouter, Depends, HTTPException
 
 from apps.api_gateway.security import require_admin_gated
-
 
 router = APIRouter()
 

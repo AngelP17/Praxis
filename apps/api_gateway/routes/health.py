@@ -62,5 +62,5 @@ async def floci_health():
             "status": "degraded",
             "version": "2.0.0",
             "database": "connected",
-            "floci": f"unreachable: {str(e)}",
+            "floci": f"unreachable: {e!s}",
         }

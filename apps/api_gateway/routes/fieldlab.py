@@ -1,16 +1,16 @@
 from fastapi import APIRouter, Depends
-from apps.api_gateway.deps import get_db
-from apps.api_gateway.services.fieldlab_service import FieldLabService
-from apps.api_gateway.schemas.fieldlab import (
-    FieldLabActionCapture,
-    FieldLabRunCreate,
-    FieldLabRunResponse,
-    FieldLabEventIngest,
-    FieldLabRunList,
-    FieldLabReplayResponse,
-    ExecutiveReadoutResponse,
-)
 
+from apps.api_gateway.deps import get_db
+from apps.api_gateway.schemas.fieldlab import (
+    ExecutiveReadoutResponse,
+    FieldLabActionCapture,
+    FieldLabEventIngest,
+    FieldLabReplayResponse,
+    FieldLabRunCreate,
+    FieldLabRunList,
+    FieldLabRunResponse,
+)
+from apps.api_gateway.services.fieldlab_service import FieldLabService
 
 router = APIRouter()
 
