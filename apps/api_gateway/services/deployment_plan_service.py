@@ -1,5 +1,5 @@
 import uuid
-from datetime import datetime
+from datetime import UTC, datetime
 
 from sqlalchemy.orm import Session
 
@@ -66,7 +66,7 @@ class DeploymentPlanService:
             value_case_id=payload.get("value_case_id"),
             phases_json=self._generate_phases(timeline_weeks),
             timeline_weeks=timeline_weeks,
-            created_at=datetime.utcnow(),
+            created_at=datetime.now(UTC),
         )
         self.db.add(row)
         self.db.commit()
@@ -88,7 +88,7 @@ class DeploymentPlanService:
             value_case_id=None if pack_id == "unknown" else f"vc_demo_{pack_id}",
             phases_json=self._generate_phases(8),
             timeline_weeks=8,
-            created_at=datetime.utcnow(),
+            created_at=datetime.now(UTC),
         )
         self.db.add(row)
         self.db.commit()

@@ -9,6 +9,9 @@ from apps.api_gateway.schemas.management import (
 from apps.api_gateway.security import get_current_user, require_admin
 from apps.api_gateway.services.auth_service import AuthService
 
+_REQUIRE_ADMIN_DEPENDENCY = Depends(require_admin)
+_GET_CURRENT_USER_DEPENDENCY = Depends(get_current_user)
+
 router = APIRouter()
 
 
@@ -73,12 +76,12 @@ def get_me(authorization: str | None = Header(default=None)):
 
 
 @router.get("/users")
-def list_users(_: dict = Depends(require_admin)):
+def list_users(_: dict = _REQUIRE_ADMIN_DEPENDENCY):
     return AuthService().list_users()
 
 
 @router.post("/users", status_code=201)
-def create_user(body: UserCreateRequest, _: dict = Depends(require_admin)):
+def create_user(body: UserCreateRequest, _: dict = _REQUIRE_ADMIN_DEPENDENCY):
     try:
         return AuthService().create_user(
             username=body.username,
@@ -91,7 +94,7 @@ def create_user(body: UserCreateRequest, _: dict = Depends(require_admin)):
 
 
 @router.put("/users/{username}")
-def update_user(username: str, body: UserUpdateRequest, _: dict = Depends(require_admin)):
+def update_user(username: str, body: UserUpdateRequest, _: dict = _REQUIRE_ADMIN_DEPENDENCY):
     user = AuthService().update_user(
         username=username,
         password=body.password,
@@ -104,7 +107,7 @@ def update_user(username: str, body: UserUpdateRequest, _: dict = Depends(requir
 
 
 @router.delete("/users/{username}")
-def delete_user(username: str, _: dict = Depends(require_admin)):
+def delete_user(username: str, _: dict = _REQUIRE_ADMIN_DEPENDENCY):
     try:
         deleted = AuthService().delete_user(username)
     except ValueError as error:
@@ -117,7 +120,7 @@ def delete_user(username: str, _: dict = Depends(require_admin)):
 @router.post("/change-password")
 def change_password(
     body: ChangePasswordRequest,
-    current_user: dict = Depends(get_current_user),
+    current_user: dict = _GET_CURRENT_USER_DEPENDENCY,
 ):
     try:
         AuthService().change_password(

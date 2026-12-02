@@ -6,6 +6,10 @@ from apps.api_gateway.deps import get_db
 from apps.api_gateway.security import get_current_user, require_ticket_write
 from apps.api_gateway.services.attachment_service import AttachmentService
 
+_GET_DB_DEPENDENCY = Depends(get_db)
+_REQUIRE_TICKET_WRITE_DEPENDENCY = Depends(require_ticket_write)
+_GET_CURRENT_USER_DEPENDENCY = Depends(get_current_user)
+
 router = APIRouter()
 
 
@@ -14,8 +18,8 @@ async def upload_attachment(
     ticket_id: str,
     file: UploadFile,
     comment_id: int | None = Query(default=None),
-    db: Session = Depends(get_db),
-    actor: dict = Depends(require_ticket_write),
+    db: Session = _GET_DB_DEPENDENCY,
+    actor: dict = _REQUIRE_TICKET_WRITE_DEPENDENCY,
 ):
     try:
         attachment = await AttachmentService(db).upload_attachment(
@@ -36,8 +40,8 @@ async def upload_attachment(
 @router.get("/tickets/{ticket_id}/attachments")
 def list_ticket_attachments(
     ticket_id: str,
-    db: Session = Depends(get_db),
-    _: dict = Depends(get_current_user),
+    db: Session = _GET_DB_DEPENDENCY,
+    _: dict = _GET_CURRENT_USER_DEPENDENCY,
 ):
     return AttachmentService(db).list_attachments(ticket_id)
 
@@ -45,8 +49,8 @@ def list_ticket_attachments(
 @router.get("/attachments/{attachment_id}")
 def serve_attachment(
     attachment_id: int,
-    db: Session = Depends(get_db),
-    _: dict = Depends(get_current_user),
+    db: Session = _GET_DB_DEPENDENCY,
+    _: dict = _GET_CURRENT_USER_DEPENDENCY,
 ):
     attachment = AttachmentService(db).get_attachment(attachment_id)
     if attachment is None:
@@ -61,8 +65,8 @@ def serve_attachment(
 @router.delete("/attachments/{attachment_id}")
 def delete_attachment(
     attachment_id: int,
-    db: Session = Depends(get_db),
-    actor: dict = Depends(require_ticket_write),
+    db: Session = _GET_DB_DEPENDENCY,
+    actor: dict = _REQUIRE_TICKET_WRITE_DEPENDENCY,
 ):
     try:
         deleted = AttachmentService(db).delete_attachment(attachment_id, actor)

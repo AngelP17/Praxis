@@ -1,3 +1,4 @@
+import logging
 from datetime import datetime
 from io import BytesIO
 
@@ -8,6 +9,10 @@ from sqlalchemy.orm import Session
 from apps.api_gateway.deps import get_db
 from apps.api_gateway.services.report_service import ReportService
 
+logger = logging.getLogger(__name__)
+
+_GET_DB_DEPENDENCY = Depends(get_db)
+
 router = APIRouter()
 
 
@@ -17,7 +22,7 @@ def get_excel_report(
     date_from: str | None = Query(None),
     date_to: str | None = Query(None),
     incident_id: str | None = Query(None),
-    db: Session = Depends(get_db),
+    db: Session = _GET_DB_DEPENDENCY,
 ):
     try:
         service = ReportService(db)
@@ -42,4 +47,5 @@ def get_excel_report(
     except LookupError as exc:
         raise HTTPException(status_code=404, detail=str(exc))
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Failed to generate report: {e!s}")
+        logger.exception("Failed to generate report")
+        raise HTTPException(status_code=500, detail="Failed to generate report") from e

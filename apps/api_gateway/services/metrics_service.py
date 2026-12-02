@@ -1,4 +1,4 @@
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 
 from domain.policies import SLATargetHours
 from sqlalchemy import text
@@ -73,6 +73,6 @@ def _is_sla_risk(ticket: dict) -> bool:
         except ValueError:
             return False
 
-    elapsed_hours = max((datetime.utcnow().date() - opened_date).days, 0) * 24
+    elapsed_hours = max((datetime.now(UTC).date() - opened_date).days, 0) * 24
     sla_target = SLATargetHours.get(ticket.get("priority") or "Medium", 24.0)
     return elapsed_hours >= sla_target * 0.75

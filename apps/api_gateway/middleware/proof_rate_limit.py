@@ -56,7 +56,7 @@ _rate_limiter = ProofRateLimiter()
 
 
 class ProofRateLimitMiddleware(BaseHTTPMiddleware):
-    MUTATING_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
+    MUTATING_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 
     async def dispatch(self, request: Request, call_next: Callable) -> Response:
         if not request.url.path.startswith("/api/proofs"):

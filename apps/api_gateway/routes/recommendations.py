@@ -5,6 +5,8 @@ from sqlalchemy.orm import Session
 from apps.api_gateway.deps import get_db
 from apps.api_gateway.services.recommendation_service import RecommendationService
 
+_GET_DB_DEPENDENCY = Depends(get_db)
+
 router = APIRouter()
 
 
@@ -25,7 +27,7 @@ class OverrideRequest(BaseModel):
 def accept_recommendation(
     recommendation_id: int,
     body: AcceptRequest,
-    db: Session = Depends(get_db),
+    db: Session = _GET_DB_DEPENDENCY,
 ):
     service = RecommendationService(db)
     result = service.accept_recommendation(recommendation_id, body.note)
@@ -38,7 +40,7 @@ def accept_recommendation(
 def reject_recommendation(
     recommendation_id: int,
     body: RejectRequest,
-    db: Session = Depends(get_db),
+    db: Session = _GET_DB_DEPENDENCY,
 ):
     service = RecommendationService(db)
     result = service.reject_recommendation(recommendation_id, body.reason)
@@ -51,7 +53,7 @@ def reject_recommendation(
 def override_recommendation(
     recommendation_id: int,
     body: OverrideRequest,
-    db: Session = Depends(get_db),
+    db: Session = _GET_DB_DEPENDENCY,
 ):
     service = RecommendationService(db)
     result = service.override_recommendation(

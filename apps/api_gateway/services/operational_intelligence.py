@@ -370,7 +370,7 @@ def _days_open(value: Any, status: str | None) -> int:
             opened = datetime.fromisoformat(str(value)).date()
         except ValueError:
             return 0
-    return max((datetime.utcnow().date() - opened).days, 0)
+    return max((datetime.now(UTC).date() - opened).days, 0)
 
 
 def _compute_business_impact(ticket: dict[str, Any], similar_cases_count: int) -> float:
