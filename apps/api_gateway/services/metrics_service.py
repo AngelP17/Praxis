@@ -1,5 +1,6 @@
 from datetime import date, datetime
 
+from domain.policies import SLATargetHours
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -8,7 +9,6 @@ from apps.api_gateway.services.operational_intelligence import (
     build_ticket_snapshot,
     synthesize_incidents,
 )
-from domain.policies import SLATargetHours
 
 
 class MetricsService:

@@ -3,11 +3,12 @@ Delta Detector: Compares source rows against DB state to find changes.
 Only returns rows that are new or have changed since last ingest.
 """
 
+from collections.abc import Iterator
 from dataclasses import dataclass
-from typing import Iterator
+
+from pipelines.ingest.excel_loader import NormalizedTicket
 
 from infrastructure.db.session import get_db_context
-from pipelines.ingest.excel_loader import NormalizedTicket
 
 
 @dataclass

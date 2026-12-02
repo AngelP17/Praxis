@@ -27,7 +27,7 @@ def create_category(
 ):
     try:
         return CatalogService(db).create_category(body.name, body.color, body.icon)
-    except Exception as error:  # noqa: BLE001
+    except Exception as error:
         raise HTTPException(status_code=400, detail=str(error)) from error
 
 
@@ -69,7 +69,7 @@ def create_label(
 ):
     try:
         return CatalogService(db).create_label(body.name, body.color)
-    except Exception as error:  # noqa: BLE001
+    except Exception as error:
         raise HTTPException(status_code=400, detail=str(error)) from error
 
 

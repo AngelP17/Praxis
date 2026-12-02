@@ -5,7 +5,6 @@ from fastapi import Header, HTTPException
 from apps.api_gateway.config import settings
 from apps.api_gateway.services.auth_service import AuthService
 
-
 CurrentUser = dict[str, str]
 
 # Synthetic identity used when auth enforcement is gated off (non-production).

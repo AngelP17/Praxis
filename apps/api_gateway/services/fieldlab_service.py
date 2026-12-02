@@ -1,22 +1,21 @@
 import json
 import time
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
+from astraea.praxis import ExpansionGraph, PraxisProofBuilder, ProofInputs
 from pipelines.fieldlab import (
-    FlociClient,
-    FlociResources,
-    FlociEventSink,
-    FlociStateStore,
     FlociAuditArchive,
+    FlociClient,
+    FlociEventSink,
+    FlociResources,
+    FlociStateStore,
     FlociWorkflowBus,
 )
 from sqlalchemy.orm import Session
 
 from apps.api_gateway.config import settings
-from astraea.praxis import ExpansionGraph, PraxisProofBuilder, ProofInputs
-
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -137,7 +136,7 @@ class FieldLabService:
             "pack_id": pack_id,
             "status": "created",
             "metadata": profile,
-            "updated_at": datetime.now(timezone.utc).isoformat(),
+            "updated_at": datetime.now(UTC).isoformat(),
         }
 
         if self._floci_available:
@@ -157,7 +156,7 @@ class FieldLabService:
             "started_at": None,
             "completed_at": None,
             "summary_json": None,
-            "created_at": datetime.now(timezone.utc).isoformat(),
+            "created_at": datetime.now(UTC).isoformat(),
         }
 
     def list_runs(self) -> list[dict]:
@@ -226,10 +225,10 @@ class FieldLabService:
             "customer_profile": {},
             "status": "running",
             "floci_endpoint": self.floci_endpoint,
-            "started_at": datetime.now(timezone.utc).isoformat(),
+            "started_at": datetime.now(UTC).isoformat(),
             "completed_at": None,
             "summary_json": None,
-            "created_at": datetime.now(timezone.utc).isoformat(),
+            "created_at": datetime.now(UTC).isoformat(),
         }
 
     def ingest_events(self, run_id: str, events: list[dict]) -> dict:
@@ -239,7 +238,7 @@ class FieldLabService:
             **item,
             "status": "events_ingested",
             "metadata": {**item.get("metadata", {}), "event_count": len(events)},
-            "updated_at": datetime.now(timezone.utc).isoformat(),
+            "updated_at": datetime.now(UTC).isoformat(),
         }
         if self._floci_available:
             try:
@@ -312,7 +311,7 @@ class FieldLabService:
                         "estimated_annual_value": proof["value_case"]["estimated_annual_value"],
                         "proof_hash": proof["proof_hash"],
                     },
-                    "updated_at": datetime.now(timezone.utc).isoformat(),
+                    "updated_at": datetime.now(UTC).isoformat(),
                 }
 
                 # Log to CloudWatch
@@ -348,7 +347,7 @@ class FieldLabService:
                 "estimated_annual_value": proof["value_case"]["estimated_annual_value"],
                 "proof_hash": proof["proof_hash"],
             },
-            "updated_at": datetime.now(timezone.utc).isoformat(),
+            "updated_at": datetime.now(UTC).isoformat(),
         }
         if self._floci_available:
             try:
@@ -435,7 +434,7 @@ class FieldLabService:
             "status": action.get("status", "approved"),
             "actor": action.get("actor", "operator"),
             "note": action.get("note", ""),
-            "captured_at": datetime.now(timezone.utc).isoformat(),
+            "captured_at": datetime.now(UTC).isoformat(),
         }
         _MEMORY_ACTIONS[run_id] = captured
         item = _MEMORY_STORE.get(run_id, {})
@@ -444,7 +443,7 @@ class FieldLabService:
             **item,
             "status": "action_captured",
             "metadata": metadata,
-            "updated_at": datetime.now(timezone.utc).isoformat(),
+            "updated_at": datetime.now(UTC).isoformat(),
         }
         if self._floci_available:
             try:
@@ -467,7 +466,7 @@ class FieldLabService:
                     "run_id": run_id,
                     "decisions": [],
                     "events": [],
-                    "replayed_at": datetime.now(timezone.utc).isoformat(),
+                    "replayed_at": datetime.now(UTC).isoformat(),
                     "proof_available": replay is not None,
                 }
             except Exception:
@@ -476,7 +475,7 @@ class FieldLabService:
             "run_id": run_id,
             "decisions": [],
             "events": [],
-            "replayed_at": datetime.now(timezone.utc).isoformat(),
+            "replayed_at": datetime.now(UTC).isoformat(),
             "proof_available": False,
         }
 
@@ -499,7 +498,7 @@ class FieldLabService:
             "evidence_trust": proof["evidence"]["evidence_trust"],
             "estimated_annual_value": proof["value_case"]["estimated_annual_value"],
             "expansion_opportunities": [item["name"] for item in expansions],
-            "generated_at": datetime.now(timezone.utc).isoformat(),
+            "generated_at": datetime.now(UTC).isoformat(),
         }
 
     def emit_proof(self, run_id: str, proof: dict) -> dict:

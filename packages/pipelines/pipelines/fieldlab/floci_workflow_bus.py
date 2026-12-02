@@ -1,7 +1,7 @@
 """Floci workflow bus — EventBridge routing for FieldLab workflow events."""
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from .floci_client import FlociClient
 
@@ -38,7 +38,7 @@ class FlociWorkflowBus:
             {
                 "run_id": run_id,
                 "pack_id": pack_id,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "timestamp": datetime.now(UTC).isoformat(),
             },
         )
 
@@ -49,7 +49,7 @@ class FlociWorkflowBus:
                 "run_id": run_id,
                 "pack_id": pack_id,
                 "proof_hash": proof_hash,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "timestamp": datetime.now(UTC).isoformat(),
             },
         )
 
@@ -60,7 +60,7 @@ class FlociWorkflowBus:
                 "run_id": run_id,
                 "decision_id": decision_id,
                 "priority_score": priority_score,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "timestamp": datetime.now(UTC).isoformat(),
             },
         )
 
@@ -72,7 +72,7 @@ class FlociWorkflowBus:
                 "action": action,
                 "mode": mode,
                 "actor": actor,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "timestamp": datetime.now(UTC).isoformat(),
             },
         )
 
@@ -83,6 +83,6 @@ class FlociWorkflowBus:
                 "run_id": run_id,
                 "pack_id": pack_id,
                 "annual_value": annual_value,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "timestamp": datetime.now(UTC).isoformat(),
             },
         )

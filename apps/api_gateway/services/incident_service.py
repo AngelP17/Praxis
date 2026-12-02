@@ -1,4 +1,6 @@
 from datetime import datetime
+
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from apps.api_gateway.services.operational_intelligence import (
@@ -6,7 +8,6 @@ from apps.api_gateway.services.operational_intelligence import (
     build_ticket_snapshot,
     synthesize_incidents,
 )
-from sqlalchemy import text
 
 
 class IncidentService:

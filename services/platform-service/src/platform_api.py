@@ -1,11 +1,10 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, HTTPException
-
 
 ROOT = Path(__file__).resolve().parents[1]
 INCIDENTS_DIR = ROOT / "incidents"
@@ -14,7 +13,7 @@ router = APIRouter(prefix="/platform", tags=["platform"])
 
 
 def _iso_now() -> str:
-    return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+    return datetime.now(UTC).replace(microsecond=0).isoformat().replace("+00:00", "Z")
 
 
 def _artifact_available(incident_id: str, filename: str) -> bool:

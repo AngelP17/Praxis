@@ -3,7 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import secrets
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -112,7 +112,7 @@ class AuthService:
         with SessionLocal() as db:
             record = db.query(AuthToken).filter(AuthToken.token_hash == digest).one_or_none()
             if record is not None:
-                record.revoked_at = datetime.now(timezone.utc)
+                record.revoked_at = datetime.now(UTC)
                 db.commit()
     
     def is_token_revoked(self, token: str) -> bool:
@@ -228,9 +228,9 @@ class AuthService:
 
     def _create_token(self, user: dict[str, Any], token_type: str = "access") -> str:
         if token_type == "refresh":
-            expires_at = datetime.now(timezone.utc) + timedelta(days=REFRESH_TOKEN_DAYS)
+            expires_at = datetime.now(UTC) + timedelta(days=REFRESH_TOKEN_DAYS)
         else:
-            expires_at = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_MINUTES)
+            expires_at = datetime.now(UTC) + timedelta(minutes=ACCESS_TOKEN_MINUTES)
         payload = {
             "sub": user["username"],
             "role": user["role"],
@@ -251,9 +251,9 @@ class AuthService:
         )
         exp = payload.get("exp")
         if isinstance(exp, (int, float)):
-            return datetime.fromtimestamp(exp, tz=timezone.utc)
+            return datetime.fromtimestamp(exp, tz=UTC)
         if isinstance(exp, datetime):
-            return exp if exp.tzinfo else exp.replace(tzinfo=timezone.utc)
+            return exp if exp.tzinfo else exp.replace(tzinfo=UTC)
         raise ValueError("Token expiry missing")
 
     def _store_token(self, token: str, token_type: str, username: str) -> None:
@@ -268,7 +268,7 @@ class AuthService:
             db.commit()
 
     def _active_token_record(self, token: str, token_type: str) -> AuthToken | None:
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         with SessionLocal() as db:
             record = (
                 db.query(AuthToken)
@@ -280,7 +280,7 @@ class AuthService:
                 return None
             expires_at = record.expires_at
             if expires_at.tzinfo is None:
-                expires_at = expires_at.replace(tzinfo=timezone.utc)
+                expires_at = expires_at.replace(tzinfo=UTC)
             if expires_at <= now:
                 record.revoked_at = now
                 db.commit()
@@ -294,7 +294,7 @@ class AuthService:
         new_access_token: str,
         username: str,
     ) -> None:
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         old_digest = self._token_digest(old_refresh_token)
         new_digest = self._token_digest(new_refresh_token)
         with SessionLocal() as db:

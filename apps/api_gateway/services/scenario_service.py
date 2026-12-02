@@ -228,8 +228,6 @@ def _critical_path(blast_radius: list[dict[str, Any]]) -> list[str]:
         return []
     critical: list[str] = []
     for dep in blast_radius:
-        if isinstance(dep, dict) and dep.get("criticality") == "critical":
-            critical.append(dep.get("asset_name", str(dep)))
-        elif isinstance(dep, dict) and dep.get("criticality") == "high":
+        if isinstance(dep, dict) and dep.get("criticality") == "critical" or isinstance(dep, dict) and dep.get("criticality") == "high":
             critical.append(dep.get("asset_name", str(dep)))
     return critical[:3]
