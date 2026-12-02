@@ -3,23 +3,25 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from apps.api_gateway.deps import get_db
 from apps.api_gateway.services.scenario_service import ScenarioService
 
+_GET_DB_DEPENDENCY = Depends(get_db)
+
 router = APIRouter()
 
 
 @router.get("/api/scenarios")
-def list_scenarios(db=Depends(get_db)):
+def list_scenarios(db=_GET_DB_DEPENDENCY):
     svc = ScenarioService(db)
     return [s.model_dump() for s in svc.list_scenarios()]
 
 
 @router.get("/api/scenarios/benchmarks")
-def scenario_benchmarks(db=Depends(get_db)):
+def scenario_benchmarks(db=_GET_DB_DEPENDENCY):
     svc = ScenarioService(db)
     return {"scenarios": svc.benchmarks()}
 
 
 @router.get("/api/scenarios/{scenario_id}")
-def get_scenario(scenario_id: str, db=Depends(get_db)):
+def get_scenario(scenario_id: str, db=_GET_DB_DEPENDENCY):
     svc = ScenarioService(db)
     scenario = svc.get_scenario(scenario_id)
     if scenario is None:
@@ -28,7 +30,7 @@ def get_scenario(scenario_id: str, db=Depends(get_db)):
 
 
 @router.get("/api/scenarios/{scenario_id}/ontology")
-def scenario_ontology(scenario_id: str, db=Depends(get_db)):
+def scenario_ontology(scenario_id: str, db=_GET_DB_DEPENDENCY):
     svc = ScenarioService(db)
     ontology = svc.scenario_ontology(scenario_id)
     if ontology is None:
@@ -40,7 +42,7 @@ def scenario_ontology(scenario_id: str, db=Depends(get_db)):
 def run_scenario(
     scenario_id: str,
     auto_approve: bool = Query(False),
-    db=Depends(get_db),
+    db=_GET_DB_DEPENDENCY,
 ):
     svc = ScenarioService(db)
     result = svc.run_scenario(scenario_id, auto_approve=auto_approve)

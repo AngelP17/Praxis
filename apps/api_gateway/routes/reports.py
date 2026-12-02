@@ -8,6 +8,8 @@ from sqlalchemy.orm import Session
 from apps.api_gateway.deps import get_db
 from apps.api_gateway.services.report_service import ReportService
 
+_GET_DB_DEPENDENCY = Depends(get_db)
+
 router = APIRouter()
 
 
@@ -17,7 +19,7 @@ def get_excel_report(
     date_from: str | None = Query(None),
     date_to: str | None = Query(None),
     incident_id: str | None = Query(None),
-    db: Session = Depends(get_db),
+    db: Session = _GET_DB_DEPENDENCY,
 ):
     try:
         service = ReportService(db)
