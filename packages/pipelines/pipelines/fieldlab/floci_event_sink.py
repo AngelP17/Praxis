@@ -1,7 +1,7 @@
 """Floci event sink — send events through SQS and archive to S3."""
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from .floci_client import FlociClient
 
@@ -64,7 +64,7 @@ class FlociEventSink:
                 "run_id": run_id,
                 "pack_id": pack_id,
                 "event_count": len(events),
-                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "timestamp": datetime.now(UTC).isoformat(),
             },
         )
         return {

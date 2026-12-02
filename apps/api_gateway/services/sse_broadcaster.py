@@ -1,9 +1,9 @@
 import asyncio
-from typing import Set
+
 
 class SSEBroadcaster:
     def __init__(self):
-        self._listeners: Set[asyncio.Queue] = set()
+        self._listeners: set[asyncio.Queue] = set()
 
     def subscribe(self) -> asyncio.Queue:
         q = asyncio.Queue()

@@ -1,12 +1,13 @@
 from fastapi import APIRouter, Depends
+
 from apps.api_gateway.deps import get_db
-from apps.api_gateway.services.deployment_plan_service import DeploymentPlanService
 from apps.api_gateway.schemas.deployment_plan import (
     DeploymentPlanCreate,
     DeploymentPlanResponse,
     DeploymentPlanRiskResponse,
     SecurityReviewResponse,
 )
+from apps.api_gateway.services.deployment_plan_service import DeploymentPlanService
 
 router = APIRouter()
 

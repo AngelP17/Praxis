@@ -1,7 +1,6 @@
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-
 CRITICALITY_WEIGHT = {
     "low": 1,
     "medium": 2,

@@ -1,11 +1,11 @@
-from sqlalchemy.orm import Session
-from sqlalchemy import text
 from openpyxl import Workbook
+from sqlalchemy import text
+from sqlalchemy.orm import Session
 
 from apps.api_gateway.services.incident_service import IncidentService
 from apps.api_gateway.services.operational_intelligence import (
-    build_ticket_snapshot,
     build_live_decision_map,
+    build_ticket_snapshot,
     synthesize_incidents,
 )
 

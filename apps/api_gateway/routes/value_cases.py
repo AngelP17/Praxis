@@ -1,12 +1,13 @@
 from fastapi import APIRouter, Depends
+
 from apps.api_gateway.deps import get_db
-from apps.api_gateway.services.value_case_service import ValueCaseService
 from apps.api_gateway.schemas.value_case import (
-    ValueCaseCreate,
-    ValueCaseResponse,
-    ValueCaseRecalculateResponse,
     ExecutiveSummaryResponse,
+    ValueCaseCreate,
+    ValueCaseRecalculateResponse,
+    ValueCaseResponse,
 )
+from apps.api_gateway.services.value_case_service import ValueCaseService
 
 router = APIRouter()
 

@@ -1,11 +1,12 @@
 from datetime import datetime
-from typing import Any, Optional
+from typing import Any
+
 from pydantic import BaseModel
 
 
 class DeploymentPlanCreate(BaseModel):
     solution_pack_id: str
-    value_case_id: Optional[str] = None
+    value_case_id: str | None = None
     environment: dict[str, Any] = {}
     timeline_weeks: int = 8
 
@@ -13,10 +14,10 @@ class DeploymentPlanCreate(BaseModel):
 class DeploymentPlanResponse(BaseModel):
     plan_id: str
     solution_pack_id: str
-    value_case_id: Optional[str] = None
+    value_case_id: str | None = None
     phases: list[dict[str, Any]]
     timeline_weeks: int
-    created_at: Optional[datetime] = None
+    created_at: datetime | None = None
 
 
 class DeploymentPlanRiskResponse(BaseModel):

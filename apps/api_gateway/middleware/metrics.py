@@ -6,8 +6,8 @@ Tracks request durations, success/failure rates, and sends metrics to CloudWatch
 import time
 from collections import defaultdict
 
-from starlette.middleware.base import BaseHTTPMiddleware
 from fastapi import Request
+from starlette.middleware.base import BaseHTTPMiddleware
 
 
 class MetricsMiddleware(BaseHTTPMiddleware):

@@ -1,7 +1,8 @@
+from datetime import UTC, datetime
+from typing import Any
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
-from typing import Any
-from datetime import datetime, timezone
 
 from apps.api_gateway.deps import get_db
 
@@ -78,7 +79,7 @@ def export_audit(incident_id: str, db: Session = Depends(get_db)):
     return {
         "incident_id": incident_id,
         "incident_title": incident_row["title"],
-        "exported_at": datetime.now(timezone.utc).isoformat(),
+        "exported_at": datetime.now(UTC).isoformat(),
         "events": [dict(row) for row in events],
         "decisions": [dict(row) for row in decisions],
         "feedback": [dict(row) for row in feedback],

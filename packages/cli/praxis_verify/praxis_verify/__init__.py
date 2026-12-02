@@ -1,5 +1,5 @@
 """Praxis Proof Verifier — third-party CLI and library."""
 
-from .cli import main, verify_proof, VerificationResult
+from .cli import VerificationResult, main, verify_proof
 
-__all__ = ["main", "verify_proof", "VerificationResult"]
+__all__ = ["VerificationResult", "main", "verify_proof"]

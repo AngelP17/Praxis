@@ -1,4 +1,3 @@
-from typing import Optional
 
 from pydantic import BaseModel, Field
 
@@ -10,5 +9,5 @@ class ActionTypeModel(BaseModel):
     requires_approval: bool = Field(default=True)
     risk: str = Field(default="medium")
     audit_required: bool = Field(default=True)
-    target_system: Optional[str] = None
-    rollback_strategy: Optional[str] = None
+    target_system: str | None = None
+    rollback_strategy: str | None = None
