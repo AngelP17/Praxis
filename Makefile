@@ -173,3 +173,7 @@ praxis-flagship-proof:
 	.venv/bin/python scripts/render_proof_summary.py artifacts/latest/praxis_proof.json
 	.venv/bin/python scripts/generate_frontend_scenarios.py
 	.venv/bin/python scripts/generate_frontend_proofs.py
+
+.PHONY: proof
+proof:
+	PYTHON="$${PYTHON:-.venv/bin/python}" bash scripts/fieldlab_proof.sh

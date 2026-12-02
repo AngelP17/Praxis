@@ -27,6 +27,14 @@ Praxis is the reference implementation of the **Praxis Proof Protocol** — an o
 > uvx praxis-verify ./praxis_proof.json
 > ```
 
+### Reproduce the FieldLab proof
+
+With the [development dependencies](CONTRIBUTING.md) installed, start Floci
+with `docker compose -f infrastructure/floci/docker-compose.yml up -d`.
+Run `make proof` to verify the strict runtime and the fixture hashes. The
+command reports its verdict in `artifacts/latest/fieldlab-verdict.json`.
+See the [claims file](docs/CLAIMS.md) for the scope of each check.
+
 ### Key Artifacts
 
 | Artifact | Description |

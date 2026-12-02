@@ -17,9 +17,6 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -e ".[dev]" -e packages/astraea-core -e packages/domain -e packages/pipelines
-      - name: Run solution pack validation
-        run: |
-          python scripts/validate_all_solution_packs.py
       - name: Verify Docker is available
         run: docker info > /dev/null 2>&1 || (echo "Docker is not available" && exit 1)
       - name: Pull Floci image
@@ -32,7 +29,7 @@ jobs:
         run: |
           echo "Waiting for Floci to be ready on port 4566..."
           for i in $(seq 1 45); do
-            if curl -s http://localhost:4566/_floci/health > /dev/null 2>&1; then
+            if curl -fsS http://localhost:4566/_floci/health > /dev/null 2>&1; then
               echo "Floci is healthy."
               exit 0
             fi
@@ -41,16 +38,8 @@ jobs:
           done
           echo "Floci did not become healthy in time."
           exit 1
-      - name: Run FieldLab demo with proof
-        run: |
-          python scripts/run_fieldlab_demo.py --solution-pack manufacturing-printer-gpo --emit-proof --strict-runtime
-      - name: Verify proof
-        run: |
-          python scripts/verify_praxis_proof.py artifacts/latest/praxis_proof.json
-          python -c 'import json; e=json.load(open("artifacts/latest/runtime-evidence.json")); assert e["strict_runtime"] and e["mode"] == "floci"'
-      - name: Determinism gate (re-run + compare hashes)
-        run: |
-          python scripts/verify_cross_process.py
+      - name: Run strict FieldLab and determinism proof
+        run: make proof PYTHON=python
       - name: Run benchmarks
         run: |
           python scripts/run_benchmarks.py
