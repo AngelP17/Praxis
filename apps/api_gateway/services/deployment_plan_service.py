@@ -1,9 +1,9 @@
 import uuid
 from datetime import datetime
+
 from sqlalchemy.orm import Session
 
 from infrastructure.db.models.deployment_plan import DeploymentPlan
-
 
 DEMO_PACK_IDS = [
     "manufacturing-printer-gpo",

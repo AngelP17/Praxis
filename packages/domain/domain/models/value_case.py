@@ -1,6 +1,7 @@
-from typing import Any, Optional
-from pydantic import BaseModel, Field
 from datetime import datetime
+from typing import Any
+
+from pydantic import BaseModel, Field
 
 
 class ValueCaseModel(BaseModel):
@@ -12,4 +13,4 @@ class ValueCaseModel(BaseModel):
     estimated_annual_value: float = Field(default=0.0, ge=0.0)
     confidence: float = Field(default=0.0, ge=0.0, le=1.0)
     evidence_refs_json: list[str] = Field(default_factory=list)
-    created_at: Optional[datetime] = None
+    created_at: datetime | None = None

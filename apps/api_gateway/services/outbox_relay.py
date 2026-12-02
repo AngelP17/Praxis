@@ -1,11 +1,12 @@
 import asyncio
 import logging
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
+
 from sqlalchemy import select
 
-from infrastructure.db.session import SessionLocal
-from infrastructure.db.models.outbox_message import OutboxMessage
 from apps.api_gateway.config import settings
+from infrastructure.db.models.outbox_message import OutboxMessage
+from infrastructure.db.session import SessionLocal
 
 logger = logging.getLogger("outbox_relay")
 
@@ -49,12 +50,12 @@ class OutboxRelayWorker:
 
     async def process_pending_messages(self) -> None:
         # Lazy imports to avoid startup dependency cycles
-        from pipelines.fieldlab.floci_workflow_bus import FlociWorkflowBus
         from pipelines.fieldlab.floci_client import FlociClient
+        from pipelines.fieldlab.floci_workflow_bus import FlociWorkflowBus
 
         with SessionLocal() as db:
             # Query pending messages
-            now = datetime.now(timezone.utc)
+            now = datetime.now(UTC)
             stmt = (
                 select(OutboxMessage)
                 .where(OutboxMessage.status.in_(["pending", "failed"]))
@@ -107,16 +108,16 @@ class OutboxRelayWorker:
                     logger.info(f"Successfully published outbox message {msg.id} to EventBridge")
 
                     msg.status = "published"
-                    msg.published_at = datetime.now(timezone.utc)
+                    msg.published_at = datetime.now(UTC)
                     msg.last_error = None
                 except Exception as ex:
                     logger.error(f"Failed to process outbox message {msg.id}: {ex}", exc_info=True)
                     msg.attempt_count = (msg.attempt_count or 0) + 1
                     msg.status = "dead_lettered" if msg.attempt_count >= self.max_attempts else "failed"
                     msg.last_error = str(ex)[:500]
-                    msg.next_attempt_at = datetime.now(timezone.utc) + timedelta(seconds=min(60, 2 ** msg.attempt_count))
+                    msg.next_attempt_at = datetime.now(UTC) + timedelta(seconds=min(60, 2 ** msg.attempt_count))
                     if msg.status == "dead_lettered":
-                        msg.dead_lettered_at = datetime.now(timezone.utc)
+                        msg.dead_lettered_at = datetime.now(UTC)
 
             db.commit()
 

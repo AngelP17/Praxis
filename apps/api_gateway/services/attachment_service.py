@@ -6,7 +6,6 @@ from sqlalchemy.orm import Session
 
 from apps.api_gateway.services.event_service import EventService
 
-
 ALLOWED_ATTACHMENT_TYPES = {
     "image/png",
     "image/jpeg",

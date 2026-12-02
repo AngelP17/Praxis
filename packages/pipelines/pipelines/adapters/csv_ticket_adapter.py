@@ -1,5 +1,6 @@
 import csv
 import io
+
 from .base import BaseAdapter
 
 

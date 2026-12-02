@@ -5,15 +5,15 @@ from sqlalchemy.orm import Session
 
 from apps.api_gateway.services.attachment_service import AttachmentService
 from apps.api_gateway.services.comment_service import CommentService
+from apps.api_gateway.services.decision_service import DecisionService
+from apps.api_gateway.services.event_service import EventService
 from apps.api_gateway.services.operational_intelligence import (
-    build_ticket_snapshot,
     build_live_decision_map,
+    build_ticket_snapshot,
     fetch_similar_cases,
     fetch_ticket_row,
     synthesize_incidents,
 )
-from apps.api_gateway.services.decision_service import DecisionService
-from apps.api_gateway.services.event_service import EventService
 
 
 class TicketService:

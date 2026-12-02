@@ -1,10 +1,11 @@
 """Floci client — thin boto3 wrapper for local AWS emulation with IAM role enforcement."""
 
-import boto3
 import logging
 import time
-from botocore.config import Config as BotoConfig
 from typing import Any
+
+import boto3
+from botocore.config import Config as BotoConfig
 
 from .floci_iam import IamRoleService
 

@@ -1,5 +1,6 @@
 from datetime import datetime
-from typing import Any, Optional
+from typing import Any
+
 from pydantic import BaseModel
 
 
@@ -15,10 +16,10 @@ class FieldLabRunResponse(BaseModel):
     customer_profile: dict[str, Any]
     status: str
     floci_endpoint: str
-    started_at: Optional[datetime] = None
-    completed_at: Optional[datetime] = None
-    summary_json: Optional[dict[str, Any]] = None
-    created_at: Optional[datetime] = None
+    started_at: datetime | None = None
+    completed_at: datetime | None = None
+    summary_json: dict[str, Any] | None = None
+    created_at: datetime | None = None
 
 
 class FieldLabEventIngest(BaseModel):

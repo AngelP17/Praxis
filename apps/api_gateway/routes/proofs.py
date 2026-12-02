@@ -8,9 +8,8 @@ from apps.api_gateway.schemas.proof import (
     ProofResponse,
     ProofVerificationResponse,
 )
-from apps.api_gateway.services.proof_service import ProofService
 from apps.api_gateway.services.cache import cache_response
-
+from apps.api_gateway.services.proof_service import ProofService
 
 router = APIRouter()
 

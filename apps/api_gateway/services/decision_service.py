@@ -1,7 +1,10 @@
-from dataclasses import asdict
-from datetime import datetime, timezone
 import json
+from dataclasses import asdict
+from datetime import UTC, datetime
 
+from astraea.praxis_decision import decide
+from domain.hashing import canonical_hash, replay_identity_bundle
+from domain.scenarios import SCENARIOS
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -12,11 +15,7 @@ from apps.api_gateway.services.operational_intelligence import (
     count_similar_cases,
     fetch_ticket_row,
 )
-from astraea.praxis_decision import decide
-from domain.hashing import canonical_hash, replay_identity_bundle
-from domain.scenarios import SCENARIOS
 from infrastructure.db.models.outbox_message import OutboxMessage
-
 
 EVENT_POLICY = {
     "version": "operational-resilience-v1",
@@ -666,7 +665,7 @@ class DecisionService:
             "determinism": stored_hash == replayed_hash,
             "deterministic": stored_hash == replayed_hash,
             "feedback": [dict(r) for r in feedback_rows],
-            "replayed_at": datetime.now(timezone.utc).isoformat(),
+            "replayed_at": datetime.now(UTC).isoformat(),
         }
 
     def record_feedback(self, decision_id: int, feedback_type: str, note: str) -> dict[str, object]:

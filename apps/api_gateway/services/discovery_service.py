@@ -1,4 +1,5 @@
 from sqlalchemy.orm import Session
+
 from apps.api_gateway.services.ontology_service import OntologyService
 
 

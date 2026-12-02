@@ -3,12 +3,12 @@ Excel Loader: Reads tickets.xlsx and yields normalized ticket rows.
 Compatible with the existing IT Service Tickets sheet format.
 """
 
-from openpyxl import load_workbook
+import hashlib
+from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Iterator
-import hashlib
 
+from openpyxl import load_workbook
 
 EXCEL_FILE = "tickets.xlsx"
 SHEET_NAME = "IT Service Tickets"

@@ -2,45 +2,45 @@ from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, Response
 from fastapi.middleware.cors import CORSMiddleware
-from prometheus_client import generate_latest, CONTENT_TYPE_LATEST
+from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
 from apps.api_gateway.config import settings
 from apps.api_gateway.deps import init_db
 from apps.api_gateway.logging_config import configure_logging, get_logger
-from apps.api_gateway.security import require_operator
-from apps.api_gateway.middleware.rate_limit import RateLimitMiddleware
-from apps.api_gateway.middleware.proof_rate_limit import ProofRateLimitMiddleware
 from apps.api_gateway.middleware.metrics import MetricsMiddleware
-from apps.api_gateway.middleware.request_id import RequestIDMiddleware
 from apps.api_gateway.middleware.prometheus import PrometheusMiddleware
-from apps.api_gateway.routes.attachments import router as attachments_router
+from apps.api_gateway.middleware.proof_rate_limit import ProofRateLimitMiddleware
+from apps.api_gateway.middleware.rate_limit import RateLimitMiddleware
+from apps.api_gateway.middleware.request_id import RequestIDMiddleware
 from apps.api_gateway.routes.assets import router as assets_router
+from apps.api_gateway.routes.attachments import router as attachments_router
+from apps.api_gateway.routes.audit import router as audit_router
 from apps.api_gateway.routes.auth import router as auth_router
 from apps.api_gateway.routes.catalog import router as catalog_router
 from apps.api_gateway.routes.comments import router as comments_router
 from apps.api_gateway.routes.decisions import router as decisions_router
-from apps.api_gateway.routes.events import router as events_router
-from apps.api_gateway.routes.incidents import router as incidents_router
-from apps.api_gateway.routes.metrics import router as metrics_router
-from apps.api_gateway.routes.recommendations import router as recommendations_router
-from apps.api_gateway.routes.audit import router as audit_router
-from apps.api_gateway.routes.platform import router as platform_router
-from apps.api_gateway.routes.proofs import router as proofs_router
-from apps.api_gateway.routes.proofs_sse import router as proofs_sse_router
-from apps.api_gateway.routes.proofs_replay import router as proofs_replay_router
-from apps.api_gateway.routes.health import router as health_router
-from apps.api_gateway.routes.replay import router as replay_router
-from apps.api_gateway.routes.reports import router as reports_router
-from apps.api_gateway.routes.tickets import router as tickets_router
-from apps.api_gateway.routes.fieldlab import router as fieldlab_router
-from apps.api_gateway.routes.solution_packs import router as solution_packs_router
-from apps.api_gateway.routes.ontology import router as ontology_router
-from apps.api_gateway.routes.value_cases import router as value_cases_router
 from apps.api_gateway.routes.deployment_plans import router as deployment_plans_router
 from apps.api_gateway.routes.discovery import router as discovery_router
-from apps.api_gateway.routes.pack_metrics import router as pack_metrics_router
+from apps.api_gateway.routes.events import router as events_router
+from apps.api_gateway.routes.fieldlab import router as fieldlab_router
 from apps.api_gateway.routes.floci_health import router as floci_health_router
+from apps.api_gateway.routes.health import router as health_router
+from apps.api_gateway.routes.incidents import router as incidents_router
+from apps.api_gateway.routes.metrics import router as metrics_router
+from apps.api_gateway.routes.ontology import router as ontology_router
+from apps.api_gateway.routes.pack_metrics import router as pack_metrics_router
+from apps.api_gateway.routes.platform import router as platform_router
+from apps.api_gateway.routes.proofs import router as proofs_router
+from apps.api_gateway.routes.proofs_replay import router as proofs_replay_router
+from apps.api_gateway.routes.proofs_sse import router as proofs_sse_router
+from apps.api_gateway.routes.recommendations import router as recommendations_router
+from apps.api_gateway.routes.replay import router as replay_router
+from apps.api_gateway.routes.reports import router as reports_router
 from apps.api_gateway.routes.scenarios import router as scenarios_router
+from apps.api_gateway.routes.solution_packs import router as solution_packs_router
+from apps.api_gateway.routes.tickets import router as tickets_router
+from apps.api_gateway.routes.value_cases import router as value_cases_router
+from apps.api_gateway.security import require_operator
 
 
 def _enforce_production_credentials() -> None:

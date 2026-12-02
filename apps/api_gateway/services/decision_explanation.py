@@ -3,10 +3,10 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import Any
 
-from astraea.decision.integrity import DecisionIntegrityEngine
 from astraea.decision.calibration import FeedbackCalibrationEngine
-from astraea.reasoning.counterfactual import CounterfactualReplayEngine
+from astraea.decision.integrity import DecisionIntegrityEngine
 from astraea.reasoning.causal_replay import CausalIncidentGraphBuilder
+from astraea.reasoning.counterfactual import CounterfactualReplayEngine
 
 
 def build_decision_explanation(

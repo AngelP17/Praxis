@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.orm import Session
 from pydantic import BaseModel
+from sqlalchemy.orm import Session
 
 from apps.api_gateway.deps import get_db
 from apps.api_gateway.services.recommendation_service import RecommendationService

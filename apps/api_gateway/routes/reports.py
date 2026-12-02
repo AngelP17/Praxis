@@ -1,8 +1,9 @@
-from fastapi import APIRouter, Depends, Query, HTTPException
+from datetime import datetime
+from io import BytesIO
+
+from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
-from io import BytesIO
-from datetime import datetime
 
 from apps.api_gateway.deps import get_db
 from apps.api_gateway.services.report_service import ReportService
@@ -41,4 +42,4 @@ def get_excel_report(
     except LookupError as exc:
         raise HTTPException(status_code=404, detail=str(exc))
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Failed to generate report: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to generate report: {e!s}")

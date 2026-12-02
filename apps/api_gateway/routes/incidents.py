@@ -1,9 +1,10 @@
-from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.orm import Session
 from typing import Any
 
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.orm import Session
+
 from apps.api_gateway.deps import get_db
-from apps.api_gateway.schemas.incident import IncidentResponse, IncidentDetailResponse
+from apps.api_gateway.schemas.incident import IncidentDetailResponse, IncidentResponse
 from apps.api_gateway.services.incident_service import IncidentService
 
 router = APIRouter()
