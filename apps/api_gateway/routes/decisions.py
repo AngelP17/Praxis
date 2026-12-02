@@ -15,6 +15,8 @@ from apps.api_gateway.schemas.decision import (
 )
 from apps.api_gateway.services.decision_service import DecisionService
 
+_GET_DB_DEPENDENCY = Depends(get_db)
+
 router = APIRouter()
 
 
@@ -42,13 +44,13 @@ async def stream_decisions():
 
 
 @router.post("/evaluate", response_model=DecisionResponse)
-def evaluate_decision(payload: dict[str, Any], db: Session = Depends(get_db)):
+def evaluate_decision(payload: dict[str, Any], db: Session = _GET_DB_DEPENDENCY):
     service = DecisionService(db)
     return service.evaluate_event(payload)
 
 
 @router.get("/tickets/{ticket_id}", response_model=DecisionResponse)
-def get_decision_for_ticket(ticket_id: str, db: Session = Depends(get_db)):
+def get_decision_for_ticket(ticket_id: str, db: Session = _GET_DB_DEPENDENCY):
     service = DecisionService(db)
     decision = service.get_latest_decision(ticket_id)
     if not decision:
@@ -57,13 +59,13 @@ def get_decision_for_ticket(ticket_id: str, db: Session = Depends(get_db)):
 
 
 @router.post("/recompute/{ticket_id}", response_model=DecisionResponse)
-def recompute_decision(ticket_id: str, db: Session = Depends(get_db)):
+def recompute_decision(ticket_id: str, db: Session = _GET_DB_DEPENDENCY):
     service = DecisionService(db)
     return service.recompute_decision(ticket_id)
 
 
 @router.get("/event/{event_id}", response_model=DecisionResponse)
-def get_decision_for_event(event_id: str, db: Session = Depends(get_db)):
+def get_decision_for_event(event_id: str, db: Session = _GET_DB_DEPENDENCY):
     service = DecisionService(db)
     decision = service.get_latest_decision_for_event(event_id)
     if not decision:
@@ -72,7 +74,7 @@ def get_decision_for_event(event_id: str, db: Session = Depends(get_db)):
 
 
 @router.get("/{decision_id}", response_model=DecisionResponse)
-def get_decision_by_id(decision_id: int, db: Session = Depends(get_db)):
+def get_decision_by_id(decision_id: int, db: Session = _GET_DB_DEPENDENCY):
     service = DecisionService(db)
     decision = service.get_decision_by_id(decision_id)
     if not decision:
@@ -81,12 +83,12 @@ def get_decision_by_id(decision_id: int, db: Session = Depends(get_db)):
 
 
 @router.get("/{decision_id}/detail", response_model=DecisionResponse)
-def get_decision_detail(decision_id: int, db: Session = Depends(get_db)):
+def get_decision_detail(decision_id: int, db: Session = _GET_DB_DEPENDENCY):
     return get_decision_by_id(decision_id, db)
 
 
 @router.post("/{decision_id}/replay", response_model=DecisionReplayResponse)
-def replay_decision(decision_id: int, db: Session = Depends(get_db)):
+def replay_decision(decision_id: int, db: Session = _GET_DB_DEPENDENCY):
     service = DecisionService(db)
     replay = service.replay_decision(decision_id)
     if not replay:
@@ -96,7 +98,7 @@ def replay_decision(decision_id: int, db: Session = Depends(get_db)):
 
 @router.post("/{decision_id}/approve", response_model=DecisionFeedbackResponse)
 def approve_decision(
-    decision_id: int, payload: DecisionFeedbackRequest | None = None, db: Session = Depends(get_db)
+    decision_id: int, payload: DecisionFeedbackRequest | None = None, db: Session = _GET_DB_DEPENDENCY
 ):
     service = DecisionService(db)
     note = payload.note if payload else ""
@@ -105,7 +107,7 @@ def approve_decision(
 
 @router.post("/{decision_id}/reject", response_model=DecisionFeedbackResponse)
 def reject_decision(
-    decision_id: int, payload: DecisionFeedbackRequest | None = None, db: Session = Depends(get_db)
+    decision_id: int, payload: DecisionFeedbackRequest | None = None, db: Session = _GET_DB_DEPENDENCY
 ):
     service = DecisionService(db)
     note = payload.note if payload else ""
@@ -114,7 +116,7 @@ def reject_decision(
 
 @router.post("/{decision_id}/override", response_model=DecisionFeedbackResponse)
 def override_decision(
-    decision_id: int, payload: DecisionFeedbackRequest, db: Session = Depends(get_db)
+    decision_id: int, payload: DecisionFeedbackRequest, db: Session = _GET_DB_DEPENDENCY
 ):
     service = DecisionService(db)
     note = payload.note

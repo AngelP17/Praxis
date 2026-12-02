@@ -13,6 +13,9 @@ from apps.api_gateway.schemas.ticket import TicketDetailResponse, TicketResponse
 from apps.api_gateway.security import require_ticket_write
 from apps.api_gateway.services.ticket_service import TicketService
 
+_GET_DB_DEPENDENCY = Depends(get_db)
+_REQUIRE_TICKET_WRITE_DEPENDENCY = Depends(require_ticket_write)
+
 router = APIRouter()
 
 
@@ -26,7 +29,7 @@ def list_tickets(
     ranking: bool = Query(False),
     limit: int = Query(50, ge=1, le=500),
     offset: int = Query(0, ge=0),
-    db: Session = Depends(get_db),
+    db: Session = _GET_DB_DEPENDENCY,
 ):
     service = TicketService(db)
     return service.list_tickets(
@@ -41,7 +44,7 @@ def list_tickets(
 
 
 @router.get("/{ticket_id}", response_model=TicketDetailResponse)
-def get_ticket(ticket_id: str, db: Session = Depends(get_db)):
+def get_ticket(ticket_id: str, db: Session = _GET_DB_DEPENDENCY):
     service = TicketService(db)
     ticket = service.get_ticket_detail(ticket_id)
     if not ticket:
@@ -50,7 +53,7 @@ def get_ticket(ticket_id: str, db: Session = Depends(get_db)):
 
 
 @router.get("/{ticket_id}/events")
-def get_ticket_events(ticket_id: str, db: Session = Depends(get_db)):
+def get_ticket_events(ticket_id: str, db: Session = _GET_DB_DEPENDENCY):
     service = TicketService(db)
     return service.get_ticket_events(ticket_id)
 
@@ -59,8 +62,8 @@ def get_ticket_events(ticket_id: str, db: Session = Depends(get_db)):
 @router.post("", status_code=201)
 def create_ticket(
     body: TicketCreateRequest,
-    db: Session = Depends(get_db),
-    actor: dict = Depends(require_ticket_write),
+    db: Session = _GET_DB_DEPENDENCY,
+    actor: dict = _REQUIRE_TICKET_WRITE_DEPENDENCY,
 ):
     try:
         return TicketService(db).create_ticket(body.model_dump(), actor)
@@ -72,8 +75,8 @@ def create_ticket(
 def update_ticket(
     ticket_id: str,
     body: TicketUpdateRequest,
-    db: Session = Depends(get_db),
-    actor: dict = Depends(require_ticket_write),
+    db: Session = _GET_DB_DEPENDENCY,
+    actor: dict = _REQUIRE_TICKET_WRITE_DEPENDENCY,
 ):
     ticket = TicketService(db).update_ticket(ticket_id, body.model_dump(exclude_unset=True), actor)
     if ticket is None:
@@ -84,8 +87,8 @@ def update_ticket(
 @router.delete("/{ticket_id}")
 def delete_ticket(
     ticket_id: str,
-    db: Session = Depends(get_db),
-    actor: dict = Depends(require_ticket_write),
+    db: Session = _GET_DB_DEPENDENCY,
+    actor: dict = _REQUIRE_TICKET_WRITE_DEPENDENCY,
 ):
     deleted = TicketService(db).delete_ticket(ticket_id, actor)
     if not deleted:
@@ -97,8 +100,8 @@ def delete_ticket(
 def set_ticket_labels(
     ticket_id: str,
     body: TicketLabelsRequest,
-    db: Session = Depends(get_db),
-    actor: dict = Depends(require_ticket_write),
+    db: Session = _GET_DB_DEPENDENCY,
+    actor: dict = _REQUIRE_TICKET_WRITE_DEPENDENCY,
 ):
     updated = TicketService(db).set_ticket_labels(ticket_id, body.label_ids, actor)
     if not updated:
@@ -110,8 +113,8 @@ def set_ticket_labels(
 def move_ticket(
     ticket_id: str,
     body: TicketMoveRequest,
-    db: Session = Depends(get_db),
-    actor: dict = Depends(require_ticket_write),
+    db: Session = _GET_DB_DEPENDENCY,
+    actor: dict = _REQUIRE_TICKET_WRITE_DEPENDENCY,
 ):
     try:
         ticket = TicketService(db).move_ticket(ticket_id, body.column, body.status, actor)
