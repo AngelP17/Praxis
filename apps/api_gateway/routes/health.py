@@ -8,6 +8,7 @@ Provides:
 from __future__ import annotations
 
 import logging
+
 from fastapi import APIRouter
 
 from apps.api_gateway.schemas.openapi import HealthResponse
