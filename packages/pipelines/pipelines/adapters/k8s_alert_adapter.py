@@ -1,9 +1,11 @@
+from typing import ClassVar
+
 from .base import BaseAdapter
 
 
 class K8sAlertAdapter(BaseAdapter):
     adapter_name = "k8s-alert"
-    supported_formats = ["application/json", "json"]
+    supported_formats: ClassVar[list[str]] = ["application/json", "json"]
 
     def parse(self, raw_data: str | dict) -> list[dict]:
         import json

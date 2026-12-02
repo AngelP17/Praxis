@@ -1,8 +1,13 @@
 """Floci audit archive — S3 storage for proof and audit artifacts."""
 
 import json
+import logging
+
+from botocore.exceptions import BotoCoreError, ClientError
 
 from .floci_client import FlociClient
+
+logger = logging.getLogger(__name__)
 
 
 class FlociAuditArchive:
@@ -34,7 +39,13 @@ class FlociAuditArchive:
         try:
             response = self.client.s3.get_object(Bucket=self.bucket, Key=key)
             return json.loads(response["Body"].read().decode("utf-8"))
-        except Exception:
+        except ClientError as exc:
+            if exc.response.get("Error", {}).get("Code") in {"NoSuchKey", "404", "NotFound"}:
+                return None
+            logger.exception("Failed to retrieve archived proof")
+            return None
+        except (BotoCoreError, OSError, ValueError):
+            logger.exception("Failed to read archived proof")
             return None
 
     def list_run_artifacts(self, run_id: str) -> list[dict]:

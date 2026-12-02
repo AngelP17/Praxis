@@ -7,9 +7,12 @@ Provides:
 
 from __future__ import annotations
 
+import logging
 from fastapi import APIRouter
 
 from apps.api_gateway.schemas.openapi import HealthResponse
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/health", tags=["health"])
 
@@ -49,6 +52,7 @@ async def floci_health():
                     "endpoint": "http://localhost:4566",
                 }
             except Exception:
+                logger.exception("Floci service health probe failed: %s", svc)
                 services[svc] = {"status": "unreachable", "endpoint": "http://localhost:4566"}
 
         return {
@@ -58,6 +62,7 @@ async def floci_health():
             "floci": "healthy",
         }
     except Exception as e:
+        logger.exception("Floci health check failed")
         return {
             "status": "degraded",
             "version": "2.0.0",

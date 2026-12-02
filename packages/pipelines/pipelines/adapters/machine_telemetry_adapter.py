@@ -1,9 +1,11 @@
+from typing import ClassVar
+
 from .base import BaseAdapter
 
 
 class MachineTelemetryAdapter(BaseAdapter):
     adapter_name = "machine-telemetry"
-    supported_formats = ["application/json", "json", "csv"]
+    supported_formats: ClassVar[list[str]] = ["application/json", "json", "csv"]
 
     def parse(self, raw_data: str | dict) -> list[dict]:
         import json

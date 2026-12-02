@@ -3,11 +3,14 @@
 Tracks request durations, success/failure rates, and sends metrics to CloudWatch.
 """
 
+import logging
 import time
 from collections import defaultdict
 
 from fastapi import Request
 from starlette.middleware.base import BaseHTTPMiddleware
+
+logger = logging.getLogger(__name__)
 
 
 class MetricsMiddleware(BaseHTTPMiddleware):
@@ -60,7 +63,7 @@ class MetricsMiddleware(BaseHTTPMiddleware):
                         ],
                     )
                 except Exception:
-                    pass
+                    logger.exception("CloudWatch request metric delivery failed")
 
             return response
 

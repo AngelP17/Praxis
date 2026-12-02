@@ -4,6 +4,7 @@ decision spine, and produces deterministic ontology graphs.
 
 from __future__ import annotations
 
+import logging
 from typing import Any
 
 from domain.hashing import scenario_replay_hash
@@ -12,6 +13,8 @@ from domain.scenarios import SCENARIOS, Scenario, get_scenario_by_id
 from apps.api_gateway.services.decision_service import DecisionService
 from apps.api_gateway.services.event_service import EventService
 from apps.api_gateway.services.graph_service import GraphService
+
+logger = logging.getLogger(__name__)
 
 
 class ScenarioService:
@@ -44,6 +47,7 @@ class ScenarioService:
         try:
             blast_radius = self._graph_svc.blast_radius_for_asset(scenario.asset_id)
         except Exception:
+            logger.exception("Failed to derive scenario blast radius")
             blast_radius = []
 
         nodes = _build_ontology_nodes(scenario, blast_radius)

@@ -7,7 +7,10 @@ Provides:
 
 from __future__ import annotations
 
+import logging
 from fastapi import APIRouter
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/proofs", tags=["proofs-replay"])
 
@@ -49,4 +52,5 @@ async def replay_determinism_check(pack_id: str):
             "events": len(events),
         }
     except Exception as e:
+        logger.exception("Deterministic replay failed")
         return {"error": str(e), "equal": False}

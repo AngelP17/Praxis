@@ -362,7 +362,5 @@ class AuthService:
     def _verify_password(self, password: str, password_hash: str) -> bool:
         if not password_hash.startswith("$2b$"):
             legacy_hash = hashlib.sha256(password.encode()).hexdigest()
-            if legacy_hash == password_hash:
-                return True
-            return False
+            return legacy_hash == password_hash
         return bcrypt.checkpw(password.encode(), password_hash.encode())

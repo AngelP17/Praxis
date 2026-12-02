@@ -6,9 +6,12 @@ auto-scaling compared to local FastAPI execution.
 """
 
 import json
+import logging
 from typing import Any
 
 from astraea.praxis import PraxisProofBuilder, ProofInputs
+
+logger = logging.getLogger(__name__)
 
 
 def lambda_handler(event: dict[str, Any], context: Any) -> dict[str, Any]:
@@ -71,7 +74,7 @@ def lambda_handler(event: dict[str, Any], context: Any) -> dict[str, Any]:
 
     except Exception as e:
         # Log error to CloudWatch (via Lambda's automatic logging)
-        print(json.dumps({"error": str(e), "event": event}))
+        logger.exception("Lambda proof computation failed")
 
         return {
             "statusCode": 500,
