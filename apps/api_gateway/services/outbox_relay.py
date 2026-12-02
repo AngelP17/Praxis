@@ -41,8 +41,8 @@ class OutboxRelayWorker:
         while self._running:
             try:
                 await self.process_pending_messages()
-            except Exception as e:
-                logger.error(f"Error in outbox relay loop: {e}", exc_info=True)
+            except Exception:
+                logger.exception("Error in outbox relay loop")
             try:
                 await asyncio.sleep(self.poll_interval)
             except asyncio.CancelledError:
@@ -83,8 +83,8 @@ class OutboxRelayWorker:
                     client = FlociClient(endpoint_url=settings.FLOCI_ENDPOINT)
                     # Quick call check
                     bus = FlociWorkflowBus(client=client)
-                except Exception as e:
-                    logger.debug(f"Floci environment connection issue: {e}")
+                except Exception:
+                    logger.exception("Floci environment connection issue")
 
             for msg in messages:
                 try:
@@ -111,7 +111,7 @@ class OutboxRelayWorker:
                     msg.published_at = datetime.now(UTC)
                     msg.last_error = None
                 except Exception as ex:
-                    logger.error(f"Failed to process outbox message {msg.id}: {ex}", exc_info=True)
+                    logger.exception("Failed to process outbox message %s", msg.id)
                     msg.attempt_count = (msg.attempt_count or 0) + 1
                     msg.status = "dead_lettered" if msg.attempt_count >= self.max_attempts else "failed"
                     msg.last_error = str(ex)[:500]

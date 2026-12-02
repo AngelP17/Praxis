@@ -1,12 +1,14 @@
 import csv
 import io
 
+from typing import ClassVar
+
 from .base import BaseAdapter
 
 
 class CSVTicketAdapter(BaseAdapter):
     adapter_name = "csv-ticket"
-    supported_formats = ["text/csv", "csv"]
+    supported_formats: ClassVar[list[str]] = ["text/csv", "csv"]
 
     def parse(self, raw_data: str) -> list[dict]:
         reader = csv.DictReader(io.StringIO(raw_data))

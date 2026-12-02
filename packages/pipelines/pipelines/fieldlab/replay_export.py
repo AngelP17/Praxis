@@ -1,6 +1,6 @@
 import hashlib
 import json
-from datetime import datetime
+from datetime import UTC, datetime
 
 
 class ReplayExporter:
@@ -19,7 +19,7 @@ class ReplayExporter:
             "decisions": decisions,
             "event_count": len(events),
             "decision_count": len(decisions),
-            "exported_at": datetime.utcnow().isoformat(),
+            "exported_at": datetime.now(UTC).replace(tzinfo=None).isoformat(),
         }
 
     def verify(self, replay: dict) -> bool:

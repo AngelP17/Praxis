@@ -1,5 +1,5 @@
 import json
-from datetime import datetime
+from datetime import UTC, datetime
 
 import boto3
 
@@ -24,8 +24,8 @@ class FieldLabArchive:
         )
 
     def archive_event(self, event: dict) -> dict:
-        timestamp = datetime.utcnow().strftime("%Y/%m/%d/%H%M%S")
-        event_id = event.get("event_id", f"evt_{datetime.utcnow().timestamp()}")
+        timestamp = datetime.now(UTC).strftime("%Y/%m/%d/%H%M%S")
+        event_id = event.get("event_id", f"evt_{datetime.now(UTC).timestamp()}")
         key = f"events/{timestamp}/{event_id}.json"
         self.s3.put_object(
             Bucket="praxis-raw-events",
@@ -35,8 +35,8 @@ class FieldLabArchive:
         return {"bucket": "praxis-raw-events", "key": key}
 
     def archive_audit(self, audit_data: dict) -> dict:
-        timestamp = datetime.utcnow().strftime("%Y/%m/%d/%H%M%S")
-        audit_id = audit_data.get("audit_id", f"aud_{datetime.utcnow().timestamp()}")
+        timestamp = datetime.now(UTC).strftime("%Y/%m/%d/%H%M%S")
+        audit_id = audit_data.get("audit_id", f"aud_{datetime.now(UTC).timestamp()}")
         key = f"audit/{timestamp}/{audit_id}.json"
         self.s3.put_object(
             Bucket="praxis-audit-artifacts",
@@ -51,7 +51,7 @@ class FieldLabArchive:
             Item={
                 "incident_id": {"S": incident_id},
                 "state_json": {"S": json.dumps(state)},
-                "updated_at": {"S": datetime.utcnow().isoformat()},
+                "updated_at": {"S": datetime.now(UTC).replace(tzinfo=None).isoformat()},
             },
         )
         return {"table": "PraxisIncidentState", "incident_id": incident_id}
