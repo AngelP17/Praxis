@@ -6,14 +6,18 @@ from apps.api_gateway.schemas.management import CommentCreateRequest, CommentUpd
 from apps.api_gateway.security import get_current_user, require_ticket_write
 from apps.api_gateway.services.comment_service import CommentService
 
+_GET_DB_DEPENDENCY = Depends(get_db)
+_GET_CURRENT_USER_DEPENDENCY = Depends(get_current_user)
+_REQUIRE_TICKET_WRITE_DEPENDENCY = Depends(require_ticket_write)
+
 router = APIRouter()
 
 
 @router.get("/tickets/{ticket_id}/comments")
 def list_comments(
     ticket_id: str,
-    db: Session = Depends(get_db),
-    _: dict = Depends(get_current_user),
+    db: Session = _GET_DB_DEPENDENCY,
+    _: dict = _GET_CURRENT_USER_DEPENDENCY,
 ):
     return CommentService(db).list_comments(ticket_id)
 
@@ -22,8 +26,8 @@ def list_comments(
 def create_comment(
     ticket_id: str,
     body: CommentCreateRequest,
-    db: Session = Depends(get_db),
-    actor: dict = Depends(require_ticket_write),
+    db: Session = _GET_DB_DEPENDENCY,
+    actor: dict = _REQUIRE_TICKET_WRITE_DEPENDENCY,
 ):
     if not body.body.strip():
         raise HTTPException(status_code=400, detail="Comment body is required")
@@ -38,8 +42,8 @@ def update_comment(
     ticket_id: str,
     comment_id: int,
     body: CommentUpdateRequest,
-    db: Session = Depends(get_db),
-    actor: dict = Depends(require_ticket_write),
+    db: Session = _GET_DB_DEPENDENCY,
+    actor: dict = _REQUIRE_TICKET_WRITE_DEPENDENCY,
 ):
     try:
         comment = CommentService(db).update_comment(ticket_id, comment_id, body.body, actor)
@@ -54,8 +58,8 @@ def update_comment(
 def delete_comment(
     ticket_id: str,
     comment_id: int,
-    db: Session = Depends(get_db),
-    actor: dict = Depends(require_ticket_write),
+    db: Session = _GET_DB_DEPENDENCY,
+    actor: dict = _REQUIRE_TICKET_WRITE_DEPENDENCY,
 ):
     try:
         deleted = CommentService(db).delete_comment(ticket_id, comment_id, actor)

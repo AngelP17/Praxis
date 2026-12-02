@@ -6,11 +6,13 @@ from sqlalchemy.orm import Session
 
 from apps.api_gateway.deps import get_db
 
+_GET_DB_DEPENDENCY = Depends(get_db)
+
 router = APIRouter()
 
 
 @router.get("/events")
-def list_audit_events(source: str | None = None, db: Session = Depends(get_db)):
+def list_audit_events(source: str | None = None, db: Session = _GET_DB_DEPENDENCY):
     from sqlalchemy import text
 
     query = "SELECT event_id, source, event_type, severity, occurred_at, created_at FROM operational_events"
@@ -24,7 +26,7 @@ def list_audit_events(source: str | None = None, db: Session = Depends(get_db)):
 
 
 @router.get("/export/{incident_id}")
-def export_audit(incident_id: str, db: Session = Depends(get_db)):
+def export_audit(incident_id: str, db: Session = _GET_DB_DEPENDENCY):
     from sqlalchemy import text
 
     incident_row = (
