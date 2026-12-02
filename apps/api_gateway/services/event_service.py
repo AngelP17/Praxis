@@ -7,7 +7,6 @@ from sqlalchemy.orm import Session
 
 from apps.api_gateway.services.operational_intelligence import fetch_ticket_row
 
-
 logger = logging.getLogger(__name__)
 
 
