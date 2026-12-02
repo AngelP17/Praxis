@@ -20,9 +20,9 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
     requests fall back to client IP so public mutation endpoints remain bounded.
     """
 
-    MUTATING_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
+    MUTATING_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 
-    def __init__(self, app, max_requests: int = None):
+    def __init__(self, app, max_requests: int | None = None):
         super().__init__(app)
         self.max_requests = max_requests or settings.RATE_LIMIT_PER_MINUTE
         self._requests = defaultdict(list)

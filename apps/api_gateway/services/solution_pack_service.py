@@ -1,8 +1,11 @@
+import logging
 import uuid
 from pathlib import Path
 
 import yaml
 from sqlalchemy.orm import Session
+
+logger = logging.getLogger(__name__)
 
 SOLUTION_PACKS_DIR = Path(__file__).resolve().parents[3] / "solution-packs"
 
@@ -32,7 +35,8 @@ class SolutionPackService:
                             "sources": self._sources(events),
                         }
                     )
-                except Exception:
+                except (OSError, ValueError, TypeError, AttributeError, yaml.YAMLError):
+                    logger.exception("Failed to load solution pack %s", pack_dir.name)
                     packs.append(
                         {
                             "id": pack_dir.name,

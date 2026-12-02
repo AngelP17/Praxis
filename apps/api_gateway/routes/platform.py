@@ -3,6 +3,8 @@ from fastapi import APIRouter, Depends, HTTPException
 
 from apps.api_gateway.security import require_admin_gated
 
+_REQUIRE_ADMIN_GATED_DEPENDENCY = Depends(require_admin_gated)
+
 router = APIRouter()
 
 PLATFORM_SERVICE_URL = "http://localhost:8080"
@@ -54,7 +56,7 @@ async def platform_controls():
 
 
 @router.post("/chaos/degraded")
-async def platform_chaos_degraded(_: dict = Depends(require_admin_gated)):
+async def platform_chaos_degraded(_: dict = _REQUIRE_ADMIN_GATED_DEPENDENCY):
     async with httpx.AsyncClient() as client:
         try:
             response = await client.post(
@@ -67,7 +69,7 @@ async def platform_chaos_degraded(_: dict = Depends(require_admin_gated)):
 
 
 @router.post("/chaos/reset")
-async def platform_chaos_reset(_: dict = Depends(require_admin_gated)):
+async def platform_chaos_reset(_: dict = _REQUIRE_ADMIN_GATED_DEPENDENCY):
     async with httpx.AsyncClient() as client:
         try:
             response = await client.post(

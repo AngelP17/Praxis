@@ -6,6 +6,7 @@ from typing import Any
 
 import boto3
 from botocore.config import Config as BotoConfig
+from botocore.exceptions import BotoCoreError, ClientError
 
 from .floci_iam import IamRoleService
 
@@ -68,8 +69,8 @@ class CloudWatchLogger:
                     }
                 ],
             )
-        except Exception as e:
-            logger.warning(f"Failed to log metric {metric_name}: {e}")
+        except Exception:
+            logger.exception("Failed to log metric %s", metric_name)
 
     def log_error(self, error_type: str, run_id: str | None = None) -> None:
         """Log an error metric to CloudWatch."""
@@ -156,5 +157,6 @@ class FlociClient:
         try:
             self.s3.list_buckets()
             return {"status": "ok", "endpoint": self.endpoint_url}
-        except Exception as e:
+        except (BotoCoreError, ClientError, OSError) as e:
+            logger.exception("Floci health check failed")
             return {"status": "error", "error": str(e), "endpoint": self.endpoint_url}
