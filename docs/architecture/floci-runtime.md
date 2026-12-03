@@ -70,6 +70,8 @@ docker run -d --name floci \
 python scripts/check_floci_runtime.py
 ```
 
+The check reads `$FLOCI_URL` (default `http://localhost:4566`), or take the endpoint from `--endpoint URL`. If the health endpoint does not answer, it skips the S3, SQS and DynamoDB probes, says so, and exits 1.
+
 ## Health Check
 
 The `/api/floci/health` endpoint returns live status:
