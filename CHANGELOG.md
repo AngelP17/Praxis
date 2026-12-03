@@ -2,6 +2,11 @@
 
 All notable changes to Praxis will be documented in this file.
 
+## [Unreleased]
+
+### Changed
+- `scripts/check_floci_runtime.py` takes the endpoint from `--endpoint` or `$FLOCI_URL`, and fails fast with a clear message when the endpoint is unreachable (with a unit test).
+
 ## [1.1.0-surface-expansion] - 2026-05-01
 
 ### Added
