@@ -70,7 +70,9 @@ docker run -d --name floci \
 python scripts/check_floci_runtime.py
 ```
 
-The check reads `$FLOCI_URL` (default `http://localhost:4566`), or take the endpoint from `--endpoint URL`. If the health endpoint does not answer, it skips the S3, SQS and DynamoDB probes, says so, and exits 1.
+`--endpoint URL` takes precedence over `$FLOCI_URL`; an unset or blank variable defaults to `http://localhost:4566`. If the health check fails, S3, SQS and DynamoDB are marked `[SKIP]` and the command exits 1. Each SDK probe has five-second connection and read timeouts and no retries.
+
+`make proof` runs this check first and uses the same endpoint for the strict proof. If preflight fails, `artifacts/latest/fieldlab-verdict.json` records `FAIL` with `stage: preflight`; no solution-pack validation or strict proof runs.
 
 ## Health Check
 
