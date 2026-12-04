@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
@@ -28,20 +29,32 @@ class ProofVerificationResult:
 
 
 class PraxisProofVerifier:
-    """Validate structure and deterministic hash integrity for proof objects."""
+    """Verify integrity and, with external trust anchors, signer authenticity."""
 
-    def __init__(self, level: str = "L0"):
+    def __init__(
+        self, level: str = "L0", *, trusted_signers: Mapping[str, str] | None = None
+    ):
         if level not in ("L0", "L1", "L2"):
             raise ValueError(
                 f"Invalid verification level: {level}. Must be one of L0, L1, L2."
             )
         self.level = level
+        self.trusted_signers = dict(trusted_signers or {})
 
     def verify(self, proof: dict[str, Any]) -> ProofVerificationResult:
         errors: list[str] = []
 
         # JSON Schema is part of L0, not an optional enhancement.
         errors.extend(schema_errors(proof))
+        if errors:
+            return ProofVerificationResult(
+                valid=False,
+                status="PROOF INVALID",
+                errors=errors,
+                proof_hash=proof_hash(proof) if isinstance(proof, dict) else "",
+                level=self.level,
+                conformance="INVALID",
+            )
 
         # 2. Extract sections for deep semantic validation
         evidence = proof.get("evidence", {})
@@ -72,21 +85,27 @@ class PraxisProofVerifier:
         # 4. Level-specific validations
         sig = proof.get("signature")
         if self.level in ("L1", "L2"):
-            if not sig:
-                errors.append(f"{self.level} verification failed: missing signature")
-            elif not HAS_CRYPTOGRAPHY:
+            if not HAS_CRYPTOGRAPHY:
                 errors.append("cryptography not available; cannot verify signature")
+            elif not isinstance(sig, dict) or not sig:
+                errors.append(f"{self.level} verification failed: missing signature")
+            elif not self.trusted_signers:
+                errors.append("trusted signer keys are required for authenticated verification")
+            elif not isinstance(sig.get("signer_kid"), str) or not sig["signer_kid"]:
+                errors.append("invalid signer key ID")
             else:
-                try:
-                    public_key = Ed25519PublicKey.from_public_bytes(
-                        bytes.fromhex(sig.get("public_key_hex", ""))
-                    )
-                    public_key.verify(
-                        bytes.fromhex(sig.get("signature_hex", "")),
-                        computed_hash.encode("utf-8"),
-                    )
-                except (CryptoInvalidSignature, ValueError, KeyError, TypeError):
-                    errors.append("ed25519 signature verification failed")
+                pinned_key = self.trusted_signers.get(sig["signer_kid"])
+                if not isinstance(pinned_key, str) or pinned_key != sig.get("public_key_hex"):
+                    errors.append("proof signer is not trusted")
+                else:
+                    try:
+                        public_key = Ed25519PublicKey.from_public_bytes(bytes.fromhex(pinned_key))
+                        public_key.verify(
+                            bytes.fromhex(sig.get("signature_hex", "")),
+                            computed_hash.encode("utf-8"),
+                        )
+                    except (CryptoInvalidSignature, ValueError, TypeError):
+                        errors.append("ed25519 signature verification failed")
         # L2 is specified but unsupported until cryptographic bundle verification exists.
         if self.level == "L2":
             errors.append(
