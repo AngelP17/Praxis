@@ -137,8 +137,8 @@ The verifier **MUST** exit 0 only if all applicable checks pass.
 
 - **Proof Builder:** `packages/astraea-core/astraea/praxis/proof_object.py`
 - **Proof Verifier:** `packages/astraea-core/astraea/praxis/proof_verifier.py`
-- **CLI Verifier:** `packages/cli/praxis_verify/` (PyPI: `praxis-verify`)
-- **One-liner:** `uvx praxis-verify ./praxis_proof.json`
+- **CLI Verifier:** `packages/cli/praxis_verify/` (install from source)
+- **One-liner:** `uvx --from ./packages/cli/praxis_verify praxis-verify ./praxis_proof.json`
 
 The standalone verifier and in-repository script accept an independently provisioned
 JSON object mapping trusted key IDs to lowercase, 64-character Ed25519 public key

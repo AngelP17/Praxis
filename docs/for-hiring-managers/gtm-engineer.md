@@ -13,4 +13,4 @@ Praxis demonstrates competencies directly applicable to GTM Engineering, Solutio
 | **Expansion Map** | Account growth strategy | 6 scored adjacent use cases per solution pack with rationale based on data model overlap and implementation reuse. |
 | **Deployment Plans** | Enterprise delivery methodology | Phased deployment from read-only → FieldLab → assisted action → production writeback with security review gates. |
 | **Determinism CI Gate** | Engineering credibility | Every commit is validated for bit-deterministic proof generation. No drift allowed. |
-| **Verifier One-Liner** | Technical proof point | `uvx praxis-verify ./praxis_proof.json` — the single command that proves the system works. |
+| **Verifier One-Liner** | Technical proof point | `uvx --from ./packages/cli/praxis_verify praxis-verify ./praxis_proof.json` — checks proof integrity at L0; it is not a live platform or signer identity check. |
