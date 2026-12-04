@@ -22,9 +22,9 @@ Praxis is a public proof demo and local FieldLab verification system, with a bac
 
 Praxis is the reference implementation of the **Praxis Proof Protocol** — an open spec for cryptographically verifiable AI decision provenance. It turns customer-specific operational signals into executable decision graphs, local proof-of-value environments, audit-ready workflows, and measurable implementation plans.
 
-> **Verify any Praxis proof in one command:**
+> **Verify an L0 proof from a clean checkout (no PyPI install):**
 > ```bash
-> uvx praxis-verify ./praxis_proof.json
+> uvx --from ./packages/cli/praxis_verify praxis-verify ./praxis_proof.json
 > ```
 
 ### Reproduce the FieldLab proof
@@ -44,7 +44,7 @@ See the [claims file](docs/CLAIMS.md) for the scope of each check.
 | [Whitepaper](docs/whitepaper/praxis-proof-protocol.md) | 10-page technical whitepaper |
 | [DETERMINISM.md](DETERMINISM.md) | Bit-deterministic proof guarantees |
 | [Hiring Pages](docs/for-hiring-managers/) | Role-targeted competency mappings |
-| `uvx praxis-verify` | Third-party CLI verifier on PyPI |
+| [Source verifier CLI](packages/cli/praxis_verify/) | Local L0 integrity verification; compare the reported proof hash with an independently trusted value |
 
 ## Verified Runtime
 
