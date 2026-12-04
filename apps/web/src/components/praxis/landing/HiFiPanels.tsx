@@ -494,7 +494,7 @@ export function HiFiProofObjectPanel() {
         </div>
         <div className="col-span-5 flex flex-col gap-[10px]">
           <div className="border p-4" style={{ borderColor: LINE, background: SURFACE }}>
-            <div className="font-mono text-[9px] uppercase tracking-[0.2em]" style={{ color: MUTE }}>uvx praxis-verify &middot; output</div>
+            <div className="font-mono text-[9px] uppercase tracking-[0.2em]" style={{ color: MUTE }}>uvx --from ./packages/cli/praxis_verify praxis-verify &middot; output</div>
             <div className="mt-3 space-y-2">
               {VERIFY_CHECKS.slice(0, checksVisible).map((chk) => (
                 <div key={chk.label} className="flex items-center justify-between font-mono text-[10px]">

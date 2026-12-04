@@ -97,7 +97,7 @@ export function ProofAnatomySection() {
                 Third-party verifiable,<br />always.
               </h2>
               <p className="mt-5 text-base leading-8" style={{ color: "var(--praxis-muted)" }}>
-                Each emitted proof is schema-validated, canonically hashed, and replay-checkable. L2 transparency-log verification is specified but fails closed until implemented. An auditor can run <code className="font-mono text-sm" style={{ color: "var(--praxis-amber)" }}>uvx praxis-verify --level L0</code> independently.
+                Each emitted proof is schema-validated, canonically hashed, and replay-checkable. L2 transparency-log verification is specified but fails closed until implemented. An auditor can run <code className="font-mono text-sm" style={{ color: "var(--praxis-amber)" }}>uvx --from ./packages/cli/praxis_verify praxis-verify --level L0</code> independently.
               </p>
             </div>
 
@@ -107,7 +107,7 @@ export function ProofAnatomySection() {
               style={{ borderColor: "var(--praxis-line)", background: "var(--praxis-surface-2)" }}
             >
               <div className="mb-4 font-mono text-[10px] uppercase tracking-[0.14em]" style={{ color: "var(--praxis-muted)" }}>
-                $ uvx praxis-verify artifacts/latest/praxis_proof.json --level L0
+                $ uvx --from ./packages/cli/praxis_verify praxis-verify artifacts/latest/praxis_proof.json --level L0
               </div>
               <div className="space-y-2">
                 {CHECKS.map((chk, i) => (

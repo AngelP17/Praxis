@@ -13,4 +13,4 @@ Praxis demonstrates competencies directly applicable to Applied AI and Solutions
 | **Solution Packs** | Customer deployment methodology | Repeatable GTM packages with scenario files, security answers, ROI models, and implementation plans. |
 | **Threat Model** | Safety-first system design | Defined threat model with mitigations for tampering, forgery, replay attacks, and key compromise. |
 | **Whitepaper** | Technical communication and thought leadership | 10-page whitepaper on AI decision provenance, threat model, protocol design, and future work. |
-| **Open-Source CLI** | Developer ecosystem and tooling | Published `praxis-verify` on PyPI with one-liner: `uvx praxis-verify ./praxis_proof.json`. |
+| **Open-Source CLI** | Developer ecosystem and tooling | Reproducible source-installed verifier: `uvx --from ./packages/cli/praxis_verify praxis-verify ./praxis_proof.json`. |
