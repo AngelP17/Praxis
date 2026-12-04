@@ -106,7 +106,9 @@ def test_l1_fails_on_malformed_signature(base_proof):
         "public_key_hex": "b" * 64,
     }
 
-    verifier = PraxisProofVerifier(level="L1")
+    verifier = PraxisProofVerifier(
+        level="L1", trusted_signers={"key_001": tampered["signature"]["public_key_hex"]}
+    )
     result = verifier.verify(tampered)
     assert result.valid is False
     assert any(
@@ -124,7 +126,9 @@ def test_l1_fails_on_copied_signature(base_proof):
         "signature_hex": "c" * 128,
         "public_key_hex": "d" * 64,
     }
-    verifier = PraxisProofVerifier(level="L1")
+    verifier = PraxisProofVerifier(
+        level="L1", trusted_signers={"key_001": tampered["signature"]["public_key_hex"]}
+    )
     result = verifier.verify(tampered)
     assert result.valid is False
     assert any(

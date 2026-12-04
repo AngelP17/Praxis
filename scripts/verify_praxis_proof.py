@@ -17,6 +17,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Verify a Praxis proof object")
     parser.add_argument("proof_path", help="Path to praxis_proof.json")
     parser.add_argument("--level", choices=("L0", "L1", "L2"), default="L0")
+    parser.add_argument(
+        "--trusted-signers", type=Path, help="Out-of-band JSON key ID to Ed25519 public key mapping"
+    )
     args = parser.parse_args()
 
     proof_path = Path(args.proof_path)
@@ -24,8 +27,26 @@ def main() -> int:
         print(f"Proof file not found: {proof_path}")
         return 1
 
-    proof = json.loads(proof_path.read_text())
-    result = PraxisProofVerifier(level=args.level).verify(proof)
+    try:
+        proof = json.loads(proof_path.read_text(encoding="utf-8"))
+        trusted_signers = (
+            json.loads(args.trusted_signers.read_text(encoding="utf-8"))
+            if args.trusted_signers is not None
+            else {}
+        )
+    except (OSError, UnicodeError, ValueError) as exc:
+        print(f"Could not read proof or trusted signers: {exc}", file=sys.stderr)
+        return 1
+    if not isinstance(trusted_signers, dict):
+        print("Trusted signers must be a JSON object", file=sys.stderr)
+        return 1
+
+    result = PraxisProofVerifier(level=args.level, trusted_signers=trusted_signers).verify(proof)
+    if not result.valid:
+        print(result.status)
+        for error in result.errors:
+            print(f"  - {error}")
+        return 1
 
     print("Praxis Proof Verification")
     print()

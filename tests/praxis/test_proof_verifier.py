@@ -60,9 +60,12 @@ def _generated_proof():
 def test_l1_accepts_valid_ed25519_signature_without_changing_hash():
     proof = _generated_proof()
     original_hash = proof["proof_hash"]
-    signed = sign_proof(dict(proof), generate_signing_key("proof-test-key"))
+    key = generate_signing_key("proof-test-key")
+    signed = sign_proof(dict(proof), key)
 
-    result = PraxisProofVerifier(level="L1").verify(signed)
+    result = PraxisProofVerifier(level="L1", trusted_signers={key.kid: key.public_hex}).verify(
+        signed
+    )
 
     assert result.valid is True
     assert result.conformance == "L1"
@@ -70,7 +73,8 @@ def test_l1_accepts_valid_ed25519_signature_without_changing_hash():
 
 
 def test_l2_is_unsupported_even_with_valid_signature_and_attestation():
-    signed = sign_proof(dict(_generated_proof()), generate_signing_key("proof-test-key"))
+    key = generate_signing_key("proof-test-key")
+    signed = sign_proof(dict(_generated_proof()), key)
     signed["attestation"] = {
         "log": "rekor",
         "entry_id": "entry",
@@ -78,7 +82,9 @@ def test_l2_is_unsupported_even_with_valid_signature_and_attestation():
         "inclusion_proof": {"hashes": []},
     }
 
-    result = PraxisProofVerifier(level="L2").verify(signed)
+    result = PraxisProofVerifier(level="L2", trusted_signers={key.kid: key.public_hex}).verify(
+        signed
+    )
 
     assert result.valid is False
     assert any("unsupported_attestation_verification" in error for error in result.errors)

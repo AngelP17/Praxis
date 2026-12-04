@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -80,7 +81,12 @@ def load_schema() -> dict[str, Any]:
     raise FileNotFoundError("proof-object.schema.json not found")
 
 
-def verify_proof(proof: dict[str, Any], level: str = "L0") -> VerificationResult:
+def verify_proof(
+    proof: dict[str, Any],
+    level: str = "L0",
+    *,
+    trusted_signers: Mapping[str, str] | None = None,
+) -> VerificationResult:
     if level not in {"L0", "L1", "L2"}:
         raise ValueError("level must be one of L0, L1, L2")
     errors: list[str] = []
@@ -88,6 +94,15 @@ def verify_proof(proof: dict[str, Any], level: str = "L0") -> VerificationResult
     validator = Draft202012Validator(load_schema())
     for error in sorted(validator.iter_errors(proof), key=lambda item: list(item.absolute_path)):
         errors.append(f"schema validation error: {error.message}")
+
+    if errors:
+        return VerificationResult(
+            valid=False,
+            conformance="INVALID",
+            proof_hash=compute_proof_hash(proof) if isinstance(proof, dict) else "",
+            signature_verified=None,
+            errors=errors,
+        )
 
     evidence = proof.get("evidence", {})
     if evidence.get("raw_events", 0) <= 0:
@@ -115,20 +130,31 @@ def verify_proof(proof: dict[str, Any], level: str = "L0") -> VerificationResult
 
     signature_verified = None
     sig = proof.get("signature")
-    if level in {"L1", "L2"} and not sig:
-        errors.append(f"{level} verification failed: missing signature")
-    elif level in {"L1", "L2"} and not HAS_CRYPTOGRAPHY:
-        errors.append("cryptography package not installed; cannot verify ed25519 signature")
-    elif level in {"L1", "L2"} and sig:
-        try:
-            public_key = Ed25519PublicKey.from_public_bytes(bytes.fromhex(sig["public_key_hex"]))
-            public_key.verify(
-                bytes.fromhex(sig["signature_hex"]), proof["proof_hash"].encode("utf-8")
-            )
-            signature_verified = True
-        except (InvalidSignature, ValueError, KeyError):
-            signature_verified = False
-            errors.append("ed25519 signature verification failed")
+    if level in {"L1", "L2"}:
+        signature_verified = False
+        if not HAS_CRYPTOGRAPHY:
+            errors.append("cryptography package not installed; cannot verify ed25519 signature")
+        elif not isinstance(sig, dict) or not sig:
+            errors.append(f"{level} verification failed: missing signature")
+        elif not trusted_signers:
+            errors.append("trusted signer keys are required for authenticated verification")
+        elif not isinstance(sig.get("signer_kid"), str) or not sig["signer_kid"]:
+            errors.append("invalid signer key ID")
+        else:
+            pinned_key = trusted_signers.get(sig["signer_kid"])
+            if not isinstance(pinned_key, str) or pinned_key != sig.get("public_key_hex"):
+                errors.append("proof signer is not trusted")
+            else:
+                try:
+                    public_key = Ed25519PublicKey.from_public_bytes(bytes.fromhex(pinned_key))
+                    public_key.verify(
+                        bytes.fromhex(sig.get("signature_hex", "")),
+                        computed_hash.encode("utf-8"),
+                    )
+                except (InvalidSignature, ValueError, TypeError):
+                    errors.append("ed25519 signature verification failed")
+                else:
+                    signature_verified = True
 
     if level == "L2":
         errors.append(
@@ -155,6 +181,9 @@ def main() -> int:
     parser.add_argument("proof_path", help="Path to praxis_proof.json")
     parser.add_argument("--level", choices=("L0", "L1", "L2"), default="L0")
     parser.add_argument(
+        "--trusted-signers", type=Path, help="Out-of-band JSON key ID to Ed25519 public key mapping"
+    )
+    parser.add_argument(
         "--quiet", "-q", action="store_true", help="Suppress output, exit code only"
     )
     args = parser.parse_args()
@@ -167,12 +196,31 @@ def main() -> int:
 
     try:
         proof = json.loads(proof_path.read_text())
-    except json.JSONDecodeError as e:
+    except (OSError, UnicodeError, ValueError) as e:
         if not args.quiet:
-            print(f"Error: invalid JSON: {e}", file=sys.stderr)
+            print(f"Error: could not read proof JSON: {e}", file=sys.stderr)
         return 1
 
-    result = verify_proof(proof, level=args.level)
+    trusted_signers = None
+    if args.trusted_signers is not None:
+        try:
+            trusted_signers = json.loads(args.trusted_signers.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, ValueError) as exc:
+            if not args.quiet:
+                print(f"Error: could not read trusted signers: {exc}", file=sys.stderr)
+            return 1
+        if not isinstance(trusted_signers, dict):
+            if not args.quiet:
+                print("Error: trusted signers must be a JSON object", file=sys.stderr)
+            return 1
+
+    result = verify_proof(proof, level=args.level, trusted_signers=trusted_signers)
+
+    if not args.quiet and not result.valid:
+        print("Status: FAIL")
+        for error in result.errors:
+            print(f"  - {error}")
+        return 1
 
     if not args.quiet:
         print("Praxis Proof Verification")
