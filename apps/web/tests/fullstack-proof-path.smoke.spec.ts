@@ -42,7 +42,7 @@ test("runs printer GPO drift from event intake to proof export", async ({ page }
   });
   await expect(page.getByText("Proof Control").first()).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText("Active proof controls").first()).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByText(/uvx praxis-verify/).first()).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText(/uvx --from \.\/packages\/cli\/praxis_verify praxis-verify/).first()).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText("Check Replay Determinism").first()).toBeVisible();
 
   // 6. Decision evidence, priority, and conformance are reported
