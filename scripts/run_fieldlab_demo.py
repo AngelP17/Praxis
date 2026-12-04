@@ -22,6 +22,7 @@ from pipelines.fieldlab import (
     FlociWorkflowBus,
 )
 from astraea.praxis import PraxisProofBuilder, ProofInputs
+from pipelines.fieldlab.floci_delivery_proof import prove_completion_delivery
 
 
 def receive_fixture_events(sqs, queue_url, expected, timeout=45):
@@ -262,9 +263,15 @@ def main():
         print(f"Proof object written: {proof_path}")
         print(f"Proof hash: {proof['proof_hash']}")
 
+        delivery = None
         if use_floci:
             archive.store_proof(run_id, proof)
-            bus.run_completed(run_id, args.solution_pack, proof["proof_hash"])
+            if args.strict_runtime:
+                delivery = prove_completion_delivery(
+                    bus, run_id, args.solution_pack, proof["proof_hash"]
+                )
+            else:
+                bus.run_completed(run_id, args.solution_pack, proof["proof_hash"])
             store.update_run_status(run_id, "proof_emitted", {"proof_hash": proof["proof_hash"]})
             if args.strict_runtime:
                 if archive.get_proof(run_id) != proof:
@@ -276,7 +283,8 @@ def main():
         runtime_path.write_text(json.dumps({"mode": "floci" if use_floci else "local",
             "strict_runtime": args.strict_runtime, "solution_pack": args.solution_pack,
             "event_count": len(events), "proof_hash": proof["proof_hash"],
-            "integration_scope": "SQS-consumed fixtures with S3 and DynamoDB readback" if args.strict_runtime else "demo or fixture publishing"}, indent=2) + "\n")
+            "eventbridge_completion_delivery": delivery,
+            "integration_scope": "SQS-consumed fixtures, S3 and DynamoDB readback, and EventBridge-to-SQS completion delivery" if args.strict_runtime else "demo or fixture publishing"}, indent=2) + "\n")
 
 
 if __name__ == "__main__":
