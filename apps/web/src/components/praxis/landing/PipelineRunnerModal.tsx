@@ -247,7 +247,7 @@ export function PipelineRunnerModal({ open, onClose, packId = "manufacturing-pri
                   {run?.run_id ?? `fieldlab_run_${packId}`}
                 </div>
                 <code className="mt-4 block overflow-x-auto rounded border px-3 py-2 font-mono text-[10px]" style={{ borderColor: "var(--praxis-line)", color: "var(--praxis-muted)", background: "var(--praxis-obsidian)" }}>
-                  uvx praxis-verify artifacts/latest/praxis_proof.json --level L0
+                  uvx --from ./packages/cli/praxis_verify praxis-verify artifacts/latest/praxis_proof.json --level L0
                 </code>
                 {error && (
                   <div className="mt-4 border border-[var(--praxis-crit)] px-3 py-2 text-left font-mono text-[10px] text-[var(--praxis-crit)]">

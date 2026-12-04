@@ -22,7 +22,7 @@ export function CurlWidget({
   const [checking, setChecking] = useState(false);
   const [determinismResult, setDeterminismResult] = useState<boolean | null>(null);
 
-  const verifyCommand = `uvx praxis-verify artifacts/latest/${packId}/praxis_proof.json`;
+  const verifyCommand = `uvx --from ./packages/cli/praxis_verify praxis-verify artifacts/latest/${packId}/praxis_proof.json`;
 
   const handleCopy = async () => {
     await navigator.clipboard.writeText(verifyCommand);

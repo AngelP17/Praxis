@@ -114,11 +114,11 @@ Any conforming verifier must pass the following checks:
 4. Signature (L1): Ed25519 signature over proof_hash validates
 5. Transparency (L2): inclusion proof against the named transparency log
 
-The reference verifier is published as `praxis-verify` on PyPI:
+Run the reference verifier from a clean checkout. It is not currently published to PyPI:
 
 ```bash
-uvx praxis-verify ./praxis_proof.json
-# Exit 0: valid, conformance L1
+uvx --from ./packages/cli/praxis_verify praxis-verify ./praxis_proof.json
+# Exit 0: the supplied artifact passed the verifier's checks
 # Exit 1: invalid, prints errors
 ```
 
