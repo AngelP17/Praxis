@@ -103,8 +103,8 @@ A conforming verifier **MUST** perform the following checks in order:
 1. **Structure Validation:** All required top-level fields are present.
 2. **Content Validation:** Evidence count > 0, ontology objects/links > 0, root cause non-empty, determinism flag is true.
 3. **Hash Integrity:** Recompute `proof_hash` from the canonical proof body and compare with the stored value.
-4. **Signature Verification (L1 only):** If `signature` is present, verify the Ed25519 signature over `proof_hash` using `public_key_hex`.
-5. **Transparency Verification (L2 only):** If `attestation` is present, verify the inclusion proof against the named transparency log.
+4. **Signature Verification (L1 and L2):** Require an Ed25519 signature. Look up `signer_kid` in a trust store obtained independently from the proof. Reject missing, unknown, or mismatched keys. Verify the signature over the recomputed proof hash using the pinned key, never a key trusted solely because it appears in the proof.
+5. **Transparency Verification (L2 only):** Require and verify a cryptographic inclusion proof against trusted transparency-log material. The current reference implementations reject L2 because this check is not implemented.
 
 The verifier **MUST** exit 0 only if all applicable checks pass.
 
@@ -113,7 +113,7 @@ The verifier **MUST** exit 0 only if all applicable checks pass.
 | Level | Requirements | Verification |
 |-------|-------------|-------------|
 | **L0 Deterministic** | Valid structure, hash integrity, determinism flag | Hash recomputation |
-| **L1 Signed** | L0 + Ed25519 signature envelope | Signature verification |
+| **L1 Signed** | L0 + Ed25519 signature envelope + externally trusted signer | Pinned-key signature verification |
 | **L2 Attested** | L1 + transparency log entry | Inclusion proof verification |
 
 ## 6. Threat Model
@@ -121,10 +121,10 @@ The verifier **MUST** exit 0 only if all applicable checks pass.
 | Threat | Mitigation |
 |--------|-----------|
 | Tampered proof body | Hash chain covers all evidence through replay |
-| Forged signature | Ed25519 public key verification |
-| Replay attack | Run ID uniqueness + timestamp freshness |
+| Untrusted signer | Out-of-band Ed25519 key pinning by signer KID |
+| Replay across contexts | Not prevented by the verifier; the consumer must enforce expected run identity and freshness |
 | Algorithm drift | Deterministic replay with CI gate |
-| Key compromise | Signer KID rotation + transparency log audit |
+| Key compromise | Operators must rotate and remove compromised trust anchors; no automated revocation is implemented |
 
 ## 7. Non-Goals
 
@@ -139,6 +139,22 @@ The verifier **MUST** exit 0 only if all applicable checks pass.
 - **Proof Verifier:** `packages/astraea-core/astraea/praxis/proof_verifier.py`
 - **CLI Verifier:** `packages/cli/praxis_verify/` (PyPI: `praxis-verify`)
 - **One-liner:** `uvx praxis-verify ./praxis_proof.json`
+
+The standalone verifier and in-repository script accept an independently provisioned
+JSON object mapping trusted key IDs to lowercase, 64-character Ed25519 public key
+hex strings:
+
+```sh
+praxis-verify ./praxis_proof.json --level L1 --trusted-signers ./trusted-signers.json
+python scripts/verify_praxis_proof.py ./praxis_proof.json --level L1 --trusted-signers ./trusted-signers.json
+```
+
+Do not generate that file from the proof being verified or share a key between
+distinct signer identities. The KID selects the trust anchor; identity is established
+only to the extent the verifier trusts the local binding to that key. L1 does not prove
+the correctness of signed evidence. The HTTP endpoint does not provision signer trust
+and does not accept L1. These steps refer to the current source implementation,
+not to a guarantee about the version currently published on PyPI.
 
 ## 9. References
 
