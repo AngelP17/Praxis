@@ -20,7 +20,7 @@ jobs:
       - name: Verify Docker is available
         run: docker info > /dev/null 2>&1 || (echo "Docker is not available" && exit 1)
       - name: Pull Floci image
-        run: docker pull floci/floci:latest
+        run: docker compose -f infrastructure/floci/docker-compose.yml pull floci
       - name: Start Floci
         run: |
           cd infrastructure/floci

@@ -41,3 +41,8 @@ target setup failure.
 Scope: local AWS emulation, one completion receipt per pack, and no claim of
 production AWS/IAM equivalence, exactly-once delivery, or downstream application
 processing. Other event types are still checked at publish acknowledgement only.
+
+Compose and the FieldLab CI pre-pull use the same digest-pinned Floci 2.6.0
+image. The registry OCI manifest digest was checked against both the 2.6.0 and
+then-current latest tags. The local run above used the standalone Linux binary;
+the workflow verifies the container configuration separately.

@@ -253,6 +253,6 @@ export function getDemoPipelineCompletion(packId = "manufacturing-printer-gpo", 
     evidence_trust: proof.evidence.evidence_trust,
     estimated_value: proof.value_case.estimated_annual_value,
     download_url: `/api/proofs/${packId}`,
-    verify_command: `uvx praxis-verify artifacts/latest/${packId}/praxis_proof.json --level L0`,
+    verify_command: `uvx --from ./packages/cli/praxis_verify praxis-verify artifacts/latest/${packId}/praxis_proof.json --level L0`,
   };
 }
