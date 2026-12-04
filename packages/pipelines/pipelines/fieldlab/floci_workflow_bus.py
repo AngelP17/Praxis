@@ -24,12 +24,17 @@ class FlociWorkflowBus:
                 }
             ]
         )
-        if response.get("FailedEntryCount") or len(response.get("Entries", [])) != 1 or not response["Entries"][0].get("EventId"):
+        if (
+            response.get("FailedEntryCount")
+            or len(response.get("Entries", [])) != 1
+            or not response["Entries"][0].get("EventId")
+        ):
             raise RuntimeError(f"EventBridge rejected event: {response}")
         return {
             "detail_type": detail_type,
             "entries": len(response.get("Entries", [])),
             "status": "published",
+            "event_id": response["Entries"][0]["EventId"],
         }
 
     def run_started(self, run_id: str, pack_id: str) -> dict:
@@ -42,16 +47,18 @@ class FlociWorkflowBus:
             },
         )
 
-    def run_completed(self, run_id: str, pack_id: str, proof_hash: str) -> dict:
-        return self.emit(
-            "FieldLabRunCompleted",
-            {
-                "run_id": run_id,
-                "pack_id": pack_id,
-                "proof_hash": proof_hash,
-                "timestamp": datetime.now(UTC).isoformat(),
-            },
-        )
+    def run_completed(
+        self, run_id: str, pack_id: str, proof_hash: str, *, delivery_proof_id: str | None = None
+    ) -> dict:
+        detail = {
+            "run_id": run_id,
+            "pack_id": pack_id,
+            "proof_hash": proof_hash,
+            "timestamp": datetime.now(UTC).isoformat(),
+        }
+        if delivery_proof_id is not None:
+            detail["delivery_proof_id"] = delivery_proof_id
+        return self.emit("FieldLabRunCompleted", detail)
 
     def decision_generated(self, run_id: str, decision_id: str, priority_score: float) -> dict:
         return self.emit(
