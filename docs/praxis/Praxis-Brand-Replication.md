@@ -24,7 +24,7 @@ These are the minimum design references for future Praxis UI work:
 - `praxis-canvas/praxis/flow.jsx`: Select -> Context -> Compile -> FieldLab -> Stream -> Decide -> Action -> Readout storyboard.
 - `praxis-canvas/praxis/design-canvas.jsx`: brand boards, construction language, typography, palette, pattern, and motion boards.
 - `praxis-canvas/praxis/tweaks-panel.jsx`: palette, density, fidelity, logo variant, and pattern controls.
-- `praxis-canvas/praxis/uploads/14159473_1920_1080_25fps.mp4`: cinematic operator video source.
+- Cinematic operator video source: kept locally, not in git. The shipped copy is `apps/web/public/praxis-assets/field-operator-loop.mp4`.
 
 Shipped public assets live under `apps/web/public/praxis-assets/`. The video is copied as `field-operator-loop.mp4`, and the clean poster path is `operator-poster.png`.
 
