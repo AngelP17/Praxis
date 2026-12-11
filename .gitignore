@@ -34,3 +34,8 @@ playwright-report/
 AetherSentinel.html
 seed.js
 .vercel
+
+# Canvas export bundle and raw video source (kept locally; the shipped
+# video is apps/web/public/praxis-assets/field-operator-loop.mp4)
+praxis-canvas/praxis/Praxis.zip
+praxis-canvas/praxis/uploads/*.mp4
