@@ -257,7 +257,7 @@ Transform **Praxis** → **Praxis**: A field-deployed operational intelligence p
 - [ ] Create `docs/praxis/02-operational-ontology.md`
 - [ ] Create `docs/praxis/03-decision-algorithms.md`
 - [ ] Create `docs/praxis/04-gtm-engine.md`
-- [ ] Create `docs/praxis/05-field-deployed-playbook.md`
+- [ ] Create `docs/praxis/05-field-playbook.md`
 - [ ] Create `docs/praxis/06-security-and-compliance.md`
 - [ ] Create `docs/praxis/07-demo-script.md`
 - [ ] Create `docs/praxis/08-executive-readout-template.md`

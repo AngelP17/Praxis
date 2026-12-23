@@ -44,7 +44,7 @@ function MarketingCinematic({ theme, t }) {
                       alignItems: 'center', justifyContent: 'space-between',
                       fontFamily: 'var(--p-mono)', fontSize: 10, color: p.mute, letterSpacing: '.12em',
                       textTransform: 'uppercase', zIndex: 2 }}>
-          <span>Deployed at · 4 plants · 12 GTM teams · 2 SE orgs</span>
+          <span>Deployed at · 4 plants</span>
           <span style={{ color: p.text }}>SOC 2 · Air-gapped · Local-first</span>
         </div>
       </div>

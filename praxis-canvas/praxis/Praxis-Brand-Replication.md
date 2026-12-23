@@ -544,7 +544,7 @@ docs/praxis/
 ├── 02-operational-ontology.md
 ├── 03-decision-algorithms.md
 ├── 04-gtm-engine.md
-├── 05-field-deployed-playbook.md
+├── 05-field-playbook.md
 ├── 06-security-and-compliance.md
 ├── 07-demo-script.md
 └── 08-executive-readout-template.md

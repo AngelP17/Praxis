@@ -2,7 +2,7 @@
 
 ## Concept
 
-The Operational Ontology Compiler turns messy customer inputs into a structured operational model , using objects, links, and actions.
+The Operational Ontology Compiler turns messy customer inputs into a structured operational model, using objects, links, and actions.
 
 ## Object Types
 

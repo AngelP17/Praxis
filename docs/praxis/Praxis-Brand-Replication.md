@@ -106,7 +106,7 @@ Executive Readout:
 
 Solution Packs:
 
-- Show qualification score, buyer, annual value, validation state, and included GTM artifacts.
+- Show qualification score, buyer, annual value, validation state, and included value artifacts.
 - Treat solution packs as reusable sales and implementation assets, not static templates.
 
 FieldLab:
