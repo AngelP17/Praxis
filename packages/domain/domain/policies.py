@@ -91,7 +91,6 @@ SEVERITY_KEYWORDS: dict[str, tuple[str, ...]] = {
         "printer offline",
     ),
     "erp_application": (
-        "epicor",
         "sap",
         "oracle",
         "erp",
@@ -158,7 +157,7 @@ ROOT_CAUSE_CLASSES = {
     "access_identity": ["unlock", "locked", "access", "ntfs", "credential"],
     "file_share_permissions": ["file share", "shared drive", "network drive", "permissions"],
     "printer_scanner": ["printer", "print", "scanner", "copier"],
-    "erp_application": ["epicor", "sap", "oracle", "erp"],
+    "erp_application": ["sap", "oracle", "erp"],
     "workstation_endpoint": ["laptop", "desktop", "workstation", "pc"],
     "infrastructure_service": ["server", "datacenter", "domain", "ad"],
     "security_spam_block": ["spam", "phishing", "blocked email"],

@@ -93,11 +93,11 @@
     "mapping_confidence": 0.5333,
     "objects_created": 5
   },
-  "proof_hash": "sha256:db06e81f40129e921fd0e04476f29ea37759befeb1ad22f64678f1f4f5d5bbe3",
+  "proof_hash": "sha256:4776e7a55148b3b85779553914748fed84463c33455297d512445d00db24affe",
   "proof_id": "proof_praxis_manufacturing_printer_gpo_001",
   "replay": {
     "deterministic": true,
-    "replay_hash": "sha256:9f9c277a895f6cbaac3d97b900d32c78c655deb2b051078c5ace4b215ce0367d",
+    "replay_hash": "sha256:3caa1a938c19f01eabb7fc55c82c8a99daeb0a394237f61b1115e41aff04716b",
     "verified_at": "2026-05-12T00:00:00Z"
   },
   "run_id": "fieldlab_run_manufacturing_printer_gpo",

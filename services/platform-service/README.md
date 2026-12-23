@@ -380,7 +380,7 @@ k8s-resilience-pilot/
 
 ---
 
-## Skills Demonstrated
+## What's Included
 
 ### Infrastructure & Automation
 - **Terraform** - Infrastructure as Code for k3d clusters

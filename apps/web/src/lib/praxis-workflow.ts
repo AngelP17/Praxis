@@ -97,7 +97,7 @@ const liveProofSummaries: Record<string, WorkflowSummary> = {
     ],
     ontology: [
       { id: "site", key: "site", type: "Site", label: "Manufacturing plant", links: 12 },
-      { id: "asset", key: "asset", type: "Asset", label: "WEIFPS01", links: 24 },
+      { id: "asset", key: "asset", type: "Asset", label: "PRINTSRV01", links: 24 },
       { id: "process", key: "process", type: "BusinessProcess", label: "ERP shipping", links: 18 },
     ],
     decisionWeights: [

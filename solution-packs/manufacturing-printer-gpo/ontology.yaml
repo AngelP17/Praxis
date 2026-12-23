@@ -1,10 +1,10 @@
 objects:
   - type: Site
-    key: site-georgia
-    display_name: Georgia Plant
+    key: site-plant-b
+    display_name: Plant B
   - type: Asset
-    key: asset-weifps01
-    display_name: WEIFPS01 Printer
+    key: asset-printsrv01
+    display_name: PRINTSRV01 Printer
   - type: BusinessProcess
     key: process-shipping-documentation
     display_name: Shipping Documentation
@@ -22,17 +22,17 @@ objects:
     display_name: James Rodriguez (IT Manager)
 
 links:
-  - source: site-georgia
-    target: asset-weifps01
+  - source: site-plant-b
+    target: asset-printsrv01
     type: owns
-  - source: asset-weifps01
+  - source: asset-printsrv01
     target: process-shipping-documentation
     type: supports
   - source: vendor-printmsp
-    target: asset-weifps01
+    target: asset-printsrv01
     type: manages
   - source: control-group-policy
-    target: asset-weifps01
+    target: asset-printsrv01
     type: governs
   - source: stakeholder-sarah-chen
     target: process-shipping-documentation

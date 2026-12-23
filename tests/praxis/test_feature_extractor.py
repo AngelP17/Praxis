@@ -31,7 +31,7 @@ def test_feature_extractor_normalizes_manufacturing_signals():
     assert features["recurrence_risk"] > 0.7
     assert features["sla_exposure"] > 0.8
     assert features["actionability"] > 0.8
-    assert features["asset_id"] == "WEIFPS01"
+    assert features["asset_id"] == "PRINTSRV01"
     assert features["root_cause_hypothesis"] == "printer_deployment_policy_drift"
     assert "support_hours" in features["missing_fields"]
 

@@ -21,8 +21,8 @@ Every screen reinforces this narrative. Users do not browse metrics. They inspec
 A single **active case** carries `pack`, `scenario`, and `ticket` through the
 whole journey via URL parameters. Selecting a case in the sidebar (or on the
 landing simulation lab) preserves identity across Overview, Decision, Proof,
-Readout, Portfolio, and Command surfaces, so a reviewer never loses the thread
-or silently snaps back to the printer scenario. The spine is implemented in
+Readout, Portfolio, and Command surfaces, so you never lose the thread
+or silently snap back to the printer scenario. The spine is implemented in
 `apps/web/src/lib/active-case.ts` and consumed via `hrefWithActiveCase(...)`.
 
 ## Navigation
@@ -30,7 +30,7 @@ or silently snaps back to the printer scenario. The spine is implemented in
 The workbench shell exposes a curated, product-first navigation instead of a
 flat list of every route:
 
-- **Core Journey**: Overview, Decision, Proof, Readout — the spine a reviewer
+- **Core Journey**: Overview, Decision, Proof, Readout — the spine an operator
   follows end to end.
 - **Portfolio**: Solution Packs, Value Case, Expansion, Command — case
   portfolio and cross-case context.

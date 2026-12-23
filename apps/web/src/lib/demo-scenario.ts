@@ -49,7 +49,7 @@ export const DEMO_TICKETS: Ticket[] = [
     priority_score: 87,
     root_cause_hypothesis: "gpo_permission_drift",
     confidence_score: 0.91,
-    site: "Plant-TX",
+    site: "Plant-C",
     assignee: "M. Santos",
     category: "Endpoint",
     created_at: isoMinutesAgo(185),
@@ -185,7 +185,7 @@ export const DEMO_SIGNAL_SERIES = [
 ];
 
 export const DEMO_EVENT_STREAM = [
-  { event_id: "evt-8f4a21", source: "praxis.adapters.printer", event_type: "com.praxis.asset.printer.offline", severity: "critical", site: "Plant-TX", occurred_at: isoMinutesAgo(188), created_at: isoMinutesAgo(187) },
+  { event_id: "evt-8f4a21", source: "praxis.adapters.printer", event_type: "com.praxis.asset.printer.offline", severity: "critical", site: "Plant-C", occurred_at: isoMinutesAgo(188), created_at: isoMinutesAgo(187) },
   { event_id: "evt-77a2b4", source: "network_monitor", event_type: "com.praxis.infra.wan.offline", severity: "high", site: "Plant-A", occurred_at: isoMinutesAgo(121), created_at: isoMinutesAgo(120) },
   { event_id: "evt-42de90", source: "active_directory", event_type: "com.praxis.identity.ad.gpo_drift", severity: "medium", site: "Plant-A", occurred_at: isoMinutesAgo(338), created_at: isoMinutesAgo(337) },
   { event_id: "evt-12bc09", source: "postgres-replica", event_type: "com.praxis.database.replication.lag", severity: "high", site: "Dallas", occurred_at: isoMinutesAgo(514), created_at: isoMinutesAgo(513) },

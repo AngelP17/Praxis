@@ -11,7 +11,7 @@ echo "Seeding sample incident events..."
 for i in $(seq 1 5); do
   aws --endpoint-url="$ENDPOINT" sqs send-message \
     --queue-url "$ENDPOINT/000000000000/praxis-incident-events" \
-    --message-body "{\"event_type\":\"printer_failure_$i\",\"site\":\"Georgia\",\"asset\":\"WEIFPS01\",\"severity\":\"high\"}" \
+    --message-body "{\"event_type\":\"printer_failure_$i\",\"site\":\"Plant-B\",\"asset\":\"PRINTSRV01\",\"severity\":\"high\"}" \
     --region "$REGION" 2>/dev/null || true
 done
 

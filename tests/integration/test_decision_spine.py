@@ -50,7 +50,7 @@ class TestDecisionSpine:
             "subject": "printer-gpo-042",
             "data": {
                 "asset_id": "printer-gpo-042",
-                "site": "GA-PRINT",
+                "site": "PLANT-B",
                 "severity": "high",
                 "duration_minutes": 45,
             },
@@ -79,7 +79,7 @@ class TestDecisionSpine:
             "subject": "printer-gpo-043",
             "data": {
                 "asset_id": "printer-gpo-043",
-                "site": "GA-PRINT",
+                "site": "PLANT-B",
                 "severity": "high",
             },
         }
@@ -135,7 +135,7 @@ class TestDecisionSpine:
             "subject": "printer-gpo-044",
             "data": {
                 "asset_id": "printer-gpo-044",
-                "site": "GA-PRINT",
+                "site": "PLANT-B",
                 "severity": "high",
             },
         }

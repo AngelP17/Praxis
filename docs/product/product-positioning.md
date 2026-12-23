@@ -1,6 +1,6 @@
-# Portfolio Positioning
+# Product Positioning
 
-## Product Elevator Pitch
+## Summary
 
 > Praxis is an operational incident intelligence platform that transforms raw service tickets into ranked, explainable, and auditable actions through event-sourced case history, business-impact-aware prioritization, similar-case retrieval, incident clustering, and operator feedback loops.
 

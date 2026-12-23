@@ -4,7 +4,7 @@
 - Project repositioned as Praxis
 - Architecture diagrams in Mermaid
 - Decision engine concepts documented
-- Portfolio positioning defined
+- Product positioning defined
 
 ## Phase 1: Backend Foundation
 - FastAPI app scaffolded

@@ -44,7 +44,7 @@ def test_get_scenario_by_id_returns_scenario():
     assert scenario is not None
     assert scenario.id == "printer-offline"
     assert scenario.label == "Printer GPO Drift"
-    assert scenario.asset_id == "printer.weifps01"
+    assert scenario.asset_id == "printer.printsrv01"
 
 
 def test_get_scenario_by_id_unknown_returns_none():

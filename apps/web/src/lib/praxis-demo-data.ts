@@ -168,7 +168,7 @@ export function getDemoRun(packId = "manufacturing-printer-gpo"): FieldLabRun {
     customer_profile: {
       buyer: pack.buyer,
       industry: pack.industry,
-      site: ["Plant-TX", "Laredo DC", "Dallas Core", "Remote Ops"][index] ?? "FieldLab",
+      site: ["Plant-C", "Laredo DC", "Dallas Core", "Remote Ops"][index] ?? "FieldLab",
       operating_window: ["labeling shift", "outbound sort", "new-hire wave", "checkout peak"][index] ?? "proof window",
     },
     status: index === 0 ? "action_captured" : "executed",

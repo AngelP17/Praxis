@@ -37,7 +37,7 @@ DEMO_RUN_CONTEXT = {
     "manufacturing-printer-gpo": {
         "buyer": "VP of Manufacturing Operations",
         "industry": "Manufacturing",
-        "site": "Plant-TX",
+        "site": "Plant-C",
         "operating_window": "labeling shift",
         "updated_at": "2026-05-14T14:08:00+00:00",
         "status": "action_captured",

@@ -261,10 +261,10 @@ function AppFieldLab({ theme, t }) {
     ['lambda · adapter-printer-gpo', '0.18s avg',    'healthy'],
   ];
   const events = [
-    ['12:04:22.118','printer.mapping.missing','WEIFPS01 · GA Plant', 0.74, p.warn],
-    ['12:04:21.880','gpo.permission.issue',   'WEIFPS01 · GA Plant', 0.42, p.faint],
+    ['12:04:22.118','printer.mapping.missing','PRINTSRV01 · Plant B', 0.74, p.warn],
+    ['12:04:21.880','gpo.permission.issue',   'PRINTSRV01 · Plant B', 0.42, p.faint],
     ['12:04:19.301','ticket.created',          'MSP · INC-22841',    0.55, p.accent],
-    ['12:04:18.000','asset.state.update',      'PRT-Brother-22 · GA',0.30, p.faint],
+    ['12:04:18.000','asset.state.update',      'PRT-Brother-22 · Plant B',0.30, p.faint],
     ['12:04:13.992','ticket.linked',           'INC-22841 ↔ INC-22802',0.61, p.accent2],
     ['12:04:09.554','point-and-print.policy',  'GPO_DRIFT detected', 0.83, p.warn],
   ];
@@ -274,7 +274,7 @@ function AppFieldLab({ theme, t }) {
         <span style={{ fontFamily: 'var(--p-display)', fontSize: 18, fontWeight: 500 }}>FieldLab</span>
         <Pill p={p} color={p.ok}>● running · 14m 22s</Pill>
         <span style={{ fontFamily: 'var(--p-mono)', fontSize: 10, color: p.mute, letterSpacing: '.08em' }}>
-          run · pxs_GA-PRINT-GPO-042 · pack · manufacturing-printer-gpo
+          run · pxs_INC-PRINT-GPO-042 · pack · manufacturing-printer-gpo
         </span>
       </div>
       <div style={{ display: 'flex', gap: 8 }}>
@@ -372,10 +372,10 @@ function AppOntology({ theme, t }) {
   const { p } = theme;
   // Define graph nodes (operational ontology)
   const nodes = [
-    { id: 'site',   label: 'Site',             type: 'object',  x: 90,  y: 140, sub: 'GA-PLANT' },
-    { id: 'asset',  label: 'Asset',            type: 'object',  x: 230, y: 90,  sub: 'WEIFPS01 print server' },
+    { id: 'site',   label: 'Site',             type: 'object',  x: 90,  y: 140, sub: 'PLANT-B' },
+    { id: 'asset',  label: 'Asset',            type: 'object',  x: 230, y: 90,  sub: 'PRINTSRV01 print server' },
     { id: 'asset2', label: 'Asset',            type: 'object',  x: 230, y: 220, sub: 'PRT-Brother-22' },
-    { id: 'inc',    label: 'Incident',         type: 'object',  x: 400, y: 150, sub: 'GA-PRINT-GPO-042' },
+    { id: 'inc',    label: 'Incident',         type: 'object',  x: 400, y: 150, sub: 'INC-PRINT-GPO-042' },
     { id: 'bp',     label: 'Business Process', type: 'object',  x: 570, y: 90,  sub: 'Shipping docs' },
     { id: 'tkt',    label: 'Ticket',           type: 'object',  x: 570, y: 230, sub: 'INC-22841' },
     { id: 'vendor', label: 'Vendor',           type: 'object',  x: 720, y: 150, sub: 'MSP · Tier-2' },
@@ -446,15 +446,15 @@ function AppOntology({ theme, t }) {
           <div style={{ borderLeft: `1px solid ${p.line}`, background: p.surface, padding: 18, overflow: 'auto' }}>
             <div style={{ fontFamily: 'var(--p-mono)', fontSize: 10, color: p.mute, letterSpacing: '.12em',
                           textTransform: 'uppercase' }}>Inspector · Incident</div>
-            <div style={{ fontFamily: 'var(--p-display)', fontSize: 20, fontWeight: 500, marginTop: 6 }}>GA-PRINT-GPO-042</div>
+            <div style={{ fontFamily: 'var(--p-display)', fontSize: 20, fontWeight: 500, marginTop: 6 }}>INC-PRINT-GPO-042</div>
             <div style={{ marginTop: 14, display: 'flex', flexDirection: 'column', gap: 10,
                           fontFamily: 'var(--p-mono)', fontSize: 11 }}>
               {[
                 ['Severity','high', p.warn],
                 ['Confidence','0.82', p.ok],
-                ['Site', 'GA-PLANT', p.text],
+                ['Site', 'PLANT-B', p.text],
                 ['Process', 'Shipping documentation', p.text],
-                ['Asset', 'WEIFPS01', p.text],
+                ['Asset', 'PRINTSRV01', p.text],
                 ['Owner','plant.it@…', p.text],
               ].map(([k,v,c]) => (
                 <div key={k} style={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -503,7 +503,7 @@ function AppDecision({ theme, t }) {
   const topbar = (
     <>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 12 }}>
-        <span style={{ fontFamily: 'var(--p-display)', fontSize: 18, fontWeight: 500 }}>Decision · GA-PRINT-GPO-042</span>
+        <span style={{ fontFamily: 'var(--p-display)', fontSize: 18, fontWeight: 500 }}>Decision · INC-PRINT-GPO-042</span>
         <Pill p={p} color={p.warn}>review required</Pill>
       </div>
       <div style={{ display: 'flex', gap: 8 }}>
@@ -561,7 +561,7 @@ function AppDecision({ theme, t }) {
               <div style={{ fontFamily: 'var(--p-mono)', fontSize: 10, color: p.warn, letterSpacing: '.14em',
                             textTransform: 'uppercase' }}>Recommended action</div>
               <div style={{ fontFamily: 'var(--p-display)', fontSize: 21, fontWeight: 500, lineHeight: 1.25, marginTop: 8, textWrap: 'balance' }}>
-                Validate Point-and-Print policy, GPO read permissions, and local-IP printer drift across the GA plant fleet.
+                Validate Point-and-Print policy, GPO read permissions, and local-IP printer drift across the Plant B fleet.
               </div>
               <div style={{ display: 'flex', gap: 18, marginTop: 14, fontFamily: 'var(--p-mono)', fontSize: 10, color: p.mute,
                             letterSpacing: '.08em', textTransform: 'uppercase' }}>
@@ -574,7 +574,7 @@ function AppDecision({ theme, t }) {
                             textTransform: 'uppercase' }}>Evidence trail · 7 items</div>
               <div style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
                 {[
-                  ['Printer mapping missing · WEIFPS01', 'tickets · 4 occurrences · 72h', p.warn],
+                  ['Printer mapping missing · PRINTSRV01', 'tickets · 4 occurrences · 72h', p.warn],
                   ['GPO drift detected · point-and-print', 'telemetry · MSP scan', p.warn],
                   ['Shipping delay correlated · 3 events', 'erp · workflow log', p.accent],
                   ['Runbook GPO-DRIFT-01 applies', 'knowledge base · 0.91 match', p.ok],
@@ -645,7 +645,7 @@ function AppDiscovery({ theme, t }) {
           <div style={{ background: p.surface, border: `1px solid ${p.line}`, padding: 18,
                         display: 'flex', flexDirection: 'column', gap: 12 }}>
             <div style={{ fontFamily: 'var(--p-mono)', fontSize: 10, color: p.mute, letterSpacing: '.12em',
-                          textTransform: 'uppercase' }}>Coverage map · GA-PRINT-GPO-042</div>
+                          textTransform: 'uppercase' }}>Coverage map · INC-PRINT-GPO-042</div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: 4 }}>
               {Array.from({ length: 36 }).map((_, i) => {
                 const filled = (i * 7) % 4 !== 0;
@@ -832,9 +832,9 @@ function AppReadout({ theme, t }) {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
               <div>
                 <div style={{ fontFamily: 'var(--p-mono)', fontSize: 10, color: p.mute, letterSpacing: '.16em',
-                              textTransform: 'uppercase' }}>Executive readout · GA-PRINT-GPO-042</div>
+                              textTransform: 'uppercase' }}>Executive readout · INC-PRINT-GPO-042</div>
                 <div style={{ fontFamily: 'var(--p-display)', fontSize: 36, fontWeight: 500, lineHeight: 1.1, marginTop: 8, textWrap: 'balance' }}>
-                  Printer-deployment failure costs <span style={{ color: p.warn }}>$38.4K/yr</span> in shipping delays at GA plant.
+                  Printer-deployment failure costs <span style={{ color: p.warn }}>$38.4K/yr</span> in shipping delays at Plant B.
                 </div>
               </div>
               <PraxisMark variant={t.logoVariant} size={36} color={p.text} accent={p.warn} />
@@ -861,7 +861,7 @@ function AppReadout({ theme, t }) {
                 <div style={{ fontFamily: 'var(--p-mono)', fontSize: 10, color: p.mute, letterSpacing: '.12em',
                               textTransform: 'uppercase', marginBottom: 8 }}>Recommended action · human approval</div>
                 <div style={{ fontSize: 14, lineHeight: 1.55, color: p.text }}>
-                  Validate Point-and-Print policy, GPO read permissions, and local-IP printer drift across the GA plant fleet. Apply runbook <span style={{ fontFamily: 'var(--p-mono)' }}>GPO-DRIFT-01</span>. No production mutation; communication-only path through MSP.
+                  Validate Point-and-Print policy, GPO read permissions, and local-IP printer drift across the Plant B fleet. Apply runbook <span style={{ fontFamily: 'var(--p-mono)' }}>GPO-DRIFT-01</span>. No production mutation; communication-only path through MSP.
                 </div>
                 <div style={{ fontFamily: 'var(--p-mono)', fontSize: 10, color: p.mute, letterSpacing: '.12em',
                               textTransform: 'uppercase', marginTop: 18, marginBottom: 8 }}>Next 30 days</div>
@@ -886,7 +886,7 @@ function AppReadout({ theme, t }) {
                           justifyContent: 'space-between', fontFamily: 'var(--p-mono)', fontSize: 10, color: p.mute,
                           letterSpacing: '.12em', textTransform: 'uppercase', borderTop: `1px solid ${p.line}`,
                           paddingTop: 10 }}>
-              <span>Praxis · run pxs_GA-PRINT-GPO-042</span>
+              <span>Praxis · run pxs_INC-PRINT-GPO-042</span>
               <span>v1.0 · auto-generated · audit hash 9f3a…</span>
             </div>
           </div>

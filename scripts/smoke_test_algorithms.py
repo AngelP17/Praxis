@@ -29,7 +29,7 @@ eg = ExpansionGraph()
 print("Top expansions:", eg.top_expansions("manufacturing-printer-gpo"))
 
 oc = OntologyCompiler()
-print("Ontology compiled:", oc.compile([{"site": "Georgia", "asset": "WEIFPS01"}]))
+print("Ontology compiled:", oc.compile([{"site": "Plant-B", "asset": "PRINTSRV01"}]))
 
 pde = PraxisDecisionEngine()
 print("Praxis decision:", pde.score({"severity_score": 0.8}))

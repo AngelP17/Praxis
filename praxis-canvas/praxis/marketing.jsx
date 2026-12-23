@@ -104,7 +104,7 @@ signal -> adapter -> ontology -> decision
   ['$ ',                'praxis ingest sample-events.jsonl',     p.text],
   ['  ',                '↳ 12 events · 4 objects compiled',      p.ok],
   ['$ ',                'praxis decide --explain',               p.text],
-  ['  ',                'GA-PRINT-GPO-042 · priority 0.74',      p.warn],
+  ['  ',                'INC-PRINT-GPO-042 · priority 0.74',      p.warn],
   ['  ',                'evidence_trust 0.82 · review required', p.mute],
   ['$ ',                'praxis readout --emit',                 p.text],
   ['  ',                '↳ executive-readout.md · 1 page',       p.ok],

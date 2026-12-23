@@ -71,35 +71,35 @@ def main() -> None:
     init_db()
     with get_db_context() as db:
         # Printer GPO drift assets
-        weifps01 = upsert_asset(
-            db, "WEIFPS01", "print_server", "TX", "high", "IT", {"asset_id": "printer.weifps01"}
+        printsrv01 = upsert_asset(
+            db, "PRINTSRV01", "print_server", "Plant-C", "high", "IT", {"asset_id": "printer.printsrv01"}
         )
         zebra = upsert_asset(
             db,
             "Zebra Labeling",
             "service",
-            "TX",
+            "Plant-C",
             "critical",
             "Operations",
             {"asset_id": "service.zebra_labeling"},
         )
-        epicor = upsert_asset(
-            db, "Epicor ERP", "erp", "TX", "critical", "Operations", {"asset_id": "system.epicor"}
+        erp = upsert_asset(
+            db, "ERP", "erp", "Plant-C", "critical", "Operations", {"asset_id": "system.erp"}
         )
         production = upsert_asset(
             db,
-            "Texas Production Line",
+            "Main Production Line",
             "production_line",
-            "TX",
+            "Plant-C",
             "critical",
             "Production",
-            {"asset_id": "line.tx_production"},
+            {"asset_id": "line.main_production"},
         )
         shipping = upsert_asset(
             db,
             "Shipping Label Workflow",
             "business_process",
-            "TX",
+            "Plant-C",
             "high",
             "Shipping",
             {"asset_id": "process.shipping_labels"},
@@ -107,13 +107,13 @@ def main() -> None:
 
         # Network Edge Failover assets
         firewall = upsert_asset(
-            db, "Firewall-EDGE-01", "firewall", "TX", "critical", "IT", {"asset_id": "firewall.edge_01"}
+            db, "Firewall-EDGE-01", "firewall", "Plant-C", "critical", "IT", {"asset_id": "firewall.edge_01"}
         )
         isp_primary = upsert_asset(
-            db, "ISP-PRIMARY", "network", "TX", "high", "IT", {"asset_id": "network.isp_primary"}
+            db, "ISP-PRIMARY", "network", "Plant-C", "high", "IT", {"asset_id": "network.isp_primary"}
         )
         starlink = upsert_asset(
-            db, "Starlink-Backup-01", "network", "TX", "high", "IT", {"asset_id": "network.starlink_backup"}
+            db, "Starlink-Backup-01", "network", "Plant-C", "high", "IT", {"asset_id": "network.starlink_backup"}
         )
 
         # Identity Onboarding Drift assets
@@ -142,9 +142,9 @@ def main() -> None:
         db.flush()
 
         # Printer relationships
-        add_edge(db, weifps01, zebra, "supports", 5)
+        add_edge(db, printsrv01, zebra, "supports", 5)
         add_edge(db, zebra, production, "supports", 5)
-        add_edge(db, epicor, zebra, "depends_on", 4)
+        add_edge(db, erp, zebra, "depends_on", 4)
         add_edge(db, zebra, shipping, "supports", 4)
 
         # Network relationships
@@ -153,13 +153,13 @@ def main() -> None:
         add_edge(db, firewall, shipping, "supports", 4)
 
         # Identity relationships
-        add_edge(db, ad, epicor, "supports", 5)
-        add_edge(db, ad, weifps01, "supports", 4)
+        add_edge(db, ad, erp, "supports", 5)
+        add_edge(db, ad, printsrv01, "supports", 4)
 
         # Database relationships
         add_edge(db, pgpool, db_replica, "supports", 5)
         add_edge(db, db_replica, checkout, "supports", 5)
-        add_edge(db, epicor, db_replica, "depends_on", 4)
+        add_edge(db, erp, db_replica, "depends_on", 4)
         
         db.commit()
 

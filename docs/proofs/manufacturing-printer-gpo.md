@@ -13,7 +13,7 @@ At the logistics edge, shipping workstations rely on label printers mapped via A
 
 ## Signals Ingested (Event Spine)
 The platform ingested 12 distinct operational signals, including:
-1. `printer_mapping_missing`: Telemetry showing printer `WEIFPS01` not mapped.
+1. `printer_mapping_missing`: Telemetry showing printer `PRINTSRV01` not mapped.
 2. `gpo_permission_issue`: Permission error during GPO query.
 3. `point_and_print_missing`: Point and Print policy restrictions preventing fallback.
 4. `local_ip_printer_drift`: Out-of-band printer IP shift without GPO sync.
@@ -23,7 +23,7 @@ The platform ingested 12 distinct operational signals, including:
 The Praxis compiler reconstructed the following operational dependency tree:
 * **Terminal Site**: Shipping OU Terminals
 * **Asset Node**: Workstation `SHIP-04`
-* **Peripheral Edge**: Label Printer `WEIFPS01`
+* **Peripheral Edge**: Label Printer `PRINTSRV01`
 * **Business Process Node**: Physical Barcode Printing -> Cargo Shipping Lane Dispatch
 * **Logical Flow**: Removing GPO read permissions breaks Driver Mapping -> stalls Barcode Printing -> halts Dispatch.
 

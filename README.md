@@ -140,27 +140,9 @@ BASE_URL=http://127.0.0.1:3200 NEXT_PUBLIC_DEMO_MODE=1 node scripts/capture-read
 |-------------------|----------------|----------------|
 | ![Executive Readout](screenshots/praxis/04-executive-readout.png) | ![Solution Packs](screenshots/praxis/05-solution-packs.png) | ![Command Center](screenshots/praxis/08-command-center.png) |
 
-| Ontology | Value Case | Console | Dashboard |
-|----------|-----------|---------|-----------|
-| ![Ontology](screenshots/praxis/06-ontology.png) | ![Value Case](screenshots/praxis/07-value-case.png) | ![Console](screenshots/praxis/09-console.png) | ![Dashboard](screenshots/praxis/10-dashboard.png) |
-
----
-
-## Demo Video
-
-<!-- TODO: Replace with Loom/video link after recording -->
-**90-second fullstack walkthrough** — coming soon.
-
-Script beats:
-1. "This is Praxis, a manufacturing operations decision platform."
-2. "The frontend is built with Next.js and React."
-3. "This workflow starts with a printer outage scenario."
-4. "The event is submitted through the UI."
-5. "The backend validates and processes the event."
-6. "The decision engine generates a recommendation."
-7. "A human approves the action."
-8. "Praxis emits an audit-ready proof object."
-9. "The dashboard updates with measurable value and replay state."
+| Console | Dashboard |
+|---------|-----------|
+| ![Console](screenshots/praxis/09-console.png) | ![Dashboard](screenshots/praxis/10-dashboard.png) |
 
 ---
 

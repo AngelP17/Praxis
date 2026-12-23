@@ -248,7 +248,7 @@ function HFDecision() {
     <>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 14 }}>
         <span style={{ fontFamily: '"Cabinet Grotesk", sans-serif', fontSize: 22, fontWeight: 600, letterSpacing: '-0.015em' }}>
-          Decision · GA-PRINT-GPO-042
+          Decision · INC-PRINT-GPO-042
         </span>
         <HFPill color={HF.accent}>review required</HFPill>
       </div>
@@ -315,7 +315,7 @@ function HFDecision() {
                             letterSpacing: '.14em', textTransform: 'uppercase' }}>Recommended action</div>
               <div style={{ fontFamily: '"Cabinet Grotesk", sans-serif', fontSize: 24, fontWeight: 500, lineHeight: 1.25,
                             marginTop: 12, textWrap: 'balance', letterSpacing: '-0.015em' }}>
-                Validate Point-and-Print policy, GPO read permissions, and local-IP printer drift across the GA plant fleet.
+                Validate Point-and-Print policy, GPO read permissions, and local-IP printer drift across the Plant B fleet.
               </div>
               <div style={{ display: 'flex', gap: 18, marginTop: 16, fontFamily: '"Geist Mono", ui-monospace, monospace', fontSize: 10, color: HF.mute,
                             letterSpacing: '.1em', textTransform: 'uppercase' }}>
@@ -329,7 +329,7 @@ function HFDecision() {
                           letterSpacing: '.12em', textTransform: 'uppercase' }}>Evidence trail · 7 items · trust 0.82</div>
             <div style={{ marginTop: 14, display: 'flex', flexDirection: 'column', gap: 12 }}>
               {[
-                ['Printer mapping missing · WEIFPS01',  'tickets · 4 occurrences · 72h',   HF.accent,  0.91],
+                ['Printer mapping missing · PRINTSRV01',  'tickets · 4 occurrences · 72h',   HF.accent,  0.91],
                 ['GPO drift detected · point-and-print','telemetry · MSP scan · 2h ago',   HF.accent,  0.84],
                 ['Shipping delay correlated · 3 events','erp · workflow log · matched',   HF.accent2, 0.78],
                 ['Runbook GPO-DRIFT-01 applies',        'knowledge base · 0.91 match',     HF.accent2, 0.91],
@@ -381,13 +381,13 @@ function HFReadout() {
 
           <div style={{ fontFamily: '"Geist Mono", ui-monospace, monospace', fontSize: 10, color: HF.mute,
                         letterSpacing: '.18em', textTransform: 'uppercase' }}>
-            Executive readout · GA-PRINT-GPO-042 · run pxs_042
+            Executive readout · INC-PRINT-GPO-042 · run pxs_042
           </div>
           <div style={{ fontFamily: '"Cabinet Grotesk", sans-serif', fontSize: 42, fontWeight: 500, lineHeight: 1.08,
                         marginTop: 14, textWrap: 'balance', letterSpacing: '-0.025em', maxWidth: 640 }}>
             Printer-deployment failure costs <span style={{
               background: `linear-gradient(110deg, ${HF.accent} 30%, ${HF.accent2} 95%)`, WebkitBackgroundClip: 'text',
-              backgroundClip: 'text', color: 'transparent' }}>$38.4K/yr</span> in shipping delays at the GA plant.
+              backgroundClip: 'text', color: 'transparent' }}>$38.4K/yr</span> in shipping delays at Plant B.
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 20, marginTop: 36 }}>
@@ -410,7 +410,7 @@ function HFReadout() {
               <div style={{ fontFamily: '"Geist Mono", ui-monospace, monospace', fontSize: 10, color: HF.mute, letterSpacing: '.14em',
                             textTransform: 'uppercase', marginBottom: 10 }}>Recommended action · human approval</div>
               <div style={{ fontSize: 14.5, lineHeight: 1.6, color: HF.text }}>
-                Validate Point-and-Print policy, GPO read permissions, and local-IP printer drift across the GA plant fleet. Apply runbook <span style={{ fontFamily: '"Geist Mono", ui-monospace, monospace', color: HF.accent }}>GPO-DRIFT-01</span>. No production mutation — communication-only path through MSP ticketing.
+                Validate Point-and-Print policy, GPO read permissions, and local-IP printer drift across the Plant B fleet. Apply runbook <span style={{ fontFamily: '"Geist Mono", ui-monospace, monospace', color: HF.accent }}>GPO-DRIFT-01</span>. No production mutation — communication-only path through MSP ticketing.
               </div>
               <div style={{ fontFamily: '"Geist Mono", ui-monospace, monospace', fontSize: 10, color: HF.mute, letterSpacing: '.14em',
                             textTransform: 'uppercase', marginTop: 22, marginBottom: 10 }}>Next 30 days</div>
@@ -444,7 +444,7 @@ function HFReadout() {
           <div style={{ position: 'absolute', bottom: 22, left: 44, right: 44, display: 'flex',
                         justifyContent: 'space-between', fontFamily: '"Geist Mono", ui-monospace, monospace', fontSize: 9.5, color: HF.mute,
                         letterSpacing: '.14em', textTransform: 'uppercase', borderTop: `1px solid ${HF.line}`, paddingTop: 12 }}>
-            <span>Praxis · run pxs_GA-PRINT-GPO-042</span>
+            <span>Praxis · run pxs_INC-PRINT-GPO-042</span>
             <span>v1.0 · auto-generated · audit 9f3a…</span>
           </div>
         </div>

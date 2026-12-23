@@ -382,7 +382,7 @@ def _compute_business_impact(ticket: dict[str, Any], similar_cases_count: int) -
         ]
     ).lower()
     impact = 30.0 + min(similar_cases_count * 7.0, 25.0)
-    if any(keyword in text for keyword in ("erp", "epicor", "server", "network", "vpn")):
+    if any(keyword in text for keyword in ("erp", "server", "network", "vpn")):
         impact += 25.0
     if ticket.get("priority") in {"Critical", "High"}:
         impact += 20.0
