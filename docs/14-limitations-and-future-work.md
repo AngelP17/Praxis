@@ -3,13 +3,13 @@
 ## Current Limitations
 
 ### 1. Event Ingestion Scale
-The current API gateway handles ~1000 events/minute. For high-volume manufacturing environments with thousands of sensors, this may require:
+No load test has been run, so the event rate that the API gateway can hold is unknown. For high-volume manufacturing environments with thousands of sensors, this may require:
 - Event batching at the edge
 - Kafka or Redis Streams for buffering
 - Horizontal scaling of ingestion workers
 
 ### 2. Decision Engine Complexity
-Astraea uses rule-based scoring with feature weights. While deterministic and explainable, it does not learn from historical data automatically. Future work includes:
+Astraea uses rule-based scoring with feature weights. It does not learn from historical data automatically. Future work includes:
 - Feedback-weighted feature rebalancing
 - Anomaly detection for novel incident patterns
 - Transfer learning from similar deployments
@@ -51,7 +51,7 @@ Current deployment assumes single-tenant. For SaaS deployment, future work inclu
 - [ ] PagerDuty/Opsgenie integration
 - [ ] Slack/Teams notifications
 - [ ] Jira/ServiceNow ticket sync
-- [ ] Grafana/Prometheus metrics export
+- [ ] Grafana dashboards for the existing Prometheus metrics
 
 ### Phase 4: Advanced Analytics
 - [ ] Incident pattern clustering
@@ -72,11 +72,10 @@ We chose PostgreSQL for operational data. This provides ACID guarantees and SQL 
 
 ## Honest Assessment
 
-Praxis is a mature proof-of-concept for operational intelligence. It demonstrates:
+Praxis is a proof of concept for operational intelligence. It demonstrates:
 - Deterministic decisioning with replay
 - Human-in-the-loop control
-- Platform evidence integration
-- Audit and compliance capabilities
+- An audit trail and tamper-evident proofs
 
 It is not yet:
 - A production SaaS platform

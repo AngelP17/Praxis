@@ -58,9 +58,7 @@ def main() -> int:
                 ),
                 "decision_replay_match": proof.get("replay", {}).get("deterministic", False),
                 "evidence_trust_score": proof.get("evidence", {}).get("evidence_trust", 0),
-                "next_best_question_gain": 0.18,
                 "value_case_confidence": proof.get("value_case", {}).get("confidence", 0),
-                "time_to_executive_readout": "simulated",
             }
         )
 

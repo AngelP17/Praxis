@@ -67,17 +67,17 @@ def run_benchmark() -> list[dict]:
 
 
 def fmt_table(results: list[dict]) -> str:
-    header = f"{'Scenario':<22} {'Event Type':<42} {'Risk':<10} {'Priority':>8} {'Deterministic':>14} {'Value':>10}"
+    header = f"{'Scenario':<22} {'Event Type':<42} {'Risk':<10} {'Priority':>8} {'Deterministic':>14} {'Assumed value':>14}"
     sep = "-" * len(header)
     rows = [header, sep]
     for r in results:
         rows.append(
             f"{r['scenario_id']:<22} "
             f"{r.get('event_type', ''):<42} "
-            f"{r.get('risk_level', ''):<10} "
-            f"{r.get('priority_score', ''):>8} "
+            f"{r.get('computed_risk_level', r.get('risk_level', '')):<10} "
+            f"{r.get('computed_priority_score', r.get('priority_score', '')):>8} "
             f"{str(r.get('deterministic', r.get('determinism', 'N/A'))):>14} "
-            f"${r.get('estimated_value_usd', 'N/A'):>9}"
+            f"${r.get('estimated_value_usd', 'N/A'):>13}"
         )
     return "\n".join(rows)
 

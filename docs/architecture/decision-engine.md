@@ -2,67 +2,37 @@
 
 The `PraxisDecisionEngine` performs deterministic 10-factor priority scoring backed by evidence trust grading.
 
-```mermaid
-flowchart LR
-    subgraph Inputs["Input Signals"]
-        Features["EventFeatureExtractor<br/>normalized features"]
-        Ontology["OntologyCompiler<br/>objects + links"]
-        Context["Customer Context<br/>business metrics"]
-    end
+The engine is `packages/astraea-core/astraea/praxis/praxis_decision_engine.py`. It is a fixed weighted sum with no trained model:
 
-    subgraph Engine["PraxisDecisionEngine"]
-        direction TB
-        Severity["1. Severity Score<br/>critical=1.0, high=0.9, ..."]
-        Impact["2. Business Impact<br/>shipments, downtime, orders"]
-        Trust["3. Evidence Trust<br/>6-dimension quality"]
-        Recurrence["4. Recurrence<br/>repeat event count"]
-        Escalation["5. Escalation<br/>vendor + support flags"]
-        RootCause["6. Root Cause<br/>identified vs unknown"]
-        Workaround["7. Workaround<br/>available vs none"]
-        OntologyMap["8. Ontology Mapping<br/>objects + links completeness"]
-        ValueEstimate["9. Value Estimate<br/>ROI from RoiCalculator"]
-        CustomerFit["10. Customer Fit<br/>context match score"]
+| Input | Weight | Where it comes from |
+|-------|-------:|---------------------|
+| Operational severity | 0.16 | Event features |
+| Business process criticality | 0.14 | Event features |
+| Customer-visible impact | 0.13 | Event features |
+| Recurrence risk | 0.12 | Event features |
+| Dependency centrality | 0.10 | Constant 0.5 today, because no edges are loaded into the graph |
+| SLA exposure | 0.10 | Event features |
+| Stakeholder urgency | 0.08 | Customer context |
+| Actionability | 0.07 | Event features |
+| Expansion relevance | 0.05 | Use-case score |
+| Evidence trust | 0.05 | Evidence trust score, below |
 
-        Severity --> Priority["Priority Score<br/>weighted ensemble"]
-        Impact --> Priority
-        Trust --> Priority
-        Recurrence --> Priority
-        Escalation --> Priority
-        RootCause --> Priority
-        Workaround --> Priority
-        OntologyMap --> Priority
-        ValueEstimate --> Priority
-        CustomerFit --> Priority
-    end
-
-    subgraph Outputs["Decision Output"]
-        Score["priority_score: 0.7708"]
-        Hypothesis["root_cause_hypothesis"]
-        Review["requires_human_review: true"]
-        Questions["next_best_questions<br/>(VOI ranked)"]
-        Confidence["confidence"]
-    end
-
-    Features --> Engine
-    Ontology --> Engine
-    Context --> Engine
-    Engine --> Outputs
-```
+The uncertainty penalty subtracts up to 0.10. An input missing from the event falls back to a default, usually 0.5.
 
 ## Evidence Trust (6 Dimensions)
 
-| Dimension | Weight | Description |
-|-----------|--------|-------------|
-| Source Reliability | 20% | Number of corroborating sources |
-| Freshness | 15% | How recent the events are |
-| Corroboration | 15% | Cross-system signal alignment |
-| Completeness | 15% | Whether business impact is captured |
-| Consistency | 15% | Absence of contradictions |
-| Auditability | 20% | Chain of custody completeness |
+| Dimension | Weight |
+|-----------|-------:|
+| Source reliability | 0.25 |
+| Freshness | 0.20 |
+| Corroboration | 0.20 |
+| Completeness | 0.15 |
+| Consistency | 0.10 |
+| Auditability | 0.10 |
 
 ## Human-in-the-Loop
 
-The engine never auto-remediates. When `priority_score > 0.65`, it flags `requires_human_review: true` and surfaces VOI-ranked questions to guide evidence collection.
+The engine never auto-remediates. It flags `requires_human_review: true` when priority is above 0.70 or evidence trust is below 0.65, and it lists the next questions to ask in a fixed order.
 
 ## Test Coverage
 

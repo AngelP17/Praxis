@@ -1,6 +1,6 @@
 # praxis-verify
 
-Third-party verifier for Praxis proof objects (Praxis Proof Protocol, PPP v0.1).
+Standalone verifier for Praxis proof objects (Praxis Proof Protocol, PPP v0.1).
 
 `praxis-verify` checks a `praxis_proof.json` file without access to the system
 that generated it. It validates the proof against the bundled JSON Schema,
@@ -21,7 +21,7 @@ pip install ./packages/cli/praxis_verify
 Or run it without installing, with [uv](https://docs.astral.sh/uv/):
 
 ```bash
-uvx --from ./packages/cli/praxis_verify praxis-verify ./praxis_proof.json
+uvx --from ./packages/cli/praxis_verify praxis-verify artifacts/latest/praxis_proof.json
 ```
 
 Requires Python 3.11 or newer.

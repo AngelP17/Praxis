@@ -1,6 +1,6 @@
 # Lambda Compute Layer
 
-Serverless proof computation via AWS Lambda, providing warm-pool auto-scaling for production-grade FieldLab runs.
+Reference template for building proofs in AWS Lambda. It has never been deployed to an AWS account, so there are no timing or cost figures for it.
 
 ## Architecture
 
@@ -59,13 +59,3 @@ The Lambda handler at `packages/fieldlab/lambda_handler.py` accepts:
 | `action_actor` | string | `operator` |
 
 Returns `{ statusCode: 200, body: <proof-json>, run_id: <id> }`.
-
-## Cold Start Performance
-
-| Metric | Warm | Cold |
-|--------|------|------|
-| Init duration | ~0 ms | ~1.2 s |
-| Compute duration | ~80 ms | ~80 ms |
-| Memory | 1024 MB | 1024 MB |
-
-The warm pool keeps 10 concurrent instances ready (configurable via `ReservedConcurrentExecutions`).

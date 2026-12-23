@@ -138,15 +138,15 @@ The verifier **MUST** exit 0 only if all applicable checks pass.
 - **Proof Builder:** `packages/astraea-core/astraea/praxis/proof_object.py`
 - **Proof Verifier:** `packages/astraea-core/astraea/praxis/proof_verifier.py`
 - **CLI Verifier:** `packages/cli/praxis_verify/` (install from source)
-- **One-liner:** `uvx --from ./packages/cli/praxis_verify praxis-verify ./praxis_proof.json`
+- **One-liner:** `uvx --from ./packages/cli/praxis_verify praxis-verify artifacts/latest/praxis_proof.json`
 
 The standalone verifier and in-repository script accept an independently provisioned
 JSON object mapping trusted key IDs to lowercase, 64-character Ed25519 public key
 hex strings:
 
 ```sh
-praxis-verify ./praxis_proof.json --level L1 --trusted-signers ./trusted-signers.json
-python scripts/verify_praxis_proof.py ./praxis_proof.json --level L1 --trusted-signers ./trusted-signers.json
+praxis-verify artifacts/latest/praxis_proof.json --level L1 --trusted-signers ./trusted-signers.json
+python scripts/verify_praxis_proof.py artifacts/latest/praxis_proof.json --level L1 --trusted-signers ./trusted-signers.json
 ```
 
 Do not generate that file from the proof being verified or share a key between

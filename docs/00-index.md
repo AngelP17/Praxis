@@ -2,6 +2,14 @@
 
 This documentation set explains the theory, architecture, and operational model behind Praxis. It is organized so a new reader can understand the system in 60 seconds from the README, then dive into the theory docs for deeper understanding.
 
+## What is implemented and what is design
+
+The README, [CLAIMS.md](CLAIMS.md) and [status.md](status.md) describe what runs today, and each claim there names its check. The numbered theory docs, the ADRs and most of `architecture/` describe the intended design. Where a design doc and the code disagree, the code is right. These parts are design only:
+
+- Kubernetes, Terraform and Lambda files are reference configurations. No CI job deploys them.
+- The SLO docs are targets. Nothing measures them yet.
+- Feedback is recorded, but it does not change later scores.
+
 ## Quick Navigation
 
 | Doc | Purpose | Read Time |
@@ -17,7 +25,6 @@ This documentation set explains the theory, architecture, and operational model 
 | [09-data-model.md](09-data-model.md) | Core database schema | 3 min |
 | [10-api-contracts.md](10-api-contracts.md) | API endpoints and contracts | 5 min |
 | [11-frontend-ux-rationale.md](11-frontend-ux-rationale.md) | Why the UI is built this way | 4 min |
-| [12-demo-script.md](12-demo-script.md) | How to demo the system | 5 min |
 | [13-validation-and-quality-gates.md](13-validation-and-quality-gates.md) | How quality is verified | 3 min |
 | [14-limitations-and-future-work.md](14-limitations-and-future-work.md) | Honest limitations and roadmap | 3 min |
 | [release/public-launch-checklist.md](release/public-launch-checklist.md) | Verified demo launch path vs real production checklist | 3 min |
@@ -41,11 +48,11 @@ This documentation set explains the theory, architecture, and operational model 
 
 | Doc | Purpose |
 |-----|---------|
-| [infrastructure/lambda/README.md](../infrastructure/lambda/README.md) | Lambda compute deployment |
+| [infrastructure/lambda/README.md](../infrastructure/lambda/README.md) | Lambda compute template (reference) |
 | [infrastructure/iam/README.md](../infrastructure/iam/README.md) | IAM role policies |
-| [infrastructure/k8s/README.md](../infrastructure/k8s/README.md) | Kubernetes deployment manifests |
+| [infrastructure/k8s/README.md](../infrastructure/k8s/README.md) | Kubernetes manifests (reference) |
 | [infrastructure/floci/README.md](../infrastructure/floci/README.md) | Floci runtime setup |
-| [infrastructure/terraform/README.md](../infrastructure/terraform/README.md) | Terraform IaC for EKS |
+| [infrastructure/terraform/README.md](../infrastructure/terraform/README.md) | Terraform for a local k3d cluster (reference) |
 
 ## Architecture Decision Records
 
@@ -64,7 +71,6 @@ This documentation set explains the theory, architecture, and operational model 
 |-----|---------|-----------|
 | [product/screen-map.md](product/screen-map.md) | All 14 frontend screens | 5 min |
 | [product/operator-workflows.md](product/operator-workflows.md) | How operators use the system | 4 min |
-| [product/product-positioning.md](product/product-positioning.md) | What Praxis is, who it is for, and how it compares | 3 min |
 
 ## Diagrams
 

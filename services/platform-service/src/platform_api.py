@@ -78,9 +78,10 @@ def _list_incidents() -> list[dict[str, Any]]:
 
 @router.get("/summary")
 async def platform_summary() -> dict[str, Any]:
+    """Return fixed sample figures; nothing here is measured from a cluster."""
     latest = _list_incidents()[0]
     return {
-        "mode": "live",
+        "mode": "sample",
         "status": "healthy",
         "service": "resilience-pilot",
         "namespace": "default",

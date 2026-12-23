@@ -4,12 +4,12 @@
 
 The benchmark suite validates all solution packs end-to-end:
 
-| Pack | Scenario | Events | Proof Valid | Value Case |
+| Pack | Scenario | Events | Proof Valid | Illustrative value |
 |------|----------|--------|-------------|------------|
-| `manufacturing-printer-gpo` | Printer GPO deployment drift | 12 | **PASS** | $38.4K |
+| `manufacturing-printer-gpo` | Printer GPO deployment drift | 12 | **PASS** | $38.5K |
 | `network-edge-failover` | Network Edge Failover | 8 | **PASS** | $47.1K |
 | `identity-onboarding-drift` | Identity Onboarding Drift | 8 | **PASS** | $64.8K |
-| `database-failover-lag` | Database Replication Lag | 12 | **PASS** | $110.0K |
+| `database-failover-lag` | Database Replication Lag | 12 | **PASS** | $108.3K |
 
 ## Run Benchmarks
 
@@ -43,8 +43,7 @@ Each benchmark validates:
 
 - **Proof integrity**: Deterministic hash verification
 - **Evidence trust**: Source coverage and corroboration
-- **Decision quality**: Priority score within expected range
-- **Value case**: Annual value calculation accuracy
+- **Value case**: The value computed from the pack's assumed inputs
 - **Ontology mapping**: Object and link coverage
 
 ## Results

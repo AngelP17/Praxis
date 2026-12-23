@@ -1,3 +1,3 @@
 # Value Deep Dive
 
-Praxis turns technical workflows into reusable go-to-market assets: solution packs, ROI assumptions, objection handling, security review, executive readouts, and expansion maps.
+Each solution pack bundles a scenario with assumed value inputs, common questions, a security review, a readout and related use cases. All values are illustrative.

@@ -8,18 +8,22 @@ Astraea is designed to be **deterministic**: given the same input, it produces t
 
 ## Decision Inputs
 
-Astraea evaluates each normalized event against a feature vector:
+Two rule sets exist. The API path uses `packages/astraea-core/astraea/praxis_decision.py`, described here. The proof path uses the ten-factor formula in [architecture/decision-engine.md](architecture/decision-engine.md).
 
-| Feature | Description | Weight |
-|---------|-------------|--------|
-| Severity | Normalized severity (critical=1.0, high=0.75, medium=0.5, low=0.25) | High |
-| Urgency | Time-sensitivity based on SLA | High |
-| Business Impact | Revenue or operational criticality | High |
-| SLA Risk | Days until SLA breach | Medium |
-| Recurrence | Frequency of similar past events | Medium |
-| Dependency Criticality | Number of downstream dependencies | Medium |
-| Actionability | Clarity of next action | Low |
-| Uncertainty Penalty | Confidence discount for incomplete data | Adjusting |
+The API path averages seven scores equally and subtracts an uncertainty penalty:
+
+| Score | Rule |
+|---------|-------------|
+| Severity | critical 0.95, high 0.75, medium 0.5, low 0.25 |
+| Urgency | 0.85 for high or critical, else 0.45 |
+| Dependency criticality | 0.2 plus 0.2 per high or critical dependent asset, at most 1.0 |
+| Business impact | 0.35 plus 0.55 times dependency criticality, at most 1.0 |
+| SLA risk | 0.75 with a high or critical dependent asset, else 0.35 |
+| Recurrence | Fixed at 0.25 |
+| Actionability | Fixed at 0.8 |
+| Uncertainty penalty | 0.05 when the event's confidence is 0.8 or more, else 0.15 |
+
+Every decision from this path requires human review. Risk is critical from 0.8, high from 0.65, medium from 0.45, and low below that.
 
 ## Decision Outputs
 
@@ -29,7 +33,7 @@ For every event, Astraea produces:
 class DecisionRecord:
     decision_id: str
     event_id: str
-    priority_score: float        # 0-100
+    priority_score: float        # 0-1
     confidence_score: float      # 0-1
     severity_score: float        # 0-1
     urgency_score: float         # 0-1
@@ -137,4 +141,4 @@ Decision rules are versioned. When rules change:
 - A new version is created
 - Old decisions retain their original version
 - Replay uses the version that was active at decision time
-- Migration scripts can re-evaluate historical events with new rules
+- `scripts/backfill_decisions.py` can re-evaluate stored events with new rules

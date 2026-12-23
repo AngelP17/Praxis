@@ -38,7 +38,7 @@ flowchart LR
     E --> B
 ```
 
-This is not a linear pipeline. It is a closed loop where every stage feeds back into the system's understanding of what matters.
+The loop is the design goal. Today feedback is stored and replayable, and people use it to adjust the rules. The rules do not adjust themselves.
 
 ## System Invariants
 
@@ -55,7 +55,7 @@ This is not a linear pipeline. It is a closed loop where every stage feeds back 
    Given an incident ID, the system can reconstruct the full timeline from raw signal to final resolution.
 
 5. **Human operators remain part of the control loop.**
-   The system recommends. Humans decide. The system learns from those decisions.
+   The system recommends. Humans decide. The system records those decisions.
 
 ## Why This Matters
 

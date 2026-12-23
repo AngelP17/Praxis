@@ -7,10 +7,11 @@ from __future__ import annotations
 import logging
 from typing import Any
 
+from astraea.praxis_decision import decide
 from domain.hashing import scenario_replay_hash
 from domain.scenarios import SCENARIOS, Scenario, get_scenario_by_id
 
-from apps.api_gateway.services.decision_service import DecisionService
+from apps.api_gateway.services.decision_service import EVENT_POLICY, DecisionService
 from apps.api_gateway.services.event_service import EventService
 from apps.api_gateway.services.graph_service import GraphService
 
@@ -104,19 +105,37 @@ class ScenarioService:
     # Benchmarks
     # ------------------------------------------------------------------
 
+    def _evaluate_without_persisting(self, scenario: Scenario) -> tuple[str, Any]:
+        """Hash the scenario identity and score its event, writing nothing."""
+        replay_hash = scenario_replay_hash(
+            scenario_id=scenario.id,
+            source=scenario.source,
+            event_type=scenario.event_type,
+            asset_id=scenario.asset_id,
+            site=scenario.site,
+            line=scenario.line,
+            severity=scenario.severity,
+            payload=scenario.payload,
+        )
+        decision = decide(
+            event=_scenario_to_cloudevent(scenario),
+            blast_radius=self._graph_svc.blast_radius_for_asset(scenario.asset_id),
+            policy=EVENT_POLICY,
+        )
+        return replay_hash, decision
+
     def benchmarks(self) -> list[dict[str, Any]]:
+        """Evaluate every scenario twice and report whether the runs agree.
+
+        ``risk_level``, ``priority_score`` and ``estimated_value_usd`` are display
+        values from the scenario registry. The ``computed_*`` fields come from
+        the decision engine.
+        """
         results: list[dict[str, Any]] = []
         for scenario in SCENARIOS:
-            replay_hash = scenario_replay_hash(
-                scenario_id=scenario.id,
-                source=scenario.source,
-                event_type=scenario.event_type,
-                asset_id=scenario.asset_id,
-                site=scenario.site,
-                line=scenario.line,
-                severity=scenario.severity,
-                payload=scenario.payload,
-            )
+            first = self._evaluate_without_persisting(scenario)
+            second = self._evaluate_without_persisting(scenario)
+            replay_hash, decision = first
             results.append(
                 {
                     "scenario_id": scenario.id,
@@ -124,7 +143,9 @@ class ScenarioService:
                     "risk_level": scenario.severity,
                     "priority_score": scenario.priority_score,
                     "replay_hash": replay_hash,
-                    "deterministic": True,
+                    "computed_risk_level": decision.risk_level,
+                    "computed_priority_score": decision.priority_score,
+                    "deterministic": first == second,
                     "estimated_value_usd": scenario.estimated_value_usd,
                 }
             )

@@ -7,7 +7,7 @@ Praxis produces **replayable, counterfactually tested, human-calibrated operatio
 1. **Grounded in causal evidence** (incident graph + provenance lineage).
 2. **Counterfactually tested** (score stability verified under evidence removal/perturbation).
 3. **Uncertainty-aware** (confidence bands, not point estimates, with review thresholds).
-4. **Human-calibrated** (operator feedback updates future confidence without mutating audit history).
+4. **Human-reviewed** (operator feedback is recorded with an adjusted confidence for that decision and does not change later ones).
 5. **Deterministically replayable** (same inputs produce identical hashes, scores, and explanations).
 
 This dossier maps each claim to its research source, implementation module, test suite, and UI evidence surface.
@@ -44,7 +44,7 @@ See [`claim-ledger.md`](claim-ledger.md) for the full mapping of every claim to 
 
 ## Benchmarks
 
-See [`benchmarks.md`](benchmarks.md) for benchmark scenarios, expected outcomes, and current results.
+The checks run with `python -m pytest tests/astraea/test_benchmarks.py -v` on generated events. `make praxis-benchmark` runs the four solution packs.
 
 ## Source Registry
 

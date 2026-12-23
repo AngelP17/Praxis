@@ -196,4 +196,4 @@ When adding new design-quality rules:
 ## References
 
 - [ESLint Rule Development Guide](https://eslint.org/docs/latest/extend/custom-rules)
-- [gpt-taste Skill](/Users/apinzon/.agents/skills/gpt-taste/SKILL.md)
+- gpt-taste Skill

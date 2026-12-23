@@ -16,7 +16,7 @@ Praxis will **recommend** action but require **human approval** for all critical
 2. Generates recommendations with explanation
 3. Presents them to operators
 4. Captures operator feedback (accept, reject, override)
-5. Uses feedback to improve future recommendations
+5. Stores feedback for audit and rule review (automatic use in scoring is not implemented)
 
 Auto-remediation is explicitly out of scope for the flagship acceptance path.
 

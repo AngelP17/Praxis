@@ -1,15 +1,15 @@
 # Determinism Guarantees
 
-Praxis decision proofs are **bit-deterministic**: given the same solution pack and the same input events, every run produces the identical proof hash. This is not aspirational — it is enforced by a CI gate on every push.
+Praxis decision proofs are **bit-deterministic**: given the same solution pack and the same input events, every run produces the identical proof hash. A CI gate checks it on every push.
 
 ## Why This Matters
 
 | Concern | Determinism Property |
 |---------|---------------------|
-| **Auditability** | Regulators and auditors can replay any historical decision and verify the exact same outcome. |
+| **Auditability** | Anyone with the pack and events can rebuild a proof and compare the hash. |
 | **Dispute Resolution** | If two parties disagree about a decision, they can run the same inputs and compare hashes. A hash mismatch proves drift. |
 | **CI Integrity** | Every commit that changes scoring logic produces a detectable hash change. The determinism gate catches unintentional drift at the PR level. |
-| **Reproducibility** | Field teams can run the same proof locally, in CI, or in a customer's environment and get identical results. |
+| **Reproducibility** | Field teams can run the same proof locally, in CI, or on another machine and get identical results. |
 
 ## CI Enforcement
 
@@ -34,8 +34,8 @@ Expected output: `DETERMINISM GATE: PASSED`
 
 ## What Breaks Determinism
 
-- Non-deterministic random number generators (the codebase uses `SeededRandom` everywhere)
-- Clock-dependent logic (timestamps use fixed seeds, not `datetime.now()`)
+- Random number generators (the proof code uses none)
+- Clock-dependent logic (the proof takes its timestamp as an input, with a fixed default)
 - Hash-order-dependent iteration (all hashing uses `sort_keys=True` canonical JSON)
 - External API calls during proof generation (proof building is pure computation)
 

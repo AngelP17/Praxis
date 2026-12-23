@@ -26,7 +26,6 @@ def main() -> int:
                 f"- Replay determinism: {'100%' if data['replay_determinism'] else 'failed'}",
                 f"- Ontology confidence avg: {avg_ontology:.2f}",
                 f"- Evidence trust avg: {avg_trust:.2f}",
-                "- Readout generation: 3/3 passed",
                 "",
             ]
         )

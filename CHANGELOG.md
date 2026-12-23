@@ -4,6 +4,16 @@ All notable changes to Praxis will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+- `make demo-validate` and `make demo-seed` use `httpx`, which `make install` provides, instead of the undeclared `requests`. The validation now fails when approval or the audit trail returns 404.
+- `make praxis-scenario-benchmark` runs each scenario twice through the decision engine and compares the results. Before, it printed the registry's priority and a fixed `True`.
+- `/platform/summary` reports `"mode": "sample"`, and the page says that its figures are examples.
+- The overview page no longer shows an invented "+2.4% vs yesterday" or 24 active runs when it has no metrics.
+
+### Removed
+- Proof sheets whose hashes were typed by hand and matched no proof. `docs/proofs/README.md` now lists the committed proofs, and a test compares them.
+- Demo scripts, a positioning page and a benchmark table with results that the code does not produce.
+
 ### Changed
 - `scripts/check_floci_runtime.py` takes the endpoint from `--endpoint` or `$FLOCI_URL`, and fails fast with a clear message when the endpoint is unreachable (with a unit test).
 
@@ -36,7 +46,7 @@ All notable changes to Praxis will be documented in this file.
 - Status labeling avoids false "Live data active" with empty queue
 - Panel contrast raised from `opacity-0.08` to readable levels on dark backgrounds
 
-## [1.0.0-flagship] - 2024-01-15
+## [1.0.0-flagship] - 2026-04
 
 ### Added
 - Operational intelligence theory documentation
@@ -59,7 +69,7 @@ All notable changes to Praxis will be documented in this file.
 - PostgreSQL NOW() incompatibility with SQLite tests
 - SQLite datetime string handling in query results
 
-## [0.9.0] - 2024-01-10
+## [0.9.0] - 2026-04
 
 ### Added
 - Monorepo migration from three independent repositories

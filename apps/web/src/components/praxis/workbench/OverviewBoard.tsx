@@ -126,7 +126,7 @@ export function OverviewBoard({
     severity: i === 0 ? "high" : i === 1 ? "medium" : "low",
     timestamp: proof.generated_at,
   }));
-  const activeRuns = dashboard.metrics?.incidentCount ?? 24;
+  const activeRuns = dashboard.metrics?.incidentCount ?? 0;
   const openTickets = dashboard.metrics?.openTickets ?? eventsTotal;
   const criticalTickets = dashboard.metrics?.criticalTickets ?? alerts.length;
   const signalQuality = dashboard.metrics
@@ -137,14 +137,14 @@ export function OverviewBoard({
       ? "live metrics nominal"
       : dashboard.metrics?.systemStatus === "degraded"
         ? "attention required"
-        : "+2.4% vs yesterday";
+        : "no live metrics";
 
   const topbarRight = (
     <>
       {isDashboard ? (
         <>
           <GhostAction href="/solution-packs">Portfolio · {packs.length} packs</GhostAction>
-          <GhostAction href="/field-workbench">{sites} sites live</GhostAction>
+          <GhostAction href="/field-workbench">{sites} evidence sources</GhostAction>
         </>
       ) : (
         <>
@@ -160,8 +160,8 @@ export function OverviewBoard({
 
   const title = isDashboard ? "Portfolio Dashboard" : "Operational Overview";
   const subtitle = isDashboard
-    ? `Multi-pack posture · ${packs.length} packs · ${sites} sites in active evidence graph`
-    : `Demo posture · ${sites} sites · ${activeRuns} active runs`;
+    ? `Multi-pack posture · ${packs.length} packs · ${sites} evidence sources`
+    : `${sites} evidence sources · ${activeRuns} active runs`;
 
   return (
     <WorkbenchShell
@@ -181,7 +181,7 @@ export function OverviewBoard({
         <MetricCard
           label="Active Operations"
           value={String(activeRuns)}
-          delta={`${openTickets} open tickets across ${sites} theaters`}
+          delta={`${openTickets} open tickets from ${sites} evidence sources`}
           chart={<Bars data={[3, 5, 4, 6, 7, 6, 8, 9, 7, 8, 10]} color="var(--praxis-plasma)" />}
         />
         <MetricCard

@@ -39,3 +39,8 @@ seed.js
 # video is apps/web/public/praxis-assets/field-operator-loop.mp4)
 praxis-canvas/praxis/Praxis.zip
 praxis-canvas/praxis/uploads/*.mp4
+
+# Written by local proof and benchmark runs
+runtime-evidence.json
+artifacts/cross-process/
+infrastructure/floci/data/

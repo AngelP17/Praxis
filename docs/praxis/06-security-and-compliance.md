@@ -7,13 +7,14 @@
 - **Human-in-the-loop**: No unilateral automation; all production actions require approval
 - **Auditable**: Every decision, action, and feedback record is hashed and replayable
 
-## Compliance Alignment
+## Compliance Mapping
 
-| Standard | Alignment | Evidence |
-|----------|-----------|----------|
-| SOC 2 | Aligns | Audit trails, access controls, change management |
-| ISO 27001 | Aligns | Information security management system |
-| GDPR | Aligns | No PII processed in demo; configurable data retention |
+Praxis has no certification and has not been audited. This table lists the controls that a review would look at.
+
+| Standard | Relevant parts of the code |
+|----------|----------|
+| SOC 2 | Audit trail, role-based access |
+| GDPR | The demo uses synthetic data only |
 
 ## Action Mode Security
 

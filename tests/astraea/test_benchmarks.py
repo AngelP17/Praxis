@@ -1,7 +1,7 @@
 """
 Astraea Benchmark Suite
 
-Comprehensive performance and correctness benchmarks using real industrial event data.
+Performance and correctness checks on generated industrial-style events.
 """
 
 from __future__ import annotations

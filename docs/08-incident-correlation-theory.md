@@ -1,5 +1,7 @@
 # Incident Correlation Theory
 
+> **Status: design.** The weighted score below is not implemented. The code has text similarity for similar tickets in `packages/pipelines/pipelines/retrieval/similar_cases.py`.
+
 ## The Deduplication Problem
 
 Multiple signals often describe the same underlying incident:

@@ -5,7 +5,7 @@
 [![Determinism Gate](https://img.shields.io/badge/determinism-gated-brightgreen)](DETERMINISM.md)
 [![PPP v0.1](https://img.shields.io/badge/protocol-ppp_v0.1-715bff)](docs/spec/praxis-proof-protocol.md)
 
-**Proof-carrying field deployment for enterprise operations.**
+**Rule-based incident decisions that leave a tamper-evident proof you can check offline.**
 
 🔗 **Live Demo:** https://praxis-web-eight.vercel.app
 
@@ -13,18 +13,26 @@
 
 | Badge | What it verifies |
 |-------|------------------|
-| **CI** | TypeScript typecheck, Ruff lint, pytest unit/integration, Next.js build, GPT-taste design gate (0 warnings), Playwright smoke tests, CodeQL, Scorecard, secret scan |
+| **CI** | TypeScript typecheck, Ruff lint, pytest unit/integration, Next.js build, GPT-taste design gate (0 warnings), dependency audits, secret scan, and a Docker Compose boot with login and replay checks. The Playwright smoke tests run locally only. CodeQL and Scorecard are separate workflows |
 | **FieldLab Proof** | Strict Floci-backed fixture consumption (SQS), archival/state readback (S3/DynamoDB), EventBridge publish acknowledgements, L0 proof verification, and cross-process deterministic fixture replay |
 | **Determinism Gate** | Bit-identical replay hashes across runs; any tampering changes the SHA-256 proof hash |
-| **PPP v0.1** | Conformance to the Praxis Proof Protocol spec for cryptographically verifiable AI decision provenance |
+| **PPP v0.1** | Links to the Praxis Proof Protocol, the proof format defined in this repo. It is a label, not a check |
 
-Praxis is a public proof demo and local FieldLab verification system, with a backend path that still requires explicit production hardening. The verified paths today are the frontend-only public demo (`NEXT_PUBLIC_DEMO_MODE=1`), the local FieldLab proof (`make praxis-proof`), and a recorded Docker Compose production proof in `docs/verification/2026-05-19-docker-compose-production-proof.md`. The Compose backend is the recommended self-hosted target, but current `main` verification and environment-specific secrets/origins must be checked before public production use.
+Praxis is a public proof demo and local FieldLab verification system, with a backend path that still requires explicit production hardening. The [proof gallery](docs/proofs/README.md) lists the real hash for each pack. The verified paths today are the frontend-only public demo (`NEXT_PUBLIC_DEMO_MODE=1`), the local FieldLab proof (`make praxis-proof`), and a recorded Docker Compose production proof in `docs/verification/2026-05-19-docker-compose-production-proof.md`. The Compose backend is the recommended self-hosted target, but current `main` verification and environment-specific secrets/origins must be checked before public production use.
 
-Praxis is the reference implementation of the **Praxis Proof Protocol** — an open spec for cryptographically verifiable AI decision provenance. It turns customer-specific operational signals into executable decision graphs, local proof-of-value environments, audit-ready workflows, and measurable implementation plans.
+Praxis turns operational signals (tickets, alerts, telemetry) into a scored decision, waits for a person to approve it, and writes a proof object that binds the evidence, decision, action and replay data under one SHA-256 hash. The proof format is the **Praxis Proof Protocol**, a draft spec written for this project. No other implementation of it exists yet.
+
+### What it is not
+
+- **No trained model.** Scoring is a fixed weighted formula in `packages/astraea-core/astraea/praxis/praxis_decision_engine.py` and `packages/astraea-core/astraea/praxis_decision.py`. The same input gives the same score.
+- **No real customer data.** The four solution packs, their events and the approvals are synthetic. Annual values are illustrative results of assumed inputs in each pack's `roi-model.yaml`.
+- **No learning from feedback.** Operator feedback is stored and shown in a calibration trace. It does not change later scores.
+- **Sample platform figures.** `/platform` shows fixed example SLO numbers, not measurements from a cluster.
+- **Not deployed as a production backend.** The public demo is frontend only.
 
 > **Verify an L0 proof from a clean checkout (no PyPI install):**
 > ```bash
-> uvx --from ./packages/cli/praxis_verify praxis-verify ./praxis_proof.json
+> uvx --from ./packages/cli/praxis_verify praxis-verify artifacts/latest/praxis_proof.json
 > ```
 
 ### Reproduce the FieldLab proof
@@ -39,9 +47,9 @@ See the [claims file](docs/CLAIMS.md) for the scope of each check.
 
 | Artifact | Description |
 |----------|-------------|
-| [PPP Spec v0.1](docs/spec/praxis-proof-protocol.md) | Formal protocol for AI decision provenance |
+| [PPP Spec v0.1](docs/spec/praxis-proof-protocol.md) | Draft v0.1 of the proof format |
 | [Proof Schema](docs/spec/proof-object.schema.json) | JSON Schema for conformant proof objects |
-| [Whitepaper](docs/whitepaper/praxis-proof-protocol.md) | 10-page technical whitepaper |
+| [Whitepaper](docs/whitepaper/praxis-proof-protocol.md) | Technical whitepaper: threat model, design, limits |
 | [DETERMINISM.md](DETERMINISM.md) | Bit-deterministic proof guarantees |
 | [Source verifier CLI](packages/cli/praxis_verify/) | Local L0 integrity verification; compare the reported proof hash with an independently trusted value |
 
@@ -76,7 +84,7 @@ See [docs/release/public-launch-checklist.md](docs/release/public-launch-checkli
 
 ## Prove Praxis Works
 
-Praxis is verified through a local FieldLab run, not a pre-recorded video. The proof path loads the manufacturing solution pack, streams messy events through the Floci-backed FieldLab, compiles an operational ontology, generates a proof-carrying decision, captures a human-approved action, and produces an executive value case.
+The proof path loads the manufacturing solution pack, sends its sample events through the Floci-backed FieldLab, compiles an operational ontology, generates a decision with its proof, records a simulated human approval, and writes an illustrative value case.
 
 ```bash
 make install
@@ -86,8 +94,6 @@ make praxis-fieldlab-down
 ```
 
 The proof path emits the `artifacts/latest/praxis_proof.json` proof object and the `artifacts/latest/proof-summary.md` executive summary.
-
-> **Tag:** `praxis-v1` — Field-Deployed Decision Platform
 
 ## Operational-Resilience Spine
 
@@ -105,15 +111,19 @@ See [docs/praxis/printer-offline-slice.md](docs/praxis/printer-offline-slice.md)
 
 ## Deterministic Scenario Benchmarks
 
-Every registered scenario produces a stable replay hash. Run `make praxis-scenario-benchmark` to regenerate.
+`make praxis-scenario-benchmark` evaluates each registered scenario twice and compares the replay hash and the decision. The table is its output after `make praxis-seed-graph`:
+
+
 The frontend fallback artifact at `apps/web/src/lib/generated/scenarios.generated.json` is generated from the Python registry with `make praxis-sync-frontend-scenarios`.
 
-| Scenario | Event Type | Risk | Deterministic | Est. Annual Value |
-|----------|-----------|------|:---:|-------:|
-| Printer GPO Drift | com.praxis.asset.printer.offline | high | True | $38,400 |
-| Network Edge Failover | com.praxis.infra.wan.offline | high | True | $47,100 |
-| Identity Onboarding Drift | com.praxis.identity.ad.gpo_drift | high | True | $64,800 |
-| Database Replication Lag | com.praxis.database.replication.lag | high | True | $110,000 |
+| Scenario | Event Type | Computed risk | Computed priority | Deterministic | Assumed annual value |
+|----------|-----------|------|---:|:---:|-------:|
+| Printer GPO Drift | com.praxis.asset.printer.offline | high | 0.6629 | True | $38,400 |
+| Network Edge Failover | com.praxis.infra.wan.offline | medium | 0.4729 | True | $47,100 |
+| Identity Onboarding Drift | com.praxis.identity.ad.gpo_drift | medium | 0.4729 | True | $64,800 |
+| Database Replication Lag | com.praxis.database.replication.lag | medium | 0.4729 | True | $110,000 |
+
+The printer scenario scores higher because the seeded asset graph gives it critical dependents. Without the seeded graph all four score 0.4729, since they share the same severity. The web demo shows different, fixed priorities (85 to 92) from the scenario registry. The annual values are assumptions typed into the registry.
 
 Run a single scenario with `make praxis-run-scenario SCENARIO=printer-offline`, all with `make praxis-run-all-scenarios`, or benchmark all with `make praxis-scenario-benchmark`. Sync scenarios to the frontend artifact with `make praxis-sync-frontend-scenarios`.
 
@@ -167,9 +177,9 @@ Dashboards show state. **Praxis drives operational decisions.**
 1. Ingest messy customer signals (tickets, telemetry, alerts, operator notes)
 2. Compile an operational ontology (objects, links, actions, metrics)
 3. Simulate the customer workflow locally through **Praxis FieldLab** (Floci-backed AWS emulation)
-4. Generate explainable decisions and human-approved actions
-5. Produce replayable audit artifacts with cryptographic integrity
-6. Build a value case, deployment plan, and executive readout
+4. Score decisions with fixed, readable rules and hold actions for human approval
+5. Produce replayable audit artifacts with a tamper-evident hash
+6. Fill in an illustrative value case, deployment plan, and executive readout
 
 ---
 
@@ -200,10 +210,10 @@ Deployment: Vercel frontend + Docker Compose backend path
 
 Praxis covers a complete full-stack product workflow:
 
-- **Frontend**: Next.js 16, React 19, Tailwind v4, GSAP, Zustand, Recharts — dashboard UI, scenario workbench, real-time proof surfaces
-- **Backend**: FastAPI API gateway, Python decision service (Astraea), platform service — typed APIs, validation, orchestration
-- **Data**: Operational events, decision records, proof objects, deterministic replay artifacts, audit log — persisted via SQLAlchemy/PostgreSQL (Docker Compose) or SQLite (local demo)
-- **DevOps**: Docker Compose (prod + local), GitHub Actions CI (typecheck, lint, unit, e2e, build, proof), Vercel frontend deploy
+- **Frontend**: Next.js 16, React 19, Tailwind v4, GSAP, Zustand, Recharts: dashboard UI, scenario workbench, proof viewer
+- **Backend**: FastAPI API gateway, Python decision service (Astraea), platform service: typed APIs, validation, orchestration
+- **Data**: Operational events, decision records, proof objects, deterministic replay artifacts, audit log, persisted via SQLAlchemy/PostgreSQL (Docker Compose) or SQLite (local demo)
+- **DevOps**: Docker Compose (prod + local), GitHub Actions CI (typecheck, lint, unit, integration, build, Compose and FieldLab proof), Vercel frontend deploy
 - **Product**: Manufacturing operations workflow from raw incident signal → structured event → decision engine → human approval → audit-ready proof → executive value case
 
 ---
@@ -262,7 +272,7 @@ make praxis-fieldlab-down
 
 A plant reports repeated printer failures affecting shipping paperwork. Praxis ingests the signal, maps it to the operational ontology, identifies the affected business process, scores the evidence, routes a human-approved action, generates an audit trail, and builds a value case for standardizing printer deployment governance.
 
-This creates a real, deterministic incident from raw signal to audit export that you can inspect in the web UI at `http://localhost:3000`.
+This creates a sample incident from raw signal to audit trail that you can inspect in the web UI at `http://localhost:3000`.
 
 The proof path emits `artifacts/latest/praxis_proof.json` and verifies it with deterministic hash integrity.
 
@@ -287,12 +297,11 @@ Praxis
 ├── Decision Engine
 │   ├── Priority scoring (weighted multi-factor)
 │   ├── Evidence trust scoring
-│   ├── Causal graph reasoning
-│   ├── Value-of-information ranking
+│   ├── Next-question ranking (fixed weights per missing field)
 │   ├── Counterfactual replay
 │   └── Human review thresholds
 │
-├── GTM Engine
+├── Value case and pack content
 │   ├── Solution packs (repeatable demos)
 │   ├── ROI model
 │   ├── Objection handling
@@ -323,11 +332,11 @@ Praxis
 
 | Decision | Rationale |
 |----------|-----------|
-| **Deterministic scoring** | Same input always produces same output. Auditors can verify. Post-mortems can reconstruct exact reasoning. |
-| **Human-in-the-loop** | System recommends. Humans decide. No unilateral automation. Feedback improves future recommendations. |
-| **Replay hashes** | SHA-256 of inputs guarantees decision integrity. Any tampering changes the hash. |
-| **Provenance-weighted evidence** | Priority and confidence depend on evidence freshness, source reliability, corroboration, and audit completeness. |
-| **Counterfactual testing** | Score stability is verified under evidence removal or perturbation. Unstable decisions are flagged for review. |
+| **Deterministic scoring** | Same input always produces same output. Auditors can verify. Post-mortems can rerun the same rules on the same input. |
+| **Human-in-the-loop** | System recommends. Humans decide. No unilateral automation. Feedback is recorded for audit and does not change later scores. |
+| **Replay hashes** | SHA-256 over the canonical inputs. Any change to them changes the hash. This detects tampering only against a hash you already trust. |
+| **Provenance-weighted evidence** | Proof priority and confidence include an evidence trust score built from six inputs supplied with the event, with defaults when they are missing. |
+| **Counterfactual testing** | The decision explanation recomputes its integrity result with evidence removed or changed, so you can see what it leans on. |
 | **FieldLab local simulation** | Reproduce customer workflows locally through Floci before touching production infrastructure. |
 | **Solution packs** | Repeatable demo systems with scenarios, ROI models, objection handling, and security reviews. |
 
@@ -345,13 +354,13 @@ Grades the quality of evidence behind recommendations using source reliability, 
 Scores whether a customer use case is worth pursuing (pain intensity, data readiness, stakeholder urgency, measurable value, deployability, expansion leverage).
 
 ### Value-of-Information Ranking
-When data is missing, Praxis identifies which questions to ask first based on expected confidence gain, business impact, and acquisition feasibility.
+When data is missing, Praxis orders the questions to ask first. Each known field has three hand-set weights (business impact, decision sensitivity, ease of getting it) that are multiplied together. It is a lookup, not a measured confidence gain.
 
 ### Intervention Planner
 Turns recommendations into field-safe actions with modes: READ_ONLY, HUMAN_APPROVAL, ASSISTED_ACTION, WRITEBACK (simulated only), BLOCKED.
 
 ### Expansion Graph
-Shows how a pilot expands into a bigger account, scoring adjacent use cases by shared data model, stakeholder overlap, measurable value, and implementation reuse.
+Shows how a pilot expands into a bigger account, scoring adjacent use cases with fixed weights for shared data model, stakeholder overlap, measurable value, and implementation reuse.
 
 ---
 
@@ -378,7 +387,7 @@ Shows how a pilot expands into a bigger account, scoring adjacent use cases by s
 
 | Route | Purpose | Area |
 |-------|---------|-------------|
-| `/` | Landing page with live metrics | All |
+| `/` | Landing page | All |
 | `/login` | Demo authentication (operator/admin/viewer) | All |
 | `/dashboard` | System health bento overview | Operator |
 | `/command-center` | Primary operator work queue with decision explanations | Operator |
@@ -404,7 +413,7 @@ Shows how a pilot expands into a bigger account, scoring adjacent use cases by s
 | `/proof/diff` | Proof comparison and forensic diff | Proof |
 | `/expansion-map` | Adjacent use case expansion scoring | Value |
 | `/event-ingestion` | Raw event ingestion and normalization view | Platform |
-| `/platform` | SRE control plane — SLOs, topology, chaos | Platform |
+| `/platform` | Sample SLOs, topology and simulated chaos toggles | Platform |
 | `/assets` | Infrastructure asset inventory | Operator |
 | `/audit` | Audit trail viewer and export | Operator |
 | `/replay/[id]` | Point-in-time replay with forensics | Operator |
@@ -477,7 +486,7 @@ make praxis-run-all-scenarios   # Run all registered scenarios
 
 ## Running Praxis
 
-### Option 1 — Frontend demo only (no backend required)
+### Option 1: Frontend demo only (no backend required)
 
 The fastest path. All product surfaces work with deterministic demo data.
 
@@ -489,7 +498,7 @@ NEXT_PUBLIC_DEMO_MODE=1
 
 `vercel.json` at the repo root is already configured for a frontend-only Next.js deploy.
 
-### Option 2 — Full stack locally
+### Option 2: Full stack locally
 
 ```bash
 make install      # set up Python venv + Node deps
@@ -499,7 +508,7 @@ make demo-seed    # seed the 4 consolidated flagship scenarios
 
 Open `http://localhost:3000`. Login credentials: `operator` / `operator` (agent role).
 
-### Option 3 — Self-hosted / cloud backend
+### Option 3: Self-hosted / cloud backend
 
 The Docker Compose self-hosted path is the recommended backend deployment target. Fly.io and Railway configs also exist as secondary references. All paths require the production hardening steps in [`docs/release/public-launch-checklist.md`](docs/release/public-launch-checklist.md).
 
@@ -545,9 +554,9 @@ praxis/
 ├── infrastructure/
 │   ├── floci/             # FieldLab: docker-compose, terraform, bootstrap
 │   ├── db/                # SQLAlchemy models, migrations
-│   ├── k8s/               # Kubernetes manifests
-│   ├── terraform/         # Infrastructure as code
-│   └── monitoring/        # Prometheus, Grafana
+│   ├── k8s/               # Kubernetes manifests (reference only, not deployed or tested in CI)
+│   ├── lambda/            # AWS SAM template and notes (reference only, never deployed)
+│   └── terraform/         # Infrastructure as code (reference only, never applied to an account)
 ├── docs/
 │   ├── praxis/            # Positioning, fieldlab, ontology, value case, field playbook, security
 │   ├── adr/               # Architecture decision records
@@ -573,8 +582,8 @@ praxis/
 | Praxis algorithm/integration tests | `make praxis-test` | Runs `tests/praxis` and `tests/integration` |
 | TypeScript check | `pnpm web:typecheck` | Next.js/React type safety |
 | Next.js build | `pnpm web:build` | Production web build |
-| GPT-taste lint | `pnpm web:lint:gpt-taste:ci` | Praxis design-quality gate (`--max-warnings=0`) |
-| Smoke tests | `pnpm web:test:smoke` | Web smoke coverage |
+| GPT-taste lint | `pnpm web:lint:gpt-taste:ci` | Praxis design-quality gate (`--max-warnings=0`). Build its plugin once first: `pnpm --filter eslint-plugin-gpt-taste build` |
+| Smoke tests | `pnpm web:test:smoke` | Playwright, run locally. No CI job runs it |
 | Demo validation | `make demo-validate` | Requires demo services and seeded data |
 | Proof generation and verification | `make praxis-proof` | Emits and verifies `artifacts/latest/praxis_proof.json` |
 | Benchmark suite | `make praxis-benchmark` | Validates all current solution packs |
@@ -590,12 +599,12 @@ For doc-only work, prefer targeted `rg` checks and only add `make praxis-canvas-
 
 The benchmark suite validates all solution packs end-to-end:
 
-| Pack | Scenario | Events | Proof Valid | Value Case |
+| Pack | Scenario | Events | Proof Valid | Illustrative value |
 |------|----------|--------|-------------|------------|
-| `manufacturing-printer-gpo` | Printer GPO deployment drift | 12 | **PASS** | $38.4K |
+| `manufacturing-printer-gpo` | Printer GPO deployment drift | 12 | **PASS** | $38.5K |
 | `network-edge-failover` | Network Edge Failover | 8 | **PASS** | $47.1K |
 | `identity-onboarding-drift` | Identity Onboarding Drift | 8 | **PASS** | $64.8K |
-| `database-failover-lag` | Database Replication Lag | 12 | **PASS** | $110.0K |
+| `database-failover-lag` | Database Replication Lag | 12 | **PASS** | $108.3K |
 
 Run benchmarks:
 
@@ -603,7 +612,7 @@ Run benchmarks:
 make praxis-benchmark
 ```
 
-The benchmark framework is extensible — additional scenarios (custom network failures, access drifts, replication issues, contradictory evidence, missing evidence) can be added as new solution packs under `solution-packs/`.
+Values come from each pack's assumed inputs. To add a scenario, add a pack under `solution-packs/` and list it in `scripts/run_benchmarks.py`.
 
 ### FieldLab Runtime Verification
 

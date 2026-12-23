@@ -148,6 +148,7 @@ export default function PlatformOverviewPage() {
                 <div className="praxis-v2-eyebrow-enhanced">Platform Overview</div>
                 <h1 className="mt-4 font-display font-semibold tracking-tight text-zinc-50" style={{ fontSize: "clamp(2.5rem, 4vw, 4rem)", lineHeight: "1.1" }}>Observability and SRE Control Plane</h1>
                 <p className="mt-5 text-base text-zinc-400 leading-relaxed">Service: {summary?.service} · Namespace: {summary?.namespace} · Latest incident: {summary?.latest_incident_id} · Demo posture: {chaosMode}</p>
+                <p className="mt-3 text-sm text-zinc-400">Sample data. The SLO figures on this page are fixed examples, not measurements from a running cluster.</p>
               </div>
               <div className="flex flex-wrap gap-3">
                 <button onClick={() => void refresh()} className="btn-enhanced inline-flex min-h-11 items-center gap-2 rounded-full border border-zinc-700/70 bg-zinc-900/70 px-5 py-2.5 text-sm text-zinc-200 transition-transform duration-500 hover:scale-105 hover:border-zinc-500">
