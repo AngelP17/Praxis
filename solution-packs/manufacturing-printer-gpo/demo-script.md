@@ -8,7 +8,7 @@
 ## Live Demo Flow (7 minutes)
 
 ### 0:00-1:00 — Context Setting
-- "This is a real manufacturing scenario: repeated printer failures causing shipping delays."
+- The scenario: repeated printer failures at a manufacturer cause shipping delays
 - Show the scenario.yaml details
 - Introduce the customer profile
 
@@ -44,4 +44,4 @@
 
 ### 6:45-7:00 — Close
 - Generate executive readout
-- "This same workflow applies to any customer with operational fragmentation."
+- The same workflow applies to other operational problems spread across several systems

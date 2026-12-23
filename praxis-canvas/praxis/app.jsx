@@ -264,7 +264,7 @@ function AppFieldLab({ theme, t }) {
     ['12:04:22.118','printer.mapping.missing','PRINTSRV01 · Plant B', 0.74, p.warn],
     ['12:04:21.880','gpo.permission.issue',   'PRINTSRV01 · Plant B', 0.42, p.faint],
     ['12:04:19.301','ticket.created',          'MSP · INC-22841',    0.55, p.accent],
-    ['12:04:18.000','asset.state.update',      'PRT-Brother-22 · GA',0.30, p.faint],
+    ['12:04:18.000','asset.state.update',      'PRT-Brother-22 · Plant B',0.30, p.faint],
     ['12:04:13.992','ticket.linked',           'INC-22841 ↔ INC-22802',0.61, p.accent2],
     ['12:04:09.554','point-and-print.policy',  'GPO_DRIFT detected', 0.83, p.warn],
   ];

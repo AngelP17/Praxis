@@ -2,7 +2,7 @@
 
 ## Overview
 
-Praxis is an operational intelligence platform for manufacturing and infrastructure incidents. It combines three layers: ingestion of messy operational signals, a deterministic decision engine called Astraea that scores and explains incidents, and an Praxis workflow layer that opens tickets, routes work, captures human feedback, and preserves replayable audit history.
+Praxis is an operational intelligence platform for manufacturing and infrastructure incidents. It combines three layers: ingestion of messy operational signals, a deterministic decision engine called Astraea that scores and explains incidents, and a workflow layer that opens tickets, routes work, captures human feedback, and preserves replayable audit history.
 
 ## Quick Demo
 

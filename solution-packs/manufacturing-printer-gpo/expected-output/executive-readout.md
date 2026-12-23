@@ -25,4 +25,4 @@
 3. Endpoint configuration drift (broader device governance)
 
 ## Next Step
-Approve Phase 3 pilot for Plant B. Expansion to Plant C and Ohio sites in Q3.
+Approve Phase 3 pilot for Plant B. Expansion to two more sites in Q3.

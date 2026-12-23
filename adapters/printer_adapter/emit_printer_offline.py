@@ -7,7 +7,7 @@ def main() -> None:
     event = printer_offline_event(
         asset_id="printer.printsrv01",
         hostname="PRINTSRV01",
-        site="TX",
+        site="Plant-C",
     )
     response = httpx.post(
         "http://localhost:8000/api/decisions/evaluate",

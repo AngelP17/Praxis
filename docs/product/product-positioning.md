@@ -1,4 +1,4 @@
-# Portfolio Positioning
+# Product Positioning
 
 ## Summary
 

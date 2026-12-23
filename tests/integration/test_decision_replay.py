@@ -18,7 +18,7 @@ def seed_graph() -> None:
         printer = Asset(
             asset_name="PRINTSRV01",
             asset_type="print_server",
-            site_id="TX",
+            site_id="Plant-C",
             criticality="high",
             owner_team="IT",
             dependency_json={"asset_id": "printer.printsrv01"},
@@ -26,7 +26,7 @@ def seed_graph() -> None:
         zebra = Asset(
             asset_name="Zebra Labeling",
             asset_type="service",
-            site_id="TX",
+            site_id="Plant-C",
             criticality="critical",
             owner_team="Operations",
             dependency_json={"asset_id": "service.zebra_labeling"},
@@ -34,15 +34,15 @@ def seed_graph() -> None:
         production = Asset(
             asset_name="Main Production Line",
             asset_type="production_line",
-            site_id="TX",
+            site_id="Plant-C",
             criticality="critical",
             owner_team="Production",
-            dependency_json={"asset_id": "line.tx_production"},
+            dependency_json={"asset_id": "line.main_production"},
         )
         shipping = Asset(
             asset_name="Shipping Label Workflow",
             asset_type="business_process",
-            site_id="TX",
+            site_id="Plant-C",
             criticality="high",
             owner_team="Shipping",
             dependency_json={"asset_id": "process.shipping_labels"},

@@ -30,7 +30,7 @@ class PrinterOfflineData(BaseModel):
 def printer_offline_event(
     asset_id: str = "printer.printsrv01",
     hostname: str = "PRINTSRV01",
-    site: str = "TX",
+    site: str = "Plant-C",
 ) -> CloudEvent:
     return CloudEvent(
         source="praxis.adapters.printer",

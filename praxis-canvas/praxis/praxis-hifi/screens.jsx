@@ -387,7 +387,7 @@ function HFReadout() {
                         marginTop: 14, textWrap: 'balance', letterSpacing: '-0.025em', maxWidth: 640 }}>
             Printer-deployment failure costs <span style={{
               background: `linear-gradient(110deg, ${HF.accent} 30%, ${HF.accent2} 95%)`, WebkitBackgroundClip: 'text',
-              backgroundClip: 'text', color: 'transparent' }}>$38.4K/yr</span> in shipping delays at the Plant B.
+              backgroundClip: 'text', color: 'transparent' }}>$38.4K/yr</span> in shipping delays at Plant B.
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 20, marginTop: 36 }}>

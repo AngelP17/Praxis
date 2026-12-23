@@ -11,7 +11,7 @@ make praxis-validate-pack
 
 ### Live Demo (7 minutes)
 
-**0:00-1:00 — Context**: Introduce manufacturing scenario with real printer deployment failures.
+**0:00-1:00 — Context**: Introduce manufacturing scenario with repeated printer deployment failures.
 **1:00-2:00 — Signal Ingestion**: Start FieldLab, stream 12 events.
 **2:00-3:30 — Ontology Compilation**: Show objects, links, actions, confidence.
 **3:30-4:30 — Decision Generation**: Priority score, evidence trust, causal graph.

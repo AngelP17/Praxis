@@ -3,7 +3,7 @@
   "title": "Recurring Printer Deployment Failure — PRINTSRV01",
   "status": "identified",
   "severity": "high",
-  "site": "Plant B",
+  "site": "Plant-B",
   "asset": "PRINTSRV01",
   "affected_business_process": "Shipping Documentation",
   "root_cause_hypothesis": "Printer deployment policy drift — Point and Print restriction, GPO permission inheritance, and local IP printer drift not monitored",

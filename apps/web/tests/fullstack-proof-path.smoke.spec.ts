@@ -28,7 +28,7 @@ test("runs printer GPO drift from event intake to proof export", async ({ page }
   await expect(page.getByText("Proof hash").first()).toBeVisible();
 
   // 3. The deterministic proof hash for the flagship run is surfaced
-  await expect(page.getByText("db06e81f").first()).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText("4776e7a5").first()).toBeVisible({ timeout: 30_000 });
 
   // 4. The proof journey narrates intake -> decision -> approval
   await expect(page.getByText("Signals captured").first()).toBeVisible({ timeout: 30_000 });

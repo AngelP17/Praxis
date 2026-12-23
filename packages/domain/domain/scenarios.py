@@ -81,7 +81,7 @@ SCENARIOS: list[Scenario] = [
             "confidence": 0.91,
         },
         recommendation="Override GPO permission settings, map Zebra printers by IP, and restart spooler.",
-        rationale="Print server unreachable for 14 min due to GPO permissions. Shipping and Plant C production lines are blocked.",
+        rationale="Print server unreachable for 14 min due to GPO permissions. Shipping and production lines are blocked.",
         runbook_id="printer-outage-response",
         estimated_value_usd=38400,
         mttr_reduction_pct=52,

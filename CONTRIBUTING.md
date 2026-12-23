@@ -1,6 +1,6 @@
 # Contributing to Praxis
 
-Thank you for your interest in contributing. This project is currently maintained as a personal portfolio and research system.
+Thank you for your interest in contributing. Praxis is an open source project maintained by one person, so small, focused pull requests are the easiest to review.
 
 ## Getting Started
 

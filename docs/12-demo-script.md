@@ -114,24 +114,14 @@ Verify:
 - Operator feedback
 - Platform evidence
 
-## Narrated Walkthrough
+## How It Works
 
-### Opening
+Praxis does more than display incidents. It scores them, explains each decision, records operator feedback, and keeps the whole sequence for replay and audit.
 
-"Praxis is an operational intelligence platform. It does not just display incidents. It makes decisions about incidents, explains those decisions, captures human feedback, and preserves everything for replay and audit."
+1. **Signal Ingestion**: Events arrive from tickets, sensors, Kubernetes, and operator notes. All are normalized to a canonical format.
+2. **Deterministic Decisions**: Astraea gives every event a priority, a confidence, and an explanation. The same inputs always produce the same outputs, verified by a replay hash.
+3. **Human Control**: Operators accept, reject, or override recommendations. Their feedback becomes part of the operational record.
+4. **Replay and Audit**: After an incident, the lifecycle can be replayed from raw signal to resolution, with decisions, feedback, and evidence preserved.
+5. **Platform Evidence**: Kubernetes SLOs provide business context. A CPU spike is a symptom. An SLO breach is an operational incident with defined impact.
 
-### Key Points
-
-1. **Signal Ingestion**: "Events arrive from tickets, sensors, Kubernetes, and operator notes. All are normalized to a canonical format."
-
-2. **Deterministic Decisions**: "Astraea scores every event with a priority, confidence, and explanation. The same inputs always produce the same outputs, verified by a replay hash."
-
-3. **Human Control**: "Operators accept, reject, or override recommendations. Their feedback becomes part of the operational record and influences future decisions."
-
-4. **Replay and Audit**: "After an incident, we can replay the entire lifecycle from raw signal to resolution, with all decisions, feedback, and evidence preserved."
-
-5. **Platform Evidence**: "Kubernetes SLOs provide business context. A CPU spike is a symptom. An SLO breach is an operational incident with defined impact."
-
-### Closing
-
-"The value is not prediction. The value is decision accountability. When a line stops, we can answer: what did we know, when did we know it, what did we recommend, who acted, and why."
+The result is a record that answers what was known, when it was known, what was recommended, who acted, and why.

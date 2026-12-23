@@ -72,34 +72,34 @@ def main() -> None:
     with get_db_context() as db:
         # Printer GPO drift assets
         printsrv01 = upsert_asset(
-            db, "PRINTSRV01", "print_server", "TX", "high", "IT", {"asset_id": "printer.printsrv01"}
+            db, "PRINTSRV01", "print_server", "Plant-C", "high", "IT", {"asset_id": "printer.printsrv01"}
         )
         zebra = upsert_asset(
             db,
             "Zebra Labeling",
             "service",
-            "TX",
+            "Plant-C",
             "critical",
             "Operations",
             {"asset_id": "service.zebra_labeling"},
         )
         erp = upsert_asset(
-            db, "ERP", "erp", "TX", "critical", "Operations", {"asset_id": "system.erp"}
+            db, "ERP", "erp", "Plant-C", "critical", "Operations", {"asset_id": "system.erp"}
         )
         production = upsert_asset(
             db,
             "Main Production Line",
             "production_line",
-            "TX",
+            "Plant-C",
             "critical",
             "Production",
-            {"asset_id": "line.tx_production"},
+            {"asset_id": "line.main_production"},
         )
         shipping = upsert_asset(
             db,
             "Shipping Label Workflow",
             "business_process",
-            "TX",
+            "Plant-C",
             "high",
             "Shipping",
             {"asset_id": "process.shipping_labels"},
@@ -107,13 +107,13 @@ def main() -> None:
 
         # Network Edge Failover assets
         firewall = upsert_asset(
-            db, "Firewall-EDGE-01", "firewall", "TX", "critical", "IT", {"asset_id": "firewall.edge_01"}
+            db, "Firewall-EDGE-01", "firewall", "Plant-C", "critical", "IT", {"asset_id": "firewall.edge_01"}
         )
         isp_primary = upsert_asset(
-            db, "ISP-PRIMARY", "network", "TX", "high", "IT", {"asset_id": "network.isp_primary"}
+            db, "ISP-PRIMARY", "network", "Plant-C", "high", "IT", {"asset_id": "network.isp_primary"}
         )
         starlink = upsert_asset(
-            db, "Starlink-Backup-01", "network", "TX", "high", "IT", {"asset_id": "network.starlink_backup"}
+            db, "Starlink-Backup-01", "network", "Plant-C", "high", "IT", {"asset_id": "network.starlink_backup"}
         )
 
         # Identity Onboarding Drift assets
