@@ -110,7 +110,6 @@ export function OverviewBoard({
   if (error || !proof) return <WorkbenchShell topbar={<TopbarTitle title="Operational Overview" subtitle="Error" />}><div className="p-8"><ErrorState title="Proof unavailable" message={error?.message ?? "Could not load proof"} onRetry={reload} /></div></WorkbenchShell>;
 
   const evidenceTrust = proof.evidence.evidence_trust;
-  const priorityScore = proof.decision.priority_score;
   const annualValue = formatCurrency(proof.value_case.estimated_annual_value);
   const eventsTotal = proof.evidence.raw_events;
   const ontologyObjects = proof.ontology.objects_created;
@@ -126,12 +125,12 @@ export function OverviewBoard({
     severity: i === 0 ? "high" : i === 1 ? "medium" : "low",
     timestamp: proof.generated_at,
   }));
-  const activeRuns = dashboard.metrics?.incidentCount ?? 0;
-  const openTickets = dashboard.metrics?.openTickets ?? eventsTotal;
-  const criticalTickets = dashboard.metrics?.criticalTickets ?? alerts.length;
+  const activeRuns = dashboard.metrics?.incidentCount ?? "n/a";
+  const openTickets = dashboard.metrics?.openTickets ?? 0;
+  const criticalTickets = dashboard.metrics?.criticalTickets ?? 0;
   const signalQuality = dashboard.metrics
     ? Math.max(0, Math.min(1, 1 - criticalTickets / Math.max(openTickets, 1)))
-    : priorityScore;
+    : null;
   const readinessDelta =
     dashboard.metrics?.systemStatus === "healthy"
       ? "live metrics nominal"
@@ -161,7 +160,7 @@ export function OverviewBoard({
   const title = isDashboard ? "Portfolio Dashboard" : "Operational Overview";
   const subtitle = isDashboard
     ? `Multi-pack posture · ${packs.length} packs · ${sites} evidence sources`
-    : `${sites} evidence sources · ${activeRuns} active runs`;
+    : `${sites} evidence sources · active runs: ${activeRuns}`;
 
   return (
     <WorkbenchShell
@@ -181,13 +180,13 @@ export function OverviewBoard({
         <MetricCard
           label="Active Operations"
           value={String(activeRuns)}
-          delta={`${openTickets} open tickets from ${sites} evidence sources`}
+          delta={dashboard.metrics ? `${openTickets} open tickets from ${sites} evidence sources` : "no live metrics"}
           chart={<Bars data={[3, 5, 4, 6, 7, 6, 8, 9, 7, 8, 10]} color="var(--praxis-plasma)" />}
         />
         <MetricCard
           label="Signal Quality"
-          value={formatPercent(signalQuality)}
-          delta={`${criticalTickets} critical signals`}
+          value={signalQuality === null ? "n/a" : formatPercent(signalQuality)}
+          delta={dashboard.metrics ? `${criticalTickets} critical signals` : "no live metrics"}
           chart={<Spark data={[8, 9, 7, 10, 9, 11, 10, 12, 11, 13, 12]} color="var(--praxis-argon)" />}
         />
 
@@ -196,7 +195,7 @@ export function OverviewBoard({
             <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--praxis-mute)]">Alerts &middot; requiring action</div>
             <div className="font-mono text-[9px] uppercase tracking-[0.14em] text-[var(--praxis-mute)]">open proof</div>
           </div>
-          <div className="mt-2 font-display text-[30px] font-medium">{criticalTickets} open</div>
+          <div className="mt-2 font-display text-[30px] font-medium">{dashboard.metrics ? criticalTickets : alerts.length} open</div>
           <div className="mt-4 flex flex-col gap-[10px]">
             {alerts.map((e, i) => {
               const color = e.severity === "high" ? "var(--praxis-crit)" : e.severity === "medium" ? "var(--praxis-plasma)" : "var(--praxis-argon)";
