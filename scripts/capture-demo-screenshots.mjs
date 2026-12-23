@@ -67,7 +67,7 @@ async function main() {
   const authPage = await authContext.newPage();
 
   try {
-    await capture(publicPage, "01-homepage.png", "/", "Proof the full stack.");
+    await capture(publicPage, "01-homepage.png", "/", "Choose a case, inspect the evidence");
     await capture(publicPage, "02-login.png", "/login", "Sign In");
 
     await loginAsDemoOperator(authPage);

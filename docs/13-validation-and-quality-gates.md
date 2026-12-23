@@ -144,8 +144,6 @@ BASE_URL=http://127.0.0.1:3200 NEXT_PUBLIC_DEMO_MODE=1 node scripts/capture-read
 
 `scripts/capture-praxis-screenshots.mjs` refreshes the README gallery in `screenshots/praxis/`. `scripts/capture-all-screenshots.mjs` refreshes the broader app surface set in `screenshots/`. `scripts/capture-demo-screenshots.mjs` refreshes `docs/demo/screenshots/`. `scripts/capture-readme-screenshots.mjs` refreshes the compact support set in `docs/screenshots/`.
 
-Four of the images these scripts write are not committed right now: `06-ontology.png` and `07-value-case.png` in `screenshots/praxis/`, and `11-recommendations.png` and `12-event-ingestion.png` in `screenshots/`. Run the first two scripts to create them.
-
 ## Scenario Gates
 
 ```bash
