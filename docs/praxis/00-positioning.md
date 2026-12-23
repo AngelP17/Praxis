@@ -6,7 +6,7 @@
 
 ## Tagline
 
-Forward-deployed operational intelligence for messy enterprise workflows.
+Field-deployed operational intelligence for messy enterprise workflows.
 
 ## One-Line Pitch
 

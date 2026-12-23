@@ -81,7 +81,7 @@ function HFShell({ page, children, topbar }) {
             <span style={{ width: 26, height: 26, borderRadius: 999, background: `linear-gradient(135deg, ${HF.accent}, ${HF.accent2})` }} />
             <div>
               <div style={{ color: HF.text, fontFamily: 'Satoshi, sans-serif', fontSize: 12 }}>Ava Chen</div>
-              <div style={{ letterSpacing: '.06em' }}>Forward-deployed</div>
+              <div style={{ letterSpacing: '.06em' }}>Field-deployed</div>
             </div>
           </div>
         </div>

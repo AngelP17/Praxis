@@ -20,7 +20,7 @@ function MarketingCinematic({ theme, t }) {
         {/* hero */}
         <div style={{ position: 'absolute', left: 56, right: 56, top: 110, zIndex: 2, color: p.text }}>
           <div style={{ fontFamily: 'var(--p-mono)', fontSize: 11, color: p.warn, letterSpacing: '.16em',
-                        textTransform: 'uppercase' }}>● Forward-deployed v1.0 · GA</div>
+                        textTransform: 'uppercase' }}>● Field-deployed v1.0 · GA</div>
           <div style={{ fontFamily: 'var(--p-display)', fontSize: 96, lineHeight: 0.96, letterSpacing: '-0.035em',
                         fontWeight: 500, marginTop: 18, maxWidth: 880, textWrap: 'balance' }}>
             Turn messy operations into an executable decision graph.
@@ -44,7 +44,7 @@ function MarketingCinematic({ theme, t }) {
                       alignItems: 'center', justifyContent: 'space-between',
                       fontFamily: 'var(--p-mono)', fontSize: 10, color: p.mute, letterSpacing: '.12em',
                       textTransform: 'uppercase', zIndex: 2 }}>
-          <span>Deployed at · 4 plants · 12 GTM teams · 2 SE orgs</span>
+          <span>Deployed at · 4 plants</span>
           <span style={{ color: p.text }}>SOC 2 · Air-gapped · Local-first</span>
         </div>
       </div>

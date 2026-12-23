@@ -6,7 +6,7 @@ Accepted
 ## Context
 Praxis serves dual roles:
 1. An interactive, public web demonstration designed to showcase the user experience, brand, and layout flow to potential buyers and managers on Vercel.
-2. A high-security, forward-deployed, containerized operational platform deployed on physical hardware at industrial edge zones.
+2. A high-security, field-deployed, containerized operational platform deployed on physical hardware at industrial edge zones.
 
 Mixing these modes within a single code path creates severe vulnerabilities (e.g. leaking database configurations or exposing mock credentials in production) and leads to developer confusion.
 

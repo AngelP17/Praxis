@@ -1,6 +1,6 @@
 # Praxis Agent Guide
 
-This repository is a PNPM/Turbo and Python monorepo for Praxis, a forward-deployed operational intelligence platform. Before editing, inspect the local files relevant to the task and preserve existing behavior unless the user explicitly asks for behavior changes.
+This repository is a PNPM/Turbo and Python monorepo for Praxis, a field-deployed operational intelligence platform. Before editing, inspect the local files relevant to the task and preserve existing behavior unless the user explicitly asks for behavior changes.
 
 ## Agent Operating Rules
 

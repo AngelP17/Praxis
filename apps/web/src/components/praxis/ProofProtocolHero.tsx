@@ -58,7 +58,7 @@ export function ProofProtocolHero({
       <div className="mx-auto grid min-h-[calc(100dvh-144px)] max-w-[1500px] grid-flow-dense grid-cols-1 gap-8 px-5 pb-4 pt-6 md:px-8 lg:grid-cols-[minmax(0,0.92fr)_minmax(420px,0.58fr)] lg:items-center">
         <div className="max-w-5xl">
           <div className="mb-7 max-w-[760px] border-l border-[var(--praxis-plasma)] pl-5">
-            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--praxis-mute)]">Forward-deployed operational intelligence</p>
+            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--praxis-mute)]">Field-deployed operational intelligence</p>
           </div>
           <h1 className="max-w-[920px] font-display text-[clamp(4.2rem,8vw,8.4rem)] font-semibold leading-[0.86] tracking-[-0.05em] text-[var(--praxis-bone)]">
             Carry proof through the decision.

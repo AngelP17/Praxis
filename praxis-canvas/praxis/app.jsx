@@ -41,7 +41,7 @@ function AppShell({ theme, t, page, children, topbar }) {
             <span style={{ width: 24, height: 24, borderRadius: 999, background: p.faint, display: 'inline-block' }} />
             <div>
               <div style={{ color: p.text, fontFamily: 'var(--p-body)', fontSize: 11.5 }}>Ava Chen</div>
-              <div>Forward-deployed</div>
+              <div>Field-deployed</div>
             </div>
           </div>
         </div>

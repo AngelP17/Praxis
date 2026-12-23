@@ -2,7 +2,7 @@
 
 ## Executive Summary
 
-Transform **Praxis** → **Praxis**: A forward-deployed operational intelligence platform that converts messy customer signals into executable decision graphs, local proof-of-value environments, implementation plans, and measurable business cases.
+Transform **Praxis** → **Praxis**: A field-deployed operational intelligence platform that converts messy customer signals into executable decision graphs, local proof-of-value environments, implementation plans, and measurable business cases.
 
 **Target Timeline:** 7 phases, 3-4 weeks for MVP
 
@@ -257,7 +257,7 @@ Transform **Praxis** → **Praxis**: A forward-deployed operational intelligence
 - [ ] Create `docs/praxis/02-operational-ontology.md`
 - [ ] Create `docs/praxis/03-decision-algorithms.md`
 - [ ] Create `docs/praxis/04-gtm-engine.md`
-- [ ] Create `docs/praxis/05-forward-deployed-playbook.md`
+- [ ] Create `docs/praxis/05-field-playbook.md`
 - [ ] Create `docs/praxis/06-security-and-compliance.md`
 - [ ] Create `docs/praxis/07-demo-script.md`
 - [ ] Create `docs/praxis/08-executive-readout-template.md`

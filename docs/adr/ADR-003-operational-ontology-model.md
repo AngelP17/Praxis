@@ -11,7 +11,7 @@ Implement an Operational Ontology Compiler that extracts object candidates, infe
 
 ## Rationale
 1. **Ontology first**: An enterprise ontology is the foundation for operational applications
-2. **Forward Deployed relevance**: Handles partial, inconsistent, customer-specific data
+2. **Field relevance**: Handles partial, inconsistent, customer-specific data
 3. **Confidence scoring**: Reports mapping confidence and asks next-best questions when data is missing
 4. **Action-oriented**: Objects → Links → Actions → Workflows, not just visualization
 

@@ -214,9 +214,9 @@ Deployment: Vercel frontend + Docker Compose backend path
 
 ---
 
-## Full Stack Engineer Signal
+## Full Stack Coverage
 
-Praxis demonstrates a complete full-stack product workflow:
+Praxis covers a complete full-stack product workflow:
 
 - **Frontend**: Next.js 16, React 19, Tailwind v4, GSAP, Zustand, Recharts — dashboard UI, scenario workbench, real-time proof surfaces
 - **Backend**: FastAPI API gateway, Python decision service (Astraea), platform service — typed APIs, validation, orchestration
