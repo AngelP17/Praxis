@@ -2,11 +2,34 @@
 name = "praxis-verify"
 version = "0.1.0"
 description = "Third-party verifier for Praxis proof objects (PPP v0.1)"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Angel Pinzon" }]
 requires-python = ">=3.11"
+keywords = ["praxis", "proof", "verification", "provenance", "ed25519"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Security :: Cryptography",
+    "Topic :: Software Development :: Quality Assurance",
+]
 dependencies = [
     "cryptography>=42.0.0",
     "jsonschema>=4.20.0",
 ]
+
+[project.urls]
+Homepage = "https://github.com/AngelP17/Praxis"
+Source = "https://github.com/AngelP17/Praxis/tree/main/packages/cli/praxis_verify"
+Issues = "https://github.com/AngelP17/Praxis/issues"
+Specification = "https://github.com/AngelP17/Praxis/blob/main/docs/spec/praxis-proof-protocol.md"
 
 [tool.hatch.build.targets.wheel.force-include]
 "praxis_verify/proof-object.schema.json" = "praxis_verify/proof-object.schema.json"
@@ -15,7 +38,7 @@ dependencies = [
 praxis-verify = "praxis_verify.cli:main"
 
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
