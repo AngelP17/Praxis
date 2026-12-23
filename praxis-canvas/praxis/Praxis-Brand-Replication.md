@@ -448,7 +448,6 @@ praxis-canvas/praxis/
     ├── pasted-1778618961603-0.png       # Brand board export
     ├── pasted-1778618970753-0.png       # Brand board export
     ├── pasted-1778618978459-0.png       # Brand board export
-    ├── ChatGPT Image May 12, 2026, 01_43_52 PM.png
     ├── Screenshot 2026-05-12 at 1.42.43 PM.png
     ├── Screenshot 2026-05-12 at 1.42.59 PM.png
     └── Screenshot 2026-05-12 at 1.43.13 PM.png
@@ -464,7 +463,6 @@ apps/web/public/praxis-assets/
 ├── pasted-1778618961603-0.png
 ├── pasted-1778618970753-0.png
 ├── pasted-1778618978459-0.png
-├── ChatGPT Image May 12, 2026, 01_43_52 PM.png
 ├── Screenshot 2026-05-12 at 1.42.43 PM.png
 ├── Screenshot 2026-05-12 at 1.42.59 PM.png
 └── Screenshot 2026-05-12 at 1.43.13 PM.png
