@@ -31,3 +31,26 @@ jobs:
         uses: actions/attest-build-provenance@v2
         with:
           subject-path: packages/cli/praxis_verify/dist/*
+
+  publish-verifier-pypi:
+    # PyPI Trusted Publishing (OIDC). No API tokens or secrets.
+    # Before this works, register a Trusted Publisher on PyPI for project
+    # "praxis-verify" (owner AngelP17, repo Praxis, workflow release.yml,
+    # environment pypi) and create the "pypi" environment in repo settings.
+    needs: build-verifier-package
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/praxis-verify/
+    permissions:
+      id-token: write
+    steps:
+      - name: Download verifier distributions
+        uses: actions/download-artifact@v4
+        with:
+          name: praxis-verifier-wheel
+          path: dist/
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist/

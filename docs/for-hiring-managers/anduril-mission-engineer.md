@@ -13,4 +13,4 @@ Praxis demonstrates competencies directly applicable to Mission Engineering and 
 | **Expansion Graph** | Campaign-level planning from single-mission success | Scores adjacent use cases by shared sensor/data models, stake-holder overlap, and implementation reuse. |
 | **Executive Readout** | Mission debrief and AAR artifact | Structured readout with problem, operational impact, findings, recommended action, and expected value — the post-mission equivalent of an AAR. |
 | **CI-Enforced Determinism** | Safety-critical system verification | Every commit is validated for bit-deterministic behavior. No drift between development and deployed environments. |
-| **Third-Party Verifier** | Cross-vendor interoperability | Published CLI verifier on PyPI. Any party can independently verify a Praxis proof without access to the generating system. |
+| **Third-Party Verifier** | Cross-vendor interoperability | CLI verifier, installable from source. Any party can independently verify a Praxis proof without access to the generating system. |
