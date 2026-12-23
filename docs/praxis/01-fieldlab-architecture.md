@@ -2,7 +2,7 @@
 
 ## Overview
 
-Praxis FieldLab lets a solutions engineer or forward-deployed engineer reproduce a customer workflow locally before touching production infrastructure using Floci, a local AWS emulator.
+Praxis FieldLab lets a field team reproduce a customer workflow locally before touching production infrastructure using Floci, a local AWS emulator.
 
 ## Components
 

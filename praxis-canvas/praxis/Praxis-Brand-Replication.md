@@ -8,7 +8,7 @@
 
 ## 1. Brand Thesis
 
-Praxis is **forward-deployed operational intelligence** — not a generic SaaS dashboard, not another analytics overlay, and not an AI chatbot pretending to be infrastructure.
+Praxis is **field-deployed operational intelligence** — not a generic SaaS dashboard, not another analytics overlay, and not an AI chatbot pretending to be infrastructure.
 
 The visual system exists to communicate three truths:
 
@@ -544,7 +544,7 @@ docs/praxis/
 ├── 02-operational-ontology.md
 ├── 03-decision-algorithms.md
 ├── 04-gtm-engine.md
-├── 05-forward-deployed-playbook.md
+├── 05-field-playbook.md
 ├── 06-security-and-compliance.md
 ├── 07-demo-script.md
 └── 08-executive-readout-template.md

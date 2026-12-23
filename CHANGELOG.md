@@ -46,7 +46,7 @@ All notable changes to Praxis will be documented in this file.
 - Sample scenarios: Press Vibration Cascade, K8s Pod Failure, ERP Auth Outage
 - Final validation report with actual outputs
 - GitHub Actions CI: Python tests, Ruff, TypeScript, Next build, pnpm audit, secret scan
-- Demo transcript for interview narrative
+- Demo transcript for a narrated walkthrough
 
 ### Changed
 - Frontend switched to pnpm with overrides for zero audit vulnerabilities

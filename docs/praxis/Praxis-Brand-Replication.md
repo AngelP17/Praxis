@@ -5,7 +5,7 @@ Use this document when recreating or extending the Praxis rebrand. It records th
 ## Locked Direction
 
 - Product name: Praxis
-- Positioning: forward-deployed operational intelligence for messy enterprise workflows
+- Positioning: field-deployed operational intelligence for messy enterprise workflows
 - Marketing direction: cinematic/editorial operator site
 - Workbench boards to keep live and consistent: Overview, Solution Packs, FieldLab, Ontology, Decision, Discovery (VOI), Value Case, Expansion Map, Executive Readout
 - Logo rule: mono only. Do not use an orange or amber accent arm.
@@ -102,11 +102,11 @@ Decision:
 Executive Readout:
 
 - Tie proof to business value, risk, implementation plan, and expansion path.
-- Must be credible for CFO/COO and useful for a solutions or GTM engineer.
+- Must be credible for CFO/COO and useful for the field team.
 
 Solution Packs:
 
-- Show qualification score, buyer, annual value, validation state, and included GTM artifacts.
+- Show qualification score, buyer, annual value, validation state, and included value artifacts.
 - Treat solution packs as reusable sales and implementation assets, not static templates.
 
 FieldLab:

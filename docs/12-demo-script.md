@@ -114,7 +114,7 @@ Verify:
 - Operator feedback
 - Platform evidence
 
-## Interview Script
+## Narrated Walkthrough
 
 ### Opening
 

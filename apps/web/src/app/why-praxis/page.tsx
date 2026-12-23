@@ -1,6 +1,5 @@
 import { MoatStack } from "@/components/praxis/MoatStack";
 import { ProofArtifactChain } from "@/components/praxis/ProofArtifactChain";
-import { RoleProofMatrix } from "@/components/praxis/RoleProofMatrix";
 
 export default function WhyPraxisPage() {
   return (
@@ -19,9 +18,6 @@ export default function WhyPraxisPage() {
       </section>
       <section className="mx-auto w-[min(1180px,100%)] py-20">
         <MoatStack />
-      </section>
-      <section className="mx-auto w-[min(1180px,100%)] py-20">
-        <RoleProofMatrix />
       </section>
       <section className="mx-auto w-[min(1180px,100%)] py-20">
         <ProofArtifactChain />

@@ -214,5 +214,5 @@ For real-world deployment, Praxis adheres to strict production and security stan
 
 ---
 
-## 11. Interview Demo Script
-See the complete [7-Minute Interview Walkthrough Script](../demo/interview-demo-script.md) for a step-by-step technical demonstration walkthrough of the platform's core thesis.
+## 11. Demo Walkthrough
+See the [demo script](../12-demo-script.md) for a step-by-step walkthrough of the platform's core thesis.

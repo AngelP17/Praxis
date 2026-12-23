@@ -4,7 +4,7 @@
 Accepted
 
 ## Context
-Praxis requires a multi-container stack: the FastAPI API gateway, Next.js web application, a persistent PostgreSQL datastore, and a message bus/outbox worker. While Kubernetes is highly scalable, it adds huge operations overhead, resource footprints, and setup complexity—making it poorly suited for offline forward-deployed systems, single edge servers, or simple dev-staging evaluations.
+Praxis requires a multi-container stack: the FastAPI API gateway, Next.js web application, a persistent PostgreSQL datastore, and a message bus/outbox worker. While Kubernetes is highly scalable, it adds huge operations overhead, resource footprints, and setup complexity—making it poorly suited for offline field-deployed systems, single edge servers, or simple dev-staging evaluations.
 
 ## Decision
 We establish **Docker Compose** as the primary, production-recommended self-hosted deployment target.

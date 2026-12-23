@@ -81,7 +81,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="Praxis API",
     description="""
-## Forward-deployed operational intelligence platform
+## Field-deployed operational intelligence platform
 
 Praxis turns messy enterprise signals into ontology-backed decisions with deterministic proof objects.
 

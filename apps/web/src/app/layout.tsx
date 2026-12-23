@@ -11,7 +11,7 @@ const outfit = Outfit({
 
 export const metadata: Metadata = {
   title: "Praxis",
-  description: "Forward-deployed operational intelligence for messy enterprise workflows",
+  description: "Field-deployed operational intelligence for messy enterprise workflows",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

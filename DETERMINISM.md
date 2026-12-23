@@ -9,7 +9,7 @@ Praxis decision proofs are **bit-deterministic**: given the same solution pack a
 | **Auditability** | Regulators and auditors can replay any historical decision and verify the exact same outcome. |
 | **Dispute Resolution** | If two parties disagree about a decision, they can run the same inputs and compare hashes. A hash mismatch proves drift. |
 | **CI Integrity** | Every commit that changes scoring logic produces a detectable hash change. The determinism gate catches unintentional drift at the PR level. |
-| **Reproducibility** | Forward-deployed engineers can run the same proof locally, in CI, or in a customer's environment and get identical results. |
+| **Reproducibility** | Field teams can run the same proof locally, in CI, or in a customer's environment and get identical results. |
 
 ## CI Enforcement
 

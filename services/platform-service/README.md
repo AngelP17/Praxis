@@ -4,7 +4,7 @@
 
 **Production-style Kubernetes reliability platform for failure injection, observability, incident context capture, and runbook-driven recovery.**
 
-Built for technical interviews and portfolio demonstrations. 100% local execution using k3d, Docker Desktop, and free tools only.
+Built as a hands-on reliability lab. 100% local execution using k3d, Docker Desktop, and free tools only.
 
 ---
 
@@ -228,7 +228,7 @@ Controls mapped to repo artifacts with risk reduction explanations and known bou
 ![Controls](ui/docs/ui-screenshots/08-controls.png)
 
 #### Guided Walkthrough
-Five-step portfolio narrative for SRE and Platform Engineer hiring conversations.
+Five-step guided walkthrough of the reliability workflow.
 ![Demo](ui/docs/ui-screenshots/09-demo.png)
 
 Useful UI targets:

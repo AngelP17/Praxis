@@ -1,10 +1,10 @@
-# ADR 0005: Use FieldLab Local Emulation for Forward-Deployed Proof
+# ADR 0005: Use FieldLab Local Emulation for Field-Deployed Proof
 
 ## Status
 Accepted
 
 ## Context
-Praxis is designed as a forward-deployed platform, meaning it is deployed directly in remote environments (like factories, edge network closets, or offline security zones). Testing and verifying the system's integration with cloud resources (like S3 buckets, SQS queues, and DynamoDB tables) during dev/CI without an internet connection or real AWS credentials is extremely difficult.
+Praxis is designed as a field-deployed platform, meaning it is deployed directly in remote environments (like factories, edge network closets, or offline security zones). Testing and verifying the system's integration with cloud resources (like S3 buckets, SQS queues, and DynamoDB tables) during dev/CI without an internet connection or real AWS credentials is extremely difficult.
 
 ## Decision
 We utilize a local emulation framework called **FieldLab** powered by **Floci** (a local LocalStack/SRE substrate).

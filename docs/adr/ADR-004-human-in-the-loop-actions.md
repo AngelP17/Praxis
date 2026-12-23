@@ -20,7 +20,7 @@ Every action captures an audit log with deterministic hash for replay verificati
 1. **Safety**: No unilateral automation in production
 2. **Auditability**: Every action is logged with cryptographic hash
 3. **Field credibility**: Demonstrates understanding of real deployment constraints
-4. **Palantir alignment**: Action types and action logs as governed writeback
+4. **Governed writeback**: Action types and action logs as governed writeback
 
 ## Consequences
 - `packages/astraea-core/praxis/intervention_planner.py`

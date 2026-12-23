@@ -126,7 +126,7 @@ uvx --from ./packages/cli/praxis_verify praxis-verify ./praxis_proof.json
 
 - **Sigstore:** Provides keyless signing and transparency log infrastructure that PPP is designed to support at L2. The current runtime fails closed for L2 until inclusion verification is implemented.
 - **ML Provenance Graphs:** Capture data lineage but not decision-level hash integrity.
-- **Constitutional AI (Anthropic):** Provides safety guarantees at the model level; PPP provides provenance at the decision artifact level.
+- **Model-level safety training:** Shapes model behavior; PPP provides provenance at the decision artifact level.
 - **Verifiable Credentials (W3C):** A related but distinct approach focused on identity claims rather than decision artifacts.
 - **ZK ML:** Promising for proving model inference correctness but not yet practical for production operational pipelines.
 
@@ -151,7 +151,7 @@ The Praxis Proof Protocol is an open specification for verifiable AI decision pr
 
 The reference implementation — a local FieldLab runtime, a deterministic proof builder, a third-party CLI verifier, and a CI gate that enforces determinism on every commit — demonstrates the protocol end-to-end.
 
-For forward-deployed engineering teams, solutions architects, and applied AI practitioners building systems where audit trails matter, PPP provides a concrete, verifiable answer to the question: **"How do we know the system made the right call?"**
+For field teams and applied AI practitioners building systems where audit trails matter, PPP provides a concrete, verifiable answer to the question: **"How do we know the system made the right call?"**
 
 ---
 

@@ -2,7 +2,7 @@
 
 ## Context
 
-Praxis ingests operational signals, runs them through the FieldLab and decision stack, produces replayable proof-carrying recommendations, and presents cinematic workbench surfaces for operators, forward-deployed engineers, and GTM reviewers.
+Praxis ingests operational signals, runs them through the FieldLab and decision stack, produces replayable proof-carrying recommendations, and presents cinematic workbench surfaces for operators, field teams, and business reviewers.
 
 ```mermaid
 flowchart LR

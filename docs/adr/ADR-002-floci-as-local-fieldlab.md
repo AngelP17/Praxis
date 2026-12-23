@@ -4,7 +4,7 @@
 Accepted
 
 ## Context
-Praxis needs a way for solutions engineers and forward-deployed engineers to reproduce customer workflows locally before touching production infrastructure.
+Praxis needs a way for field teams to reproduce customer workflows locally before touching production infrastructure.
 
 ## Decision
 Use Floci (local AWS emulator) as the "Praxis FieldLab" — a local AWS-compatible environment for simulating customer signals, cloud services, queueing, event storage, audit artifacts, workflow decisions, and business impact.
@@ -14,7 +14,7 @@ Use Floci (local AWS emulator) as the "Praxis FieldLab" — a local AWS-compatib
 2. **AWS SDK compatibility**: Uses standard boto3 SDK through `http://localhost:4566`
 3. **Full service coverage**: S3, SQS, DynamoDB, EventBridge, Lambda
 4. **Credible demo artifact**: Shows real operational workflows without cloud dependencies
-5. **Recruiter-friendly**: Proves infrastructure understanding in a self-contained repo
+5. **Self-contained**: Exercises the full infrastructure path inside one repo
 
 ## Consequences
 - `infrastructure/floci/` directory with docker-compose, terraform, bootstrap

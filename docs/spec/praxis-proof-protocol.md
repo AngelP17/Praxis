@@ -1,7 +1,7 @@
 # Praxis Proof Protocol v0.1
 
 **Status:** Draft  
-**Editors:** Praxis Forward-Deployed Engineering  
+**Editors:** Praxis maintainers  
 **Date:** 2026-05-13  
 **License:** MIT
 

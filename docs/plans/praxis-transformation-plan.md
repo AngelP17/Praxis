@@ -2,14 +2,14 @@
 
 ## Executive Summary
 
-Transform **Praxis** → **Praxis**: A forward-deployed operational intelligence platform that converts messy customer signals into executable decision graphs, local proof-of-value environments, implementation plans, and measurable business cases.
+Transform **Praxis** → **Praxis**: A field-deployed operational intelligence platform that converts messy customer signals into executable decision graphs, local proof-of-value environments, implementation plans, and measurable business cases.
 
 **Target Timeline:** 7 phases, 3-4 weeks for MVP
 
 **Value Proposition:**
-- Solutions Engineering: Demos, architecture patterns, POCs, security answers
-- GTM Engineering: Repeatable solution packs, demo automation, ROI artifacts
-- Forward Deployed Engineering: Messy data integration, operational workflows, deployment under constraints
+- Demos, architecture patterns, POCs, security answers
+- Repeatable solution packs, demo automation, ROI artifacts
+- Messy data integration, operational workflows, deployment under constraints
 
 ---
 
@@ -257,7 +257,7 @@ Transform **Praxis** → **Praxis**: A forward-deployed operational intelligence
 - [ ] Create `docs/praxis/02-operational-ontology.md`
 - [ ] Create `docs/praxis/03-decision-algorithms.md`
 - [ ] Create `docs/praxis/04-gtm-engine.md`
-- [ ] Create `docs/praxis/05-forward-deployed-playbook.md`
+- [ ] Create `docs/praxis/05-field-playbook.md`
 - [ ] Create `docs/praxis/06-security-and-compliance.md`
 - [ ] Create `docs/praxis/07-demo-script.md`
 - [ ] Create `docs/praxis/08-executive-readout-template.md`
@@ -303,10 +303,10 @@ Transform **Praxis** → **Praxis**: A forward-deployed operational intelligence
 - [ ] Value case calculates ROI correctly
 - [ ] Expansion map identifies adjacent use cases
 
-### Role Demonstration
-- [ ] Solutions Engineer: Can load pack, show ontology, explain decisions
-- [ ] GTM Engineer: Can show ROI, objection handling, expansion map
-- [ ] Forward Deployed: Can integrate messy data, show action log, audit trail
+### Walkthrough Coverage
+- [ ] Load a pack, show the ontology, explain decisions
+- [ ] Show ROI, objection handling, expansion map
+- [ ] Integrate messy data, show the action log and audit trail
 
 ---
 

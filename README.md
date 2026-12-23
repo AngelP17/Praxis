@@ -43,7 +43,6 @@ See the [claims file](docs/CLAIMS.md) for the scope of each check.
 | [Proof Schema](docs/spec/proof-object.schema.json) | JSON Schema for conformant proof objects |
 | [Whitepaper](docs/whitepaper/praxis-proof-protocol.md) | 10-page technical whitepaper |
 | [DETERMINISM.md](DETERMINISM.md) | Bit-deterministic proof guarantees |
-| [Hiring Pages](docs/for-hiring-managers/) | Role-targeted competency mappings |
 | [Source verifier CLI](packages/cli/praxis_verify/) | Local L0 integrity verification; compare the reported proof hash with an independently trusted value |
 
 ## Verified Runtime
@@ -192,18 +191,6 @@ Dashboards show state. **Praxis drives operational decisions.**
 
 ---
 
-## Target Roles Demonstrated
-
-| Target role | Praxis proof |
-|-------------|-------------|
-| **Full Stack Engineer** | Builds polished React/Next.js product, connects to real API routes, designs backend workflows, persists data, validates inputs, runs tests, documents architecture, deploys safely, explains business value → [Walkthrough](docs/for-hiring-managers/fullstack-engineer-walkthrough.md) |
-| **Solutions Engineer** | Can scope a customer use case, build a technical demo, explain architecture, handle security/compliance, and show business value |
-| **GTM Engineer** | Can package repeatable demo systems, solution templates, ROI calculators, customer narratives, and product feedback loops |
-| **Forward Deployed Engineer** | Can integrate messy customer data, model operational workflows, build adapters, deploy locally, and iterate with users |
-| **Platform Engineer** | Integrates Floci-backed local AWS services to simulate production event pipelines without cloud credentials |
-
----
-
 ## Full Stack Architecture Chain
 
 ```
@@ -227,9 +214,9 @@ Deployment: Vercel frontend + Docker Compose backend path
 
 ---
 
-## Full Stack Engineer Signal
+## Full Stack Coverage
 
-Praxis demonstrates a complete full-stack product workflow:
+Praxis covers a complete full-stack product workflow:
 
 - **Frontend**: Next.js 16, React 19, Tailwind v4, GSAP, Zustand, Recharts — dashboard UI, scenario workbench, real-time proof surfaces
 - **Backend**: FastAPI API gateway, Python decision service (Astraea), platform service — typed APIs, validation, orchestration
@@ -407,7 +394,7 @@ Shows how a pilot expands into a bigger account, scoring adjacent use cases by s
 
 ## Frontend Surface
 
-| Route | Purpose | Role signal |
+| Route | Purpose | Area |
 |-------|---------|-------------|
 | `/` | Landing page with live metrics | All |
 | `/login` | Demo authentication (operator/admin/viewer) | All |
@@ -422,25 +409,25 @@ Shows how a pilot expands into a bigger account, scoring adjacent use cases by s
 | `/recommendations` | Active recommendation queue | Operator |
 | `/tickets/new` | New ticket creation | Operator |
 | `/tickets/[id]` | Ticket detail with comments and attachments | Operator |
-| `/field-workbench` | End-to-end customer workflow from discovery to readout | FDSE |
-| `/field-workbench/[runId]` | Specific FieldLab run | FDSE |
-| `/solution-packs` | Catalog of repeatable demo packs | GTM Engineer |
-| `/fieldlab` | Floci-backed local environment status and event flow | Platform/SE |
-| `/ontology` | Operational object graph, links, and actions | FDSE |
-| `/discovery` | Customer signal discovery and pack matching | FDSE/SE |
-| `/value-case` | ROI calculator and assumptions | GTM Engineer |
-| `/executive-readout` | CFO/COO-ready summary | GTM/SE |
-| `/executive-readout/[runId]` | Specific run readout | GTM/SE |
-| `/proof/[proofId]` | Cinematic proof detail, verifier flow, and diff workflow | Solutions Engineer |
-| `/proof/diff` | Proof comparison and forensic diff | Solutions Engineer |
-| `/expansion-map` | Adjacent use case expansion scoring | GTM Engineer |
+| `/field-workbench` | End-to-end customer workflow from discovery to readout | Field workflow |
+| `/field-workbench/[runId]` | Specific FieldLab run | Field workflow |
+| `/solution-packs` | Catalog of repeatable demo packs | Value |
+| `/fieldlab` | Floci-backed local environment status and event flow | Platform |
+| `/ontology` | Operational object graph, links, and actions | Field workflow |
+| `/discovery` | Customer signal discovery and pack matching | Field workflow |
+| `/value-case` | ROI calculator and assumptions | Value |
+| `/executive-readout` | CFO/COO-ready summary | Readout |
+| `/executive-readout/[runId]` | Specific run readout | Readout |
+| `/proof/[proofId]` | Cinematic proof detail, verifier flow, and diff workflow | Proof |
+| `/proof/diff` | Proof comparison and forensic diff | Proof |
+| `/expansion-map` | Adjacent use case expansion scoring | Value |
 | `/event-ingestion` | Raw event ingestion and normalization view | Platform |
 | `/platform` | SRE control plane — SLOs, topology, chaos | Platform |
 | `/assets` | Infrastructure asset inventory | Operator |
 | `/audit` | Audit trail viewer and export | Operator |
 | `/replay/[id]` | Point-in-time replay with forensics | Operator |
 | `/reports` | Executive and operational reporting | Operator |
-| `/readout/[runId]/print` | Print-optimized executive readout | GTM/SE |
+| `/readout/[runId]/print` | Print-optimized executive readout | Readout |
 | `/why-praxis` | Product positioning and value proposition | All |
 | `/admin` | Role-gated admin console | Admin |
 
@@ -580,7 +567,7 @@ praxis/
 │   ├── terraform/         # Infrastructure as code
 │   └── monitoring/        # Prometheus, Grafana
 ├── docs/
-│   ├── praxis/            # Positioning, fieldlab, ontology, GTM, FDSE, security
+│   ├── praxis/            # Positioning, fieldlab, ontology, value case, field playbook, security
 │   ├── adr/               # Architecture decision records
 │   └── research/          # Dossier, claim ledger, benchmarks
 ├── tests/
