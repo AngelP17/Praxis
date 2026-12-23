@@ -4,9 +4,9 @@ from astraea.praxis_decision import decide
 def test_decide_is_deterministic_for_same_inputs():
     event = {
         "severity": "high",
-        "asset_id": "printer.weifps01",
+        "asset_id": "printer.printsrv01",
         "normalized_payload": {
-            "asset_id": "printer.weifps01",
+            "asset_id": "printer.printsrv01",
             "severity": "high",
             "confidence": 0.9,
         },
@@ -26,9 +26,9 @@ def test_decide_is_deterministic_for_same_inputs():
 def test_decide_raises_dependency_score_with_critical_assets():
     event = {
         "severity": "high",
-        "asset_id": "printer.weifps01",
+        "asset_id": "printer.printsrv01",
         "normalized_payload": {
-            "asset_id": "printer.weifps01",
+            "asset_id": "printer.printsrv01",
             "severity": "high",
             "confidence": 0.9,
         },
@@ -40,7 +40,7 @@ def test_decide_raises_dependency_score_with_critical_assets():
         event=event,
         blast_radius=[
             {"asset_name": "Zebra Labeling", "criticality": "critical"},
-            {"asset_name": "Texas Production Line", "criticality": "critical"},
+            {"asset_name": "Main Production Line", "criticality": "critical"},
         ],
         policy=policy,
     )

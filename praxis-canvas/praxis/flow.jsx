@@ -45,7 +45,7 @@ function Step2_Context({ theme }) {
   return (
     <FlowFrame theme={theme} num="02" title="Load customer context." sub="Discovery">
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontFamily: 'var(--p-mono)', fontSize: 10.5 }}>
-        {[['Industry','Manufacturing'], ['Plant','GA-PLANT'], ['Buyer','Dir. of Ops'], ['Tickets','12 / mo'], ['Vendors','MSP · Tier-2']].map(([k,v]) => (
+        {[['Industry','Manufacturing'], ['Plant','PLANT-B'], ['Buyer','Dir. of Ops'], ['Tickets','12 / mo'], ['Vendors','MSP · Tier-2']].map(([k,v]) => (
           <div key={k} style={{ display: 'flex', justifyContent: 'space-between', borderBottom: `1px dashed ${p.line}`,
                                   paddingBottom: 5 }}>
             <span style={{ color: p.mute }}>{k}</span><span style={{ color: p.text }}>{v}</span>

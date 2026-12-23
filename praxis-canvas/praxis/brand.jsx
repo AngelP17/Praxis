@@ -165,7 +165,7 @@ function BrandTypography({ theme, t }) {
             <div style={{ fontFamily: 'var(--p-mono)', fontSize: 10, color: p.mute, marginTop: 4 }}>LABELS · DATA · CODE</div>
             <div style={{ fontFamily: 'var(--p-mono)', fontSize: 11, color: p.text, marginTop: 10, lineHeight: 1.55, letterSpacing: '.02em' }}>
               EVIDENCE_TRUST · 0.82  |  PRIORITY · 0.74<br/>
-              RUN_ID · pxs_GA-PRINT-GPO-042
+              RUN_ID · pxs_INC-PRINT-GPO-042
             </div>
           </div>
         </div>

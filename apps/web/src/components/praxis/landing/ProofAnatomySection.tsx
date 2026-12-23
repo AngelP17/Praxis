@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 const JSON_LINES = [
   { n: 1,  t: "{",                                                              c: "var(--praxis-bone)" },
   { n: 2,  t: '  "proof_hash": "' + 'sha' + '256:b4f9e2a1…c1a2",',                      c: "var(--praxis-amber)" },
-  { n: 3,  t: '  "run_id": "pxs_GA-PRINT-GPO-042",',                          c: "var(--praxis-bone)" },
+  { n: 3,  t: '  "run_id": "pxs_INC-PRINT-GPO-042",',                          c: "var(--praxis-bone)" },
   { n: 4,  t: '  "evidence_trust": 0.82,',                                     c: "var(--praxis-argon)" },
   { n: 5,  t: '  "conformance": "L0",',                                        c: "var(--praxis-argon)" },
   { n: 6,  t: '  "schema": "proof-object.schema.json",',                       c: "var(--praxis-bone)" },

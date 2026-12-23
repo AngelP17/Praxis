@@ -11,9 +11,9 @@ def generate_readout(run_id: str) -> str:
 
 ## Incident Summary
 - **Run:** {run_id}
-- **Incident:** GA-PRINT-GPO-042
-- **Site:** Georgia Plant
-- **Asset:** WEIFPS01 Printer
+- **Incident:** INC-PRINT-GPO-042
+- **Site:** Plant B
+- **Asset:** PRINTSRV01 Printer
 - **Primary Impact:** Shipping documentation delays
 - **Root Cause:** Printer deployment policy drift (GPO, Point and Print, IP drift)
 

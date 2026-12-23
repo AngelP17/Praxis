@@ -140,9 +140,9 @@ BASE_URL=http://127.0.0.1:3200 NEXT_PUBLIC_DEMO_MODE=1 node scripts/capture-read
 |-------------------|----------------|----------------|
 | ![Executive Readout](screenshots/praxis/04-executive-readout.png) | ![Solution Packs](screenshots/praxis/05-solution-packs.png) | ![Command Center](screenshots/praxis/08-command-center.png) |
 
-| Ontology | Value Case | Console | Dashboard |
-|----------|-----------|---------|-----------|
-| ![Ontology](screenshots/praxis/06-ontology.png) | ![Value Case](screenshots/praxis/07-value-case.png) | ![Console](screenshots/praxis/09-console.png) | ![Dashboard](screenshots/praxis/10-dashboard.png) |
+| Console | Dashboard |
+|---------|-----------|
+| ![Console](screenshots/praxis/09-console.png) | ![Dashboard](screenshots/praxis/10-dashboard.png) |
 
 ---
 

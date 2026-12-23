@@ -67,7 +67,6 @@ def classify_severity_from_keywords(title: str, description: str = "") -> float:
         "domain",
         "active directory",
         "erp",
-        "epicor",
         "sap",
         "mes",
         "plc",

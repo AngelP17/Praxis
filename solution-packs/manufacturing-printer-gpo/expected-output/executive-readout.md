@@ -1,9 +1,9 @@
 # Executive Readout: Printer Deployment Governance
 
 ## Incident Summary
-- **Incident:** GA-PRINT-GPO-042
-- **Site:** Georgia Plant
-- **Asset:** WEIFPS01 Printer
+- **Incident:** INC-PRINT-GPO-042
+- **Site:** Plant B
+- **Asset:** PRINTSRV01 Printer
 - **Primary Impact:** Shipping documentation delays
 - **Recurrence:** 3 times in 3 weeks
 - **Root Cause:** Printer deployment policy drift (GPO, Point and Print, IP drift)
@@ -25,4 +25,4 @@
 3. Endpoint configuration drift (broader device governance)
 
 ## Next Step
-Approve Phase 3 pilot for Georgia Plant. Expansion to Texas and Ohio sites in Q3.
+Approve Phase 3 pilot for Plant B. Expansion to two more sites in Q3.

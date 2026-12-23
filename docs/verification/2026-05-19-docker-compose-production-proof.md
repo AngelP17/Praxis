@@ -126,7 +126,7 @@ docker logs --tail 120 praxis-decision-service
 
 Praxis is now verified as:
 
-- a strong public demo / portfolio centerpiece
+- a strong public demo
 - a locally provable FieldLab system
 - a Docker Compose backend path that is functionally live enough to prove production-mode boot, health, backend-backed auth, numeric decision replay, and flagship `INC-4821` replay through the web layer
 

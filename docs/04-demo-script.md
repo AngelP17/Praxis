@@ -1,8 +1,8 @@
 # Praxis Demo Script
 
-## 30-Second Pitch
+## Overview
 
-I built Praxis, an operational intelligence platform for manufacturing and infrastructure incidents. It combines three layers: ingestion of messy operational signals, a deterministic decision engine called Astraea that scores and explains incidents, and an Praxis workflow layer that opens tickets, routes work, captures human feedback, and preserves replayable audit history.
+Praxis is an operational intelligence platform for manufacturing and infrastructure incidents. It combines three layers: ingestion of messy operational signals, a deterministic decision engine called Astraea that scores and explains incidents, and a workflow layer that opens tickets, routes work, captures human feedback, and preserves replayable audit history.
 
 ## Quick Demo
 
@@ -77,7 +77,7 @@ curl http://localhost:8000/api/platform/incidents
 curl http://localhost:8000/api/platform/runbooks
 ```
 
-## Key Talking Points
+## What to Look For
 
 - **Deterministic Replay**: Every decision can be re-run from the original event
 - **Explainable**: Feature weights, top factors, and confidence scores are transparent

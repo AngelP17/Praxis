@@ -1,7 +1,7 @@
 # Praxis Proof Summary
 
 - Solution pack: `manufacturing-printer-gpo`
-- Proof hash: `sha256:db06e81f40129e921fd0e04476f29ea37759befeb1ad22f64678f1f4f5d5bbe3`
+- Proof hash: `sha256:4776e7a55148b3b85779553914748fed84463c33455297d512445d00db24affe`
 - Events: 12
 - Evidence trust: 0.829
 - Ontology objects: 5

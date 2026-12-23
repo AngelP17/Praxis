@@ -81,7 +81,7 @@ function Sidebar({ active }: { active: string }) {
 export function HiFiOverviewPanel() {
   return (
     <div className="relative h-full w-full" style={{ background: OBSIDIAN, color: BONE }}>
-      <ScreenChrome runId="pxs_GA-PRINT-GPO-042" screenLabel="Overview" />
+      <ScreenChrome runId="pxs_INC-PRINT-GPO-042" screenLabel="Overview" />
       <Sidebar active="Overview" />
 
       <div className="absolute bottom-0 left-[176px] right-0 top-[42px] grid grid-cols-12 grid-flow-dense gap-[10px] p-5">
@@ -205,7 +205,7 @@ export function HiFiOverviewPanel() {
 export function HiFiDecisionPanel() {
   return (
     <div className="relative h-full w-full" style={{ background: OBSIDIAN, color: BONE }}>
-      <ScreenChrome runId="pxs_GA-PRINT-GPO-042" screenLabel="Decision" />
+      <ScreenChrome runId="pxs_INC-PRINT-GPO-042" screenLabel="Decision" />
       <Sidebar active="Decision" />
 
       <div className="absolute bottom-0 left-[176px] right-0 top-[42px] grid grid-cols-12 grid-flow-dense gap-[10px] p-5">
@@ -335,7 +335,7 @@ export function HiFiReadoutPanel() {
         <span style={{ color: bone }}>praxis &middot; field workbench</span>
         <span>Executive Readout</span>
         <div className="flex items-center gap-3">
-          <span>run_id &middot; <span style={{ color: bone }}>pxs_GA-PRINT-GPO-042</span></span>
+          <span>run_id &middot; <span style={{ color: bone }}>pxs_INC-PRINT-GPO-042</span></span>
           {/* dark / paper toggle */}
           <div
             className="flex items-center rounded-full border"
@@ -433,7 +433,7 @@ export function HiFiReadoutPanel() {
 const PROOF_JSON_LINES = [
   { n: 1,  t: "{", c: "var(--praxis-bone)" },
   { n: 2,  t: '  "proof_hash": "sha256:b4f9e2a1…c1a2",', c: "var(--praxis-amber)" },
-  { n: 3,  t: '  "run_id": "pxs_GA-PRINT-GPO-042",', c: "var(--praxis-bone)" },
+  { n: 3,  t: '  "run_id": "pxs_INC-PRINT-GPO-042",', c: "var(--praxis-bone)" },
   { n: 4,  t: '  "solution_pack": "manufacturing-printer-gpo",', c: "var(--praxis-bone)" },
   { n: 5,  t: '  "conformance": "L0",', c: "var(--praxis-argon)" },
   { n: 6,  t: '  "evidence_trust": 0.82,', c: "var(--praxis-argon)" },
@@ -475,7 +475,7 @@ export function HiFiProofObjectPanel() {
 
   return (
     <div className="relative h-full w-full overflow-hidden" style={{ background: OBSIDIAN, color: BONE }}>
-      <ScreenChrome runId="pxs_GA-PRINT-GPO-042" screenLabel="Proof Object" />
+      <ScreenChrome runId="pxs_INC-PRINT-GPO-042" screenLabel="Proof Object" />
       <Sidebar active="Proof Object" />
       <div className="absolute bottom-0 left-[176px] right-0 top-[42px] grid grid-flow-dense grid-cols-12 gap-[10px] overflow-auto p-5">
         <div className="col-span-7 flex flex-col border" style={{ borderColor: LINE, background: SURFACE }}>
@@ -562,7 +562,7 @@ export function HiFiFieldLabPanel() {
 
   return (
     <div className="relative h-full w-full overflow-hidden" style={{ background: OBSIDIAN, color: BONE }}>
-      <ScreenChrome runId="pxs_GA-PRINT-GPO-042" screenLabel="FieldLab" />
+      <ScreenChrome runId="pxs_INC-PRINT-GPO-042" screenLabel="FieldLab" />
       <Sidebar active="FieldLab" />
       <div className="absolute bottom-0 left-[176px] right-0 top-[42px] grid grid-flow-dense grid-cols-12 gap-[10px] p-5">
         <div className="col-span-3 flex flex-col gap-2">
