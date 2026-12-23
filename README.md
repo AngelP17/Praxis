@@ -146,24 +146,6 @@ BASE_URL=http://127.0.0.1:3200 NEXT_PUBLIC_DEMO_MODE=1 node scripts/capture-read
 
 ---
 
-## Demo Video
-
-<!-- TODO: Replace with Loom/video link after recording -->
-**90-second fullstack walkthrough** — coming soon.
-
-Script beats:
-1. "This is Praxis, a manufacturing operations decision platform."
-2. "The frontend is built with Next.js and React."
-3. "This workflow starts with a printer outage scenario."
-4. "The event is submitted through the UI."
-5. "The backend validates and processes the event."
-6. "The decision engine generates a recommendation."
-7. "A human approves the action."
-8. "Praxis emits an audit-ready proof object."
-9. "The dashboard updates with measurable value and replay state."
-
----
-
 ## Why Praxis Exists
 
 Enterprises do not fail because they lack dashboards.
