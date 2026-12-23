@@ -18,7 +18,7 @@ This is not a limitation. It is a design choice.
    Restarting a service might fix latency but break an in-flight batch job.
 
 4. **Human judgment becomes feedback for future prioritization**
-   When an operator overrides a recommendation, the system learns what the operator values.
+   When an operator overrides a recommendation, the override is stored with its note for later rule changes. Scoring does not change by itself.
 
 ## Feedback Types
 
@@ -86,7 +86,7 @@ flowchart TD
 
 ## Why It Matters
 
-Human-in-the-loop control prevents automated secondary failures and builds operator trust. Every piece of feedback improves future recommendations.
+Human-in-the-loop control prevents automated secondary failures and builds operator trust. Feedback is kept for audit and rule review. It does not change later scores automatically.
 
 ## Failure Modes
 

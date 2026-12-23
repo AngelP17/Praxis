@@ -4,7 +4,7 @@
 import sys
 import os
 
-import requests
+import httpx
 
 BASE_URL = os.getenv("AETHER_DEMO_BASE_URL")
 CURRENT_BASE_URL = BASE_URL or "http://localhost:8000"
@@ -17,17 +17,17 @@ def resolve_base_url() -> str:
     candidates.extend(["http://localhost:8000", "http://127.0.0.1:8010"])
     for candidate in candidates:
         try:
-            resp = requests.get(f"{candidate}/api/events?limit=1", timeout=2)
+            resp = httpx.get(f"{candidate}/api/events?limit=1", timeout=2)
             if resp.status_code in (200, 401):
                 return candidate
-        except requests.RequestException:
+        except httpx.HTTPError:
             continue
     return candidates[0]
 
 
 def check_health() -> bool:
     try:
-        resp = requests.get(f"{CURRENT_BASE_URL}/health", timeout=5)
+        resp = httpx.get(f"{CURRENT_BASE_URL}/health", timeout=5)
         if resp.status_code != 200:
             return False
         status = str(resp.json().get("status", "")).lower()
@@ -45,7 +45,7 @@ def check_event_ingest() -> str | None:
         "payload": {"test": True, "machine_id": "VAL-001"},
     }
     try:
-        resp = requests.post(f"{CURRENT_BASE_URL}/api/events/ingest", json=payload, timeout=10)
+        resp = httpx.post(f"{CURRENT_BASE_URL}/api/events/ingest", json=payload, timeout=10)
         resp.raise_for_status()
         data = resp.json()
         eid = data.get("event_id") or data.get("id")
@@ -64,7 +64,7 @@ def check_decision_evaluate(event_id: str) -> str | None:
         "business_impact": "high",
     }
     try:
-        resp = requests.post(f"{CURRENT_BASE_URL}/api/decisions/evaluate", json=payload, timeout=10)
+        resp = httpx.post(f"{CURRENT_BASE_URL}/api/decisions/evaluate", json=payload, timeout=10)
         resp.raise_for_status()
         data = resp.json()
         did = data.get("decision_id") or data.get("id")
@@ -77,7 +77,7 @@ def check_decision_evaluate(event_id: str) -> str | None:
 
 def check_replay(decision_id: str) -> bool:
     try:
-        resp = requests.get(f"{CURRENT_BASE_URL}/api/replay/decisions/{decision_id}", timeout=10)
+        resp = httpx.get(f"{CURRENT_BASE_URL}/api/replay/decisions/{decision_id}", timeout=10)
         resp.raise_for_status()
         data = resp.json()
         if "decision_id" in data or "replay_hash" in data:
@@ -98,11 +98,10 @@ def check_replay(decision_id: str) -> bool:
 def check_feedback(decision_id: str) -> bool:
     payload = {"feedback_type": "accept", "note": "Validation test"}
     try:
-        resp = requests.post(
+        resp = httpx.post(
             f"{CURRENT_BASE_URL}/api/decisions/{decision_id}/approve", json=payload, timeout=10
         )
-        # Endpoints may vary; accept success or not-found as progress
-        if resp.status_code in (200, 201, 404):
+        if resp.status_code in (200, 201):
             print(f"PASS: Feedback captured for {decision_id}")
             return True
         print(f"FAIL: Feedback returned {resp.status_code}")
@@ -114,7 +113,7 @@ def check_feedback(decision_id: str) -> bool:
 
 def check_list_events() -> bool:
     try:
-        resp = requests.get(f"{CURRENT_BASE_URL}/api/events?limit=5", timeout=10)
+        resp = httpx.get(f"{CURRENT_BASE_URL}/api/events?limit=5", timeout=10)
         resp.raise_for_status()
         data = resp.json()
         if isinstance(data, list) and len(data) > 0:
@@ -127,16 +126,17 @@ def check_list_events() -> bool:
         return False
 
 
-def check_audit_export(decision_id: str) -> bool:
+def check_audit_trail(event_id: str) -> bool:
     try:
-        resp = requests.get(f"{CURRENT_BASE_URL}/api/audit/export/{decision_id}", timeout=10)
-        if resp.status_code in (200, 404):
-            print(f"PASS: Audit export accessible for {decision_id}")
+        resp = httpx.get(f"{CURRENT_BASE_URL}/api/audit/events", timeout=10)
+        resp.raise_for_status()
+        if any(row.get("event_id") == event_id for row in resp.json()):
+            print(f"PASS: Audit trail lists {event_id}")
             return True
-        print(f"FAIL: Audit export returned {resp.status_code}")
+        print(f"FAIL: Audit trail does not list {event_id}")
         return False
     except Exception as e:
-        print(f"FAIL: Audit export: {e}")
+        print(f"FAIL: Audit trail: {e}")
         return False
 
 
@@ -163,7 +163,7 @@ def main() -> int:
         check_replay(decision_id),
         check_feedback(decision_id),
         check_list_events(),
-        check_audit_export(decision_id),
+        check_audit_trail(event_id),
     ]
 
     print("\n=== Summary ===")

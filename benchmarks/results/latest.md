@@ -6,4 +6,3 @@
 - Replay determinism: 100%
 - Ontology confidence avg: 0.56
 - Evidence trust avg: 0.81
-- Readout generation: 3/3 passed

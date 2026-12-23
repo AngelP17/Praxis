@@ -6,6 +6,10 @@ import sys
 from pathlib import Path
 
 COMPONENTS_DIR = Path("apps/web/src/components/praxis")
+DOCS_DIR = Path("docs/proofs")
+
+# A hash literal split in two, such as "sha" + "256:...", which hides it from a plain search.
+SPLIT_HASH = re.compile(r"['\"]sha['\"]\s*\+\s*['\"]256:[^'\"]*['\"]")
 
 
 def is_proof_related(path: Path) -> bool:
@@ -23,7 +27,7 @@ def find_math_random(content: str) -> list[re.Match[str]]:
 
 def find_fake_hashes(content: str) -> list[str]:
     """Find hardcoded hash-like strings that look fake or placeholder."""
-    findings: list[str] = []
+    findings: list[str] = [m.group(0) for m in SPLIT_HASH.finditer(content)]
 
     # sha256: inside quotes or backticks — fake if not exactly 64 hex chars
     for pattern in [
@@ -61,6 +65,10 @@ def main() -> int:
         return 1
 
     proof_files = [p for p in COMPONENTS_DIR.rglob("*") if p.is_file() and is_proof_related(p)]
+    proof_files += sorted(DOCS_DIR.glob("*.md"))
+    split_only = [
+        p for p in COMPONENTS_DIR.rglob("*.tsx") if p.is_file() and not is_proof_related(p)
+    ]
 
     math_random_files: list[Path] = []
     fake_hash_files: list[tuple[Path, list[str]]] = []
@@ -77,6 +85,11 @@ def main() -> int:
         fake_hashes = find_fake_hashes(content)
         if fake_hashes:
             fake_hash_files.append((file_path, fake_hashes))
+
+    for file_path in split_only:
+        hidden = [m.group(0) for m in SPLIT_HASH.finditer(file_path.read_text(encoding="utf-8"))]
+        if hidden:
+            fake_hash_files.append((file_path, hidden))
 
     checks = [
         ("No Math.random() in proof-related files", len(math_random_files) == 0),

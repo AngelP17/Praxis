@@ -348,7 +348,7 @@ export function PraxisLanding() {
   const { proof } = useProof(packId);
   const [modalOpen, setModalOpen] = useState(false);
   const runId = proof?.run_id ?? `fieldlab_run_${packId}`;
-  const proofHash = proof?.proof_hash ?? "sha" + "256:loading";
+  const proofHash = proof?.proof_hash ?? "loading";
   const events = proof?.evidence.raw_events ?? 12;
   const priority = proof ? formatPercent(proof.decision.priority_score) : "77%";
   const trust = proof ? formatPercent(proof.evidence.evidence_trust) : "83%";

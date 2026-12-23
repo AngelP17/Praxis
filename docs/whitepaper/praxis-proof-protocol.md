@@ -1,6 +1,6 @@
 # Praxis Proof Protocol — Whitepaper
 
-**A Protocol for Verifiable AI Decision Provenance in Operational Environments**
+**A Protocol for Verifiable Decision Provenance in Operational Environments**
 
 _April 2026_
 
@@ -12,7 +12,7 @@ Operational AI systems increasingly influence or automate decisions that affect 
 
 Praxis introduces the Praxis Proof Protocol (PPP), a specification for AI decision provenance. A PPP proof object binds raw field evidence, compiled ontology, decision output, human action, and replay verification into a deterministic, hash-chained JSON artifact. L0 proofs are independently verifiable by any conforming implementation; L1 supports Ed25519 signatures when present; L2 transparency-log attestation is specified but unsupported in the current runtime and fails closed.
 
-The reference implementation demonstrates the protocol end-to-end: a local FieldLab (Floci) runtime ingests customer-specific operational signals, compiles an ontology, scores decisions, gates human action, and emits a signed, verifiable proof. The entire pipeline is deterministic and enforced by CI gates on every commit.
+The implementation in this repository runs the protocol on synthetic data: a local FieldLab (Floci) runtime ingests sample operational signals, compiles an ontology, scores decisions with fixed rules, records a simulated approval, and emits a verifiable proof. Signing is optional. A CI gate checks on every commit that the proof is deterministic. The scorer here is rule-based. The protocol does not depend on how the decision was made, so it could also wrap a model's output, but this repository contains no such model.
 
 ## 1. Problem Statement
 
@@ -106,7 +106,7 @@ See `DETERMINISM.md` for the full specification and verification procedure.
 
 ## 6. Conformance and Verification
 
-Any conforming verifier must pass the following checks:
+A conforming verifier must pass the following checks:
 
 1. Structure: all required fields present
 2. Content: evidence count > 0, ontology objects/links > 0, root cause non-empty
@@ -117,7 +117,7 @@ Any conforming verifier must pass the following checks:
 Run the reference verifier from a clean checkout. It is not currently published to PyPI:
 
 ```bash
-uvx --from ./packages/cli/praxis_verify praxis-verify ./praxis_proof.json
+uvx --from ./packages/cli/praxis_verify praxis-verify artifacts/latest/praxis_proof.json
 # Exit 0: the supplied artifact passed the verifier's checks
 # Exit 1: invalid, prints errors
 ```
@@ -149,7 +149,7 @@ uvx --from ./packages/cli/praxis_verify praxis-verify ./praxis_proof.json
 
 The Praxis Proof Protocol is an open specification for verifiable AI decision provenance. The current implementation combines deterministic replay, schema validation, canonical hashing, and optional Ed25519 L1 signatures, while L2 transparency-log attestation remains specified but unsupported.
 
-The reference implementation — a local FieldLab runtime, a deterministic proof builder, a third-party CLI verifier, and a CI gate that enforces determinism on every commit — demonstrates the protocol end-to-end.
+The reference implementation — a local FieldLab runtime, a deterministic proof builder, a standalone CLI verifier, and a CI gate that enforces determinism on every commit — demonstrates the protocol end-to-end.
 
 For field teams and applied AI practitioners building systems where audit trails matter, PPP provides a concrete, verifiable answer to the question: **"How do we know the system made the right call?"**
 

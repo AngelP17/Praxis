@@ -1,5 +1,7 @@
 # SLO-Backed Platform Evidence
 
+> **Status: design.** The platform service returns fixed sample figures. It does not read a cluster, and the thresholds below are examples.
+
 ## Why SLO Evidence
 
 Infrastructure incidents should not be judged only by symptoms. They should be judged by user-facing reliability objectives.
@@ -8,7 +10,7 @@ A CPU spike is a symptom. A 500ms latency increase that violates the SLO is an o
 
 ## Evidence Sources
 
-The platform service collects evidence from:
+The design collects evidence from:
 
 | Source | Metric | SLO Threshold |
 |--------|--------|---------------|

@@ -50,4 +50,4 @@ A valid proof must show:
 
 ## Current Status
 
-FieldLab infrastructure is configured. The runtime path uses in-memory stubs for local development without requiring Docker. Full Floci runtime integration is available via the infrastructure files in `infrastructure/floci/`.
+`make proof` and CI run with `--strict-runtime`: the run fails if Floci is unavailable. Without that flag, `scripts/run_fieldlab_demo.py` falls back to simulated service calls when Docker is not running, and the evidence file says so. EventBridge delivery is not checked, only that the publish call was accepted.

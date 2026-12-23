@@ -17,7 +17,7 @@ The Praxis frontend connects to the proof API to display verifiable, determinist
 - Displays the full `praxis_proof.json` with syntax highlighting
 - Shows deterministic hash values (no random placeholders)
 - Copy-to-clipboard functionality
-- Pack-specific data from `SOLUTION_PACKS` mock data
+- Pack-specific data from the generated proofs in demo mode
 
 ### DecisionProofCard
 
@@ -32,24 +32,11 @@ The Praxis frontend connects to the proof API to display verifiable, determinist
 - Source coverage visualization
 - Corroboration and freshness scores
 
-## Deterministic Hashes
+## Hashes in Demo Mode
 
-Proof hashes are derived deterministically from pack data:
+Demo proofs come from `apps/web/src/lib/generated/proofs.generated.json`, which `make praxis-sync-frontend-proofs` writes from the Python proof builder. Their `proof_hash` values are the real ones.
 
-```typescript
-const deterministicHash = (input: string): string => {
-  let hash = 0;
-  for (let i = 0; i < input.length; i++) {
-    const char = input.charCodeAt(i);
-    hash = ((hash << 5) - hash) + char;
-    hash = hash & hash;
-  }
-  const hex = Math.abs(hash).toString(16).padStart(8, "0");
-  return `sha256:${hex}${hex}${hex}${hex}`;
-};
-```
-
-This ensures the same pack always produces the same proof hash, making the proof verifiable and replayable.
+Replay hashes in demo mode use `apps/web/src/lib/deterministic-hash.ts`: SHA-256 over JSON with sorted keys, cut to 32 hex characters, the same as `packages/domain/domain/hashing.py`.
 
 ## Type Safety
 

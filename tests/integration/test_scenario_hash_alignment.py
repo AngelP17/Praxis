@@ -1,8 +1,14 @@
 """Scenario service contract tests."""
 
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
+
 from apps.api_gateway.services.scenario_service import ScenarioService
 from domain.hashing import scenario_replay_hash
 from domain.scenarios import SCENARIOS
+from infrastructure.db.base import Base
+from infrastructure.db.session import _import_models
 
 
 class DummyDb:
@@ -36,9 +42,15 @@ class FakeDecisionService:
         return {"status": "recorded"}
 
 
+class FakeGraphService:
+    def blast_radius_for_asset(self, _asset_ref):
+        return []
+
+
 def make_service() -> ScenarioService:
     svc = ScenarioService(DummyDb())
     svc._decision_svc = FakeDecisionService()
+    svc._graph_svc = FakeGraphService()
     return svc
 
 
@@ -97,3 +109,32 @@ def test_scenario_benchmark_hashes_match_scenario_replay_hashes():
             payload=scenario.payload,
         )
         assert benchmark["replay_hash"] == expected
+
+
+def test_scenario_benchmark_reports_drift_when_runs_disagree(monkeypatch):
+    svc = make_service()
+    real = svc._evaluate_without_persisting
+    calls = {"count": 0}
+
+    def drifting(scenario):
+        calls["count"] += 1
+        replay_hash, decision = real(scenario)
+        return f"{replay_hash}{calls['count']}", decision
+
+    monkeypatch.setattr(svc, "_evaluate_without_persisting", drifting)
+
+    assert all(row["deterministic"] is False for row in svc.benchmarks())
+
+
+def test_scenario_benchmark_uses_the_engine_score():
+    engine = create_engine(
+        "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
+    )
+    _import_models()
+    Base.metadata.create_all(bind=engine)
+    svc = ScenarioService(sessionmaker(bind=engine)())
+    for row in svc.benchmarks():
+        run = svc.run_scenario(row["scenario_id"])
+        assert run is not None
+        assert row["computed_priority_score"] == run["priority_score"]
+        assert row["computed_risk_level"] == run["risk_level"]

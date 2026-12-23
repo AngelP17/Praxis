@@ -1,6 +1,6 @@
 # Kubernetes Deployment
 
-Production-grade orchestration manifests for Praxis on k3d (local) or EKS (cloud).
+Reference manifests for Praxis on Kubernetes. No CI job applies them and no cluster runs them today. Docker Compose is the tested backend path.
 
 ```mermaid
 flowchart TB
@@ -68,19 +68,6 @@ kubectl apply -f poddisruptionbudget.yaml
 # Verify
 kubectl get pods -n praxis
 kubectl get svc -n praxis
-```
-
-## Deploy to EKS
-
-```bash
-# Create EKS cluster via terraform
-cd infrastructure/terraform
-terraform init
-terraform apply
-
-# Deploy manifests
-aws eks update-kubeconfig --region us-east-1 --name praxis-prod
-kubectl apply -f ../k8s/
 ```
 
 ## Scaling

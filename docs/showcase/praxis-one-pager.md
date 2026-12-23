@@ -6,7 +6,7 @@ It converts messy customer workflows into operational ontologies, local deployme
 
 ## Why It Exists
 
-Dashboards show what happened. Praxis proves what should happen next.
+Dashboards show what happened. Praxis suggests what to do next, waits for a person, and records why.
 
 ## Core Loop
 

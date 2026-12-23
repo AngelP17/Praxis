@@ -6,7 +6,7 @@ import { formatCurrency, formatPercent, type PraxisProof } from "@/lib/praxis-cl
 import { PraxisLogo } from "./PraxisLogo";
 import { getActiveCase, hrefWithActiveCase } from "@/lib/active-case";
 
-const FALLBACK_HASH = "sha" + "256:loading";
+const FALLBACK_HASH = "loading";
 
 export function ProofProtocolHero({
   packId = "manufacturing-printer-gpo",
