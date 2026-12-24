@@ -15,9 +15,9 @@ from astraea.praxis.expansion_graph import ExpansionGraph
 from astraea.praxis.roi_calculator import RoiCalculator
 from astraea.praxis.use_case_score import UseCaseScorer
 
+from apps.api_gateway.services.solution_pack_service import find_pack_dir
 from infrastructure.db.models.value_case import ValueCase
 
-PACKS_DIR = ROOT / "solution-packs"
 DEMO_PACK_IDS = [
     "manufacturing-printer-gpo",
     "network-edge-failover",
@@ -28,9 +28,11 @@ DEFAULT_PACK = DEMO_PACK_IDS[0]
 
 
 def _load_pack_context(solution_pack: str) -> tuple[dict, dict]:
-    pack_dir = PACKS_DIR / solution_pack
     scenario: dict = {}
     roi_model: dict = {}
+    pack_dir = find_pack_dir(solution_pack)
+    if pack_dir is None:
+        return scenario, roi_model
     scenario_path = pack_dir / "scenario.yaml"
     roi_path = pack_dir / "roi-model.yaml"
     if scenario_path.is_file():

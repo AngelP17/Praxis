@@ -3,7 +3,6 @@ import logging
 import time
 import uuid
 from datetime import UTC, datetime
-from pathlib import Path
 
 from astraea.praxis import ExpansionGraph, PraxisProofBuilder, ProofInputs
 from pipelines.fieldlab import (
@@ -17,10 +16,9 @@ from pipelines.fieldlab import (
 from sqlalchemy.orm import Session
 
 from apps.api_gateway.config import settings
+from apps.api_gateway.services.solution_pack_service import find_pack_dir
 
 logger = logging.getLogger(__name__)
-
-ROOT = Path(__file__).resolve().parents[3]
 
 # In-process store used when Floci is unavailable
 _MEMORY_STORE: dict[str, dict] = {}
@@ -543,11 +541,17 @@ class FieldLabService:
         )
 
     def _load_pack_events(self, pack_id: str) -> list[dict]:
-        events_path = ROOT / "solution-packs" / pack_id / "sample-events.jsonl"
+        pack_dir = find_pack_dir(pack_id)
+        if pack_dir is None:
+            return []
+        events_path = pack_dir / "sample-events.jsonl"
         if not events_path.is_file():
             return []
         return [json.loads(line) for line in events_path.read_text().splitlines() if line.strip()]
 
     def _load_customer_context(self, pack_id: str) -> str:
-        context_path = ROOT / "solution-packs" / pack_id / "customer-context.md"
+        pack_dir = find_pack_dir(pack_id)
+        if pack_dir is None:
+            return ""
+        context_path = pack_dir / "customer-context.md"
         return context_path.read_text() if context_path.is_file() else ""

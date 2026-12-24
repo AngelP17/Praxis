@@ -62,11 +62,11 @@ async def floci_health():
             "database": "connected",
             "floci": "healthy",
         }
-    except Exception as e:
+    except Exception:
         logger.exception("Floci health check failed")
         return {
             "status": "degraded",
             "version": "2.0.0",
             "database": "connected",
-            "floci": f"unreachable: {e!s}",
+            "floci": "unreachable",
         }

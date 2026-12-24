@@ -34,3 +34,14 @@ updates:
     schedule:
       interval: "monthly"
     open-pull-requests-limit: 2
+
+  # Keep the pinned Docker base images current
+  - package-ecosystem: "docker"
+    directories:
+      - "/apps/api_gateway"
+      - "/apps/web"
+      - "/services/decision-service"
+      - "/services/platform-service"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 2

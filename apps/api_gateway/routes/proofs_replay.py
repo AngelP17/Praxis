@@ -11,6 +11,8 @@ import logging
 
 from fastapi import APIRouter
 
+from apps.api_gateway.services.solution_pack_service import find_pack_dir
+
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/proofs", tags=["proofs-replay"])
@@ -20,12 +22,11 @@ router = APIRouter(prefix="/api/proofs", tags=["proofs-replay"])
 async def replay_determinism_check(pack_id: str):
     """Re-run proof generation and compare hashes for determinism verification."""
     import json
-    from pathlib import Path
 
-    ROOT = Path(__file__).parent.parent.parent.parent.parent
-    events_path = ROOT / "solution-packs" / pack_id / "sample-events.jsonl"
+    pack_dir = find_pack_dir(pack_id)
+    events_path = pack_dir / "sample-events.jsonl" if pack_dir else None
 
-    if not events_path.is_file():
+    if events_path is None or not events_path.is_file():
         return {"error": f"No sample events for pack {pack_id}", "equal": False}
 
     events = [
@@ -39,7 +40,7 @@ async def replay_determinism_check(pack_id: str):
         inputs = ProofInputs(
             solution_pack=pack_id,
             events=events,
-            run_id=f"replay_req_{pack_id}",
+            run_id=f"fieldlab_run_replay_{pack_id}",
         )
 
         proof_a = builder.build(inputs)
@@ -52,6 +53,6 @@ async def replay_determinism_check(pack_id: str):
             "pack_id": pack_id,
             "events": len(events),
         }
-    except Exception as e:
+    except Exception:
         logger.exception("Deterministic replay failed")
-        return {"error": str(e), "equal": False}
+        return {"error": "Replay failed", "equal": False}
