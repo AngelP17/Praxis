@@ -16,6 +16,7 @@ All notable changes to Praxis will be documented in this file.
 - Pages that filled a failed or empty request with sample records now show the failure or an empty state: audit, incidents, assets, reports, platform, event ingestion, ontology, recommendations, value case and proof.
 - Demo responses carry `x-praxis-data: sample`, and pages that use one show a "Sample data" banner. Demo answers no longer report a verified proof, a healthy service or a deterministic run.
 - `/health/floci` probes the database and each Floci service instead of answering "not configured". `/api/floci/health` no longer returns an invented uptime, and CloudWatch is `not_checked`.
+- The Compose job in CI called the replay route without signing in. The API refused it and the web route returned sample data, so the step passed on a sample. The route now passes the refusal through, and the job signs in, runs a scenario and compares its replayed hash with the stored one.
 - The proof pipeline stream reports the steps it runs (load, build, hash, verify) and ends with `failed` when one fails.
 - Invented figures are gone from the overview, decision and readout pages: trend lines, signal weights, an "incidents per week" drop, and a hash chain in the command workbench.
 - The web replay check reported "Determinism Verified" when the hashes differed or the backend failed. It now shows a mismatch as a failure and an error as unavailable, and in the demo it says that no replay was run.

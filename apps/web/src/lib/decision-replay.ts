@@ -52,7 +52,8 @@ export type DecisionReplay = {
 export type DecisionReplayResult =
   | { outcome: "loaded"; replay: DecisionReplay }
   | { outcome: "not_found" }
-  | { outcome: "unavailable" };
+  /** `status` is set when the backend refused the caller (401 or 403). */
+  | { outcome: "unavailable"; status?: 401 | 403 };
 
 export type ReplayState = "matched" | "mismatch" | "not_replayed" | "unavailable" | "demo";
 
@@ -216,6 +217,9 @@ export async function loadBackendReplay(
   try {
     const response = await request(path, { method: isDecision ? "POST" : "GET", cache: "no-store" });
     if (response.status === 404) return { outcome: "not_found" };
+    if (response.status === 401 || response.status === 403) {
+      return { outcome: "unavailable", status: response.status };
+    }
     if (!response.ok) return { outcome: "unavailable" };
     const payload = await response.json();
     if (!payload || typeof payload !== "object") return { outcome: "unavailable" };

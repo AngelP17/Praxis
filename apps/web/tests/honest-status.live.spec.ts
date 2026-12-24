@@ -42,6 +42,17 @@ for (const { id, state, label, why } of replayCases) {
   });
 }
 
+test("a refused replay stays refused instead of turning into sample data", async ({ page, request }) => {
+  const response = await request.post("/api/decisions/8/replay");
+  expect(response.status()).toBe(401);
+  expect(response.headers()["x-praxis-data"]).toBeUndefined();
+
+  await page.goto("/replay/8");
+  await expect(page.getByText("Replay unavailable")).toBeVisible();
+  await expect(page.getByText(/sha256:/)).toHaveCount(0);
+  await expect(banner(page)).toHaveCount(0);
+});
+
 test("replay page shows an outage and a missing decision as what they are", async ({ page }) => {
   await page.goto("/replay/5");
   await expect(page.getByText("Replay unavailable")).toBeVisible();

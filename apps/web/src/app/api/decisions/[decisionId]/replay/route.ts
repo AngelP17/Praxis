@@ -79,7 +79,10 @@ export async function POST(_: Request, { params }: { params: Promise<{ decisionI
   if (usesDemoFallback()) {
     return markSample(NextResponse.json(await demoReplay(decisionId)));
   }
-  return result.outcome === "not_found"
-    ? NextResponse.json({ error: "Decision not found" }, { status: 404 })
+  if (result.outcome === "not_found") {
+    return NextResponse.json({ error: "Decision not found" }, { status: 404 });
+  }
+  return result.status
+    ? NextResponse.json({ error: "Sign-in required" }, { status: result.status })
     : NextResponse.json({ error: "Replay unavailable" }, { status: 502 });
 }
