@@ -48,11 +48,6 @@ jobs:
           python scripts/run_benchmarks.py
       - name: Run praxis algorithm smoke tests
         run: python scripts/smoke_test_algorithms.py
-      - name: Sigstore sign the proof artifact
-        run: |
-          python -m sigstore sign artifacts/latest/praxis_proof.json \
-            --output-artifact artifacts/latest/praxis_proof.json.sigstore
-        continue-on-error: true
       - name: Upload proof evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -67,3 +62,44 @@ jobs:
         run: |
           cd infrastructure/floci
           docker compose down
+
+  # Separate job so that only these steps can request the workflow's OIDC
+  # identity. The signature is recorded in Sigstore's public transparency log.
+  sign-proof:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: fieldlab-proof
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - name: Install sigstore
+        run: pip install --require-hashes -r requirements/ci-tools.txt
+      - name: Download proof evidence
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: praxis-proof-${{ github.sha }}
+          path: artifacts
+      - name: Sign the proof
+        run: |
+          python -m sigstore sign \
+            --bundle praxis_proof.json.sigstore.json \
+            artifacts/latest/praxis_proof.json
+      - name: Verify the signature
+        run: |
+          python -m sigstore verify github \
+            --bundle praxis_proof.json.sigstore.json \
+            --cert-identity "https://github.com/${GITHUB_WORKFLOW_REF}" \
+            --sha "${GITHUB_SHA}" \
+            artifacts/latest/praxis_proof.json
+      - name: Upload the signature
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: praxis-proof-signature-${{ github.sha }}
+          path: praxis_proof.json.sigstore.json
+          retention-days: 30

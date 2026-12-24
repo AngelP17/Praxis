@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
 import { getDemoRoutePayload, IS_VERCEL_RUNTIME, proxyBackend } from "@/app/api/_lib/praxis-server";
 
+// Sample data, marked as such: no replay ran behind this response.
 function demoReplayResponse(packId: string) {
   const proof = getDemoRoutePayload(packId).proof;
   return NextResponse.json({
+    demo: true,
     equal: true,
     hash_a: proof.proof_hash,
     hash_b: proof.proof_hash,
@@ -12,20 +14,20 @@ function demoReplayResponse(packId: string) {
 }
 
 async function handleReplay(packId: string) {
-  if (!IS_VERCEL_RUNTIME) {
-    const proxied = await proxyBackend(
-      `/api/proofs/${packId}/replay`,
-      { method: "POST" },
-      () => demoReplayResponse(packId),
-    );
-    try {
-      const body = await proxied.json();
-      if (body.equal === true) return NextResponse.json(body);
-    } catch { /* parse failed, fall through */ }
-    return demoReplayResponse(packId);
-  }
+  if (IS_VERCEL_RUNTIME) return demoReplayResponse(packId);
 
-  return demoReplayResponse(packId);
+  // proxyBackend uses the demo response only in demo mode or when no backend is
+  // configured. A mismatch or an error from a real backend is passed on as is.
+  const proxied = await proxyBackend(
+    `/api/proofs/${packId}/replay`,
+    { method: "POST" },
+    () => demoReplayResponse(packId),
+  );
+  try {
+    return NextResponse.json(await proxied.json(), { status: proxied.status });
+  } catch {
+    return NextResponse.json({ error: "Invalid backend response" }, { status: 502 });
+  }
 }
 
 export async function POST(

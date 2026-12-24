@@ -163,7 +163,7 @@ make praxis-sync-frontend-scenarios
 GitHub Actions currently include:
 
 - `.github/workflows/ci.yml`: Python unit/integration tests, selected Astraea reasoning tests, TypeScript check, Next build, production pnpm audit, GPT-taste QA, and TruffleHog secret scan.
-- `.github/workflows/fieldlab-proof.yml`: solution-pack validation, Floci startup, proof emission, proof verification, determinism check, benchmarks, algorithm smoke tests, and best-effort Sigstore signing.
+- `.github/workflows/fieldlab-proof.yml`: solution-pack validation, Floci startup, proof emission, proof verification, determinism check, benchmarks, and algorithm smoke tests. Pushes to `main` also sign the proof with Sigstore and verify the signature.
 - `.github/workflows/solution-pack-validation.yml`: validation of all solution pack directories.
 
 ## Choosing A Narrow Verification Set

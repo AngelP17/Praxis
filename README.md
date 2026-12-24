@@ -58,7 +58,7 @@ See the [claims file](docs/CLAIMS.md) for the scope of each check.
 The full Floci-backed FieldLab path is verified on every push via `.github/workflows/fieldlab-proof.yml`:
 
 ```
-Floci start -> health check -> demo run -> proof emit -> L0 verify -> determinism re-run -> optional best-effort signing workflow
+Floci start -> health check -> demo run -> proof emit -> L0 verify -> determinism re-run -> Sigstore signing (CI, main only)
 ```
 
 [View latest CI run](https://github.com/AngelP17/praxis/actions/workflows/fieldlab-proof.yml)
