@@ -83,13 +83,6 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    op.drop_index("ix_outbox_messages_idempotency_key", table_name="outbox_messages")
-    op.drop_index("ix_outbox_messages_status", table_name="outbox_messages")
-    op.drop_index("ix_outbox_messages_topic", table_name="outbox_messages")
-    op.drop_table("outbox_messages")
-
-    op.drop_index("ix_auth_tokens_expires_at", table_name="auth_tokens")
-    op.drop_index("ix_auth_tokens_username", table_name="auth_tokens")
-    op.drop_index("ix_auth_tokens_token_type", table_name="auth_tokens")
-    op.drop_index("ix_auth_tokens_token_hash", table_name="auth_tokens")
-    op.drop_table("auth_tokens")
+    # The API may have created these tables before this migration first ran,
+    # so dropping them here would erase saved rows.
+    pass

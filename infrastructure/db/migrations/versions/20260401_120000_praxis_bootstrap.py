@@ -164,10 +164,6 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    op.execute("DROP TABLE IF EXISTS audit_records")
-    op.execute("DROP TABLE IF EXISTS operator_feedback")
-    op.execute("DROP TABLE IF EXISTS ticket_events")
-    op.execute("DROP TABLE IF EXISTS recommendations")
-    op.execute("DROP TABLE IF EXISTS decision_records")
-    op.execute("DROP TABLE IF EXISTS incidents")
-    op.execute("DROP TABLE IF EXISTS assets")
+    # The API may have created these tables before this migration first ran,
+    # so dropping them here would erase saved rows.
+    pass

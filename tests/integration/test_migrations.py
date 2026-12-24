@@ -57,3 +57,18 @@ def test_upgrade_from_the_api_leaves_its_loggers_on(engine):
     logger = logging.getLogger("apps.api_gateway.test_migrations")
     upgrade(engine)
     assert not logger.disabled
+
+
+def test_downgrade_keeps_tables_the_api_made(engine):
+    with engine.begin() as connection:
+        connection.execute(text("INSERT INTO outbox_messages (topic, payload, status, attempt_count) VALUES ('old', '{}', 'pending', 0)"))
+    tables = set(inspect(engine).get_table_names())
+    head = upgrade(engine)
+    config = Config(str(INI))
+    with engine.begin() as connection:
+        config.attributes["connection"] = connection
+        command.downgrade(config, "base")
+    assert tables <= set(inspect(engine).get_table_names())
+    assert upgrade(engine) == head
+    with engine.connect() as connection:
+        assert connection.execute(text("SELECT topic FROM outbox_messages")).all() == [("old",)]
