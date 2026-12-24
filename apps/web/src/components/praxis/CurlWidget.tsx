@@ -3,24 +3,60 @@
 import { useState, useCallback } from "react";
 import { BracketsCurly, Check, Copy } from "@phosphor-icons/react";
 import { PraxisMark } from "./PraxisMark";
-import { getDemoProof } from "@/lib/praxis-demo-data";
 import { IS_DEMO_MODE } from "@/lib/demo-mode";
 import { authFetch } from "@/lib/api";
 
+type ReplayResult =
+  | { state: "verified"; hash: string }
+  | { state: "diverged" }
+  | { state: "unavailable" }
+  | { state: "demo" };
+
+const REPLAY_STYLES: Record<ReplayResult["state"], string> = {
+  verified: "border-[var(--praxis-mint)] bg-[rgba(62,255,168,0.04)] text-[var(--praxis-mint)]",
+  diverged: "border-[var(--praxis-crit)] bg-[rgba(239,68,68,0.04)] text-[var(--praxis-crit)]",
+  unavailable: "border-[var(--praxis-crit)] text-[var(--praxis-crit)]",
+  demo: "border-[var(--praxis-violet)] text-[var(--praxis-violet)]",
+};
+
+function readReplayResult(data: {
+  demo?: boolean;
+  equal?: boolean;
+  error?: string;
+  hash_a?: string;
+}): ReplayResult {
+  if (data.demo) return { state: "demo" };
+  if (data.error || typeof data.equal !== "boolean" || !data.hash_a) return { state: "unavailable" };
+  return data.equal ? { state: "verified", hash: data.hash_a } : { state: "diverged" };
+}
+
+function replayLabel(result: ReplayResult | null) {
+  switch (result?.state) {
+    case "verified":
+      return `Determinism Verified: ${result.hash.slice(0, 22)}…`;
+    case "diverged":
+      return "Determinism Failed: Hashes Diverge";
+    case "unavailable":
+      return "Replay Check Unavailable: Nothing Was Verified";
+    case "demo":
+      return "Demo Data: No Replay Was Run";
+    default:
+      return "Check Replay Determinism";
+  }
+}
+
 interface CurlWidgetProps {
-  proofHash?: string;
   packId?: string;
   showDeterminism?: boolean;
 }
 
 export function CurlWidget({
-  proofHash = "",
   packId = "manufacturing-printer-gpo",
   showDeterminism = true,
 }: CurlWidgetProps) {
   const [copied, setCopied] = useState(false);
   const [checking, setChecking] = useState(false);
-  const [determinismResult, setDeterminismResult] = useState<boolean | null>(null);
+  const [replayResult, setReplayResult] = useState<ReplayResult | null>(null);
 
   const verifyCommand = `uvx --from ./packages/cli/praxis_verify praxis-verify artifacts/latest/${packId}/praxis_proof.json`;
 
@@ -32,31 +68,21 @@ export function CurlWidget({
 
   const handleDeterminismCheck = useCallback(async () => {
     setChecking(true);
-    setDeterminismResult(null);
-
-    if (IS_DEMO_MODE) {
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-      setDeterminismResult(true);
-      setChecking(false);
-      return;
-    }
+    setReplayResult(null);
 
     try {
-      const res = await authFetch(`/api/proofs/${packId}/replay`, { method: "POST" });
-      if (res.ok) {
-        const data = await res.json();
-        setDeterminismResult(data.equal === true);
-      } else {
-        setDeterminismResult(false);
+      if (IS_DEMO_MODE) {
+        setReplayResult({ state: "demo" });
+        return;
       }
+      const res = await authFetch(`/api/proofs/${packId}/replay`, { method: "POST" });
+      setReplayResult(res.ok ? readReplayResult(await res.json()) : { state: "unavailable" });
     } catch {
-      setDeterminismResult(false);
+      setReplayResult({ state: "unavailable" });
     } finally {
       setChecking(false);
     }
   }, [packId]);
-
-  const resolvedProofHash = proofHash || getDemoProof(packId).proof_hash;
 
   return (
     <div className="space-y-4">
@@ -79,21 +105,13 @@ export function CurlWidget({
           onClick={handleDeterminismCheck}
           disabled={checking}
           className={`flex items-center gap-2 w-full border p-3 font-mono text-[10px] uppercase tracking-[0.1em] transition-all duration-700 ${
-            determinismResult === true
-              ? "border-[var(--praxis-mint)] bg-[rgba(62,255,168,0.04)] text-[var(--praxis-mint)]"
-              : determinismResult === false
-                ? "border-[var(--praxis-crit)] bg-[rgba(239,68,68,0.04)] text-[var(--praxis-crit)]"
-                : "border-[var(--praxis-line)] text-[var(--praxis-muted)] hover:scale-105"
+            replayResult
+              ? REPLAY_STYLES[replayResult.state]
+              : "border-[var(--praxis-line)] text-[var(--praxis-muted)] hover:scale-105"
           }`}
-          >
+        >
           <PraxisMark size={16} />
-          {checking
-            ? "Checking replay determinism"
-            : determinismResult !== null
-            ? determinismResult
-              ? `Determinism Verified: ${resolvedProofHash.slice(0, 22)}…`
-              : "Determinism Failed: Hashes Diverge"
-            : "Check Replay Determinism"}
+          {checking ? "Checking replay determinism" : replayLabel(replayResult)}
         </button>
       )}
     </div>

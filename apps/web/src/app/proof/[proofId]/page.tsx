@@ -59,7 +59,7 @@ export default function ProofDetailPage() {
             <PackSwitcher activePackId={packId} />
           </div>
           <div className="mt-6">
-            <CurlWidget proofHash={proof?.proof_hash} packId={packId} />
+            <CurlWidget packId={packId} />
           </div>
           <div className="mt-6 grid grid-flow-dense gap-3 sm:grid-cols-2">
             <Link

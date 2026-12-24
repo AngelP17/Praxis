@@ -93,7 +93,7 @@ export function ConsoleBoard({ packId: propPackId }: { packId?: string }) {
               Anyone can verify this proof using the open-source Praxis verifier.
             </p>
             <div className="mt-4">
-              <CurlWidget proofHash={proof.proof_hash} packId={packId} />
+              <CurlWidget packId={packId} />
             </div>
           </article>
         </aside>
