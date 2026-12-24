@@ -5,7 +5,7 @@ import { CheckCircle, Database, Envelope, BracketsCurly, ArrowRight } from "@pho
 import { PraxisMark } from "./PraxisMark";
 import { DEMO_PIPELINE_STAGES, getDemoPipelineCompletion, getDemoProof } from "@/lib/praxis-demo-data";
 import { IS_DEMO_MODE } from "@/lib/demo-mode";
-import { noteSampleData } from "@/lib/sample-data";
+import { noteSampleData, useShowingSampleData } from "@/lib/sample-data";
 
 interface StageEvent {
   stage: string;
@@ -61,6 +61,7 @@ export function PipelineLive({
   packId = "manufacturing-printer-gpo",
   demo = IS_DEMO_MODE,
 }: { packId?: string; demo?: boolean }) {
+  const showingSample = useShowingSampleData() || demo;
   const [stages, setStages] = useState<StageEvent[]>([]);
   const [completed, setCompleted] = useState<CompletedEvent | null>(null);
   const [running, setRunning] = useState(false);
@@ -244,7 +245,7 @@ export function PipelineLive({
         <div className="py-12 text-center">
           <ArrowRight className="mx-auto h-8 w-8 text-[var(--praxis-muted)]" />
           <p className="mt-3 max-w-md mx-auto text-sm leading-6 text-[var(--praxis-muted)]">
-            {demo ? "Press Run Pipeline to step through a sample proof. Nothing is run in the demo." : "Press Run Pipeline to build a proof from this pack's sample events and run the L0 verifier on it."}
+            {showingSample ? "Press Run Pipeline to step through a sample proof. Nothing is run in the demo." : "Press Run Pipeline to build a proof from this pack's sample events and run the L0 verifier on it."}
           </p>
         </div>
       )}
