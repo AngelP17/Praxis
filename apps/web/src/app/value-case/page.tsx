@@ -7,6 +7,7 @@ import { CurrencyDollar, TrendDown, ChartBar, Export } from "@phosphor-icons/rea
 import { ScenarioPicker } from "@/components/praxis/ScenarioPicker";
 import { useToast } from "@/components/notifications";
 import { useScenarios } from "@/lib/hooks/useScenarios";
+import { noteSampleData } from "@/lib/sample-data";
 import { type Scenario } from "@/lib/scenarios";
 import { Pill, TopbarTitle, WorkbenchShell } from "@/components/praxis/workbench/WorkbenchShell";
 import { getActiveCase, hrefWithActiveCase } from "@/lib/active-case";
@@ -59,6 +60,12 @@ export default function ValueCasePage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { scenarios } = useScenarios();
+
+  // The figures here are scenario estimates, never results from a backend.
+  useEffect(() => {
+    noteSampleData();
+  }, []);
+
   const initialCase = getActiveCase(searchParams.get("pack"), searchParams.get("scenario"), searchParams.get("ticket"));
   const [activeScenario, setActiveScenario] = useState<Scenario>(initialCase.scenario);
   const [exporting, setExporting] = useState(false);
@@ -152,7 +159,7 @@ export default function ValueCasePage() {
                     Estimated Operational Value
                   </h2>
                   <p className="mt-3 max-w-2xl text-sm leading-7 text-[var(--praxis-mute)]">
-                    Scenario-backed ROI from deterministic demo data, MTTR reduction, recurrence suppression, and impacted system context.
+                    Scenario-backed ROI from sample data, MTTR reduction, recurrence suppression, and impacted system context.
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-3">

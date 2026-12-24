@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { IS_VERCEL_RUNTIME, proxyBackend } from "@/app/api/_lib/praxis-server";
+import { IS_VERCEL_RUNTIME, markSample, proxyBackend } from "@/app/api/_lib/praxis-server";
 import { getDemoRun, DEMO_PACK_IDS } from "@/lib/praxis-demo-data";
 
 export async function POST(request: Request) {
@@ -16,7 +16,7 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => ({}));
   const packId = body?.solution_pack_id ?? "manufacturing-printer-gpo";
 
-  return NextResponse.json(getDemoRun(packId));
+  return markSample(NextResponse.json(getDemoRun(packId)));
 }
 
 export async function GET(request: Request) {
@@ -30,5 +30,5 @@ export async function GET(request: Request) {
     return proxyBackend("/api/fieldlab/runs", undefined, () => NextResponse.json({ runs: demoRuns }));
   }
 
-  return NextResponse.json({ runs: demoRuns });
+  return markSample(NextResponse.json({ runs: demoRuns }));
 }

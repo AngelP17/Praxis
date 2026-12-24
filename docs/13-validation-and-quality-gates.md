@@ -63,7 +63,8 @@ pnpm web:lint:gpt-taste:ci
 
 - `pnpm web:typecheck` filters to `praxis-web` and runs `tsc --noEmit`.
 - `pnpm web:build` filters to `praxis-web` and runs `next build`.
-- `pnpm web:test:smoke` runs Playwright smoke specs in `apps/web/tests/*.smoke.spec.ts`.
+- `pnpm web:test:smoke` runs Playwright smoke specs in `apps/web/tests/*.smoke.spec.ts` in demo mode.
+- `pnpm --filter praxis-web test:live` runs `apps/web/tests/*.live.spec.ts` against a stub backend that returns matches, mismatches, failures and missing records.
 - `pnpm web:lint:gpt-taste:ci` runs the custom GPT-taste ESLint config.
 
 `pnpm web:lint:gpt-taste:ci` runs with `--max-warnings=0`. Any warning fails the script. A separate `lint:gpt-taste:json` variant is available for tooling that needs JSON output (it does not enforce the warning cap and exists only for reporting).

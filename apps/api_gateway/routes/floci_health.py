@@ -1,22 +1,37 @@
-"""Floci health check route — exposes Floci runtime status via API."""
+"""Floci health check route: exposes the probed Floci status via the API."""
+
+import logging
 
 from fastapi import APIRouter
 
-from apps.api_gateway.services.fieldlab_service import _floci_is_available
+from apps.api_gateway.services.floci_health import (
+    build_floci_client,
+    overall_status,
+    probe_floci_services,
+)
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
 
 @router.get("/api/floci/health")
-async def floci_health():
-    """Return health status of all Floci services."""
-    available = _floci_is_available(endpoint_url="http://localhost:4566")
+def floci_health():
+    """Return the probed status of each Floci service. CloudWatch has no probe."""
+    try:
+        services = probe_floci_services(build_floci_client())
+    except Exception:
+        logger.exception("Floci health check failed")
+        services = {}
+
+    def status(name: str) -> dict[str, str]:
+        return {"status": services.get(name, {}).get("status", "not_checked")}
 
     return {
-        "floci_available": available,
-        "s3": {"status": "healthy" if available else "unhealthy", "uptime": "2h 34m"},
-        "sqs": {"status": "healthy" if available else "unhealthy", "uptime": "2h 34m"},
-        "dynamodb": {"status": "healthy" if available else "unhealthy", "uptime": "2h 34m"},
-        "eventbridge": {"status": "healthy" if available else "unhealthy", "uptime": "2h 34m"},
-        "cloudwatch": {"status": "healthy" if available else "unhealthy", "uptime": "2h 34m"},
+        "floci_available": overall_status(services) == "healthy",
+        "s3": status("s3"),
+        "sqs": status("sqs"),
+        "dynamodb": status("dynamodb"),
+        "eventbridge": status("events"),
+        "cloudwatch": {"status": "not_checked"},
     }

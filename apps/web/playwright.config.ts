@@ -8,6 +8,8 @@ const port = new URL(baseURL).port || "80";
 
 export default defineConfig({
   testDir: "./tests",
+  // Live specs need the stub backend from playwright.live.config.ts.
+  testIgnore: "*.live.spec.ts",
   timeout: 45_000,
   expect: { timeout: 10_000 },
   webServer: {

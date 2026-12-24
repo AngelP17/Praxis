@@ -42,49 +42,6 @@ const EDGE_OPACITY: Record<string, number> = {
   weak: 0.2,
 };
 
-function buildScenarioOntology(scenario: Scenario): { nodes: OntologyNode[]; edges: OntologyEdge[] } {
-  const positions = [
-    { x: 20, y: 20 },
-    { x: 80, y: 20 },
-    { x: 15, y: 75 },
-    { x: 85, y: 75 },
-    { x: 50, y: 88 },
-  ];
-  const nodes: OntologyNode[] = [
-    {
-      id: "asset",
-      label: scenario.assetId.split(".").pop() ?? scenario.assetId,
-      type: scenario.assetType.replace(/_/g, " "),
-      criticality: scenario.severity,
-      owner: scenario.ownerTeam,
-      x: 50,
-      y: 50,
-    },
-  ];
-  const edges: OntologyEdge[] = [];
-
-  scenario.impactedSystems.slice(0, positions.length).forEach((system, index) => {
-    const nodeId = `dep-${index}`;
-    nodes.push({
-      id: nodeId,
-      label: system,
-      type: "dependency",
-      criticality: index === 0 ? "critical" : index === 1 ? "high" : "medium",
-      owner: scenario.ownerTeam,
-      x: positions[index].x,
-      y: positions[index].y,
-    });
-    edges.push({
-      from: "asset",
-      to: nodeId,
-      label: index === 0 ? "supports" : index === 1 ? "feeds" : "depends_on",
-      strength: index === 0 ? "strong" : index <= 2 ? "medium" : "weak",
-    });
-  });
-
-  return { nodes, edges };
-}
-
 export default function OntologyPage() {
   const toast = useToast();
   const router = useRouter();
@@ -108,14 +65,11 @@ export default function OntologyPage() {
       setNodes(data.nodes ?? []);
       setEdges(data.edges ?? []);
       setOntologyStatus("ready");
-      return;
     } catch {
-      // fall through to the deterministic demo graph below
+      setNodes([]);
+      setEdges([]);
+      setOntologyStatus("error");
     }
-    const fallback = buildScenarioOntology(scenario);
-    setNodes(fallback.nodes);
-    setEdges(fallback.edges);
-    setOntologyStatus("ready");
   }, []);
 
   useEffect(() => {
@@ -189,7 +143,7 @@ export default function OntologyPage() {
                   Dependency Graph
                 </h1>
                 <p className="mt-3 max-w-xl text-sm leading-relaxed text-[var(--praxis-mute)]">
-                  Operational objects, inferred links, and blast-radius relationships compiled from signals and asset data. Click a node to inspect.
+                  Operational objects, inferred links, and blast-radius relationships defined by the selected scenario. Click a node to inspect.
                 </p>
               </div>
               <ScenarioPicker activeId={activeScenario.id} onChange={handleScenarioChange} />

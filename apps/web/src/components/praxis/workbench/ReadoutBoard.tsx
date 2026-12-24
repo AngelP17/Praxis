@@ -12,19 +12,6 @@ import { ProofNarrativeStrip } from "@/components/praxis/ProofNarrativeStrip";
 import { ProofJourneyTimeline } from "@/components/praxis/ProofJourneyTimeline";
 import { getActiveCase, hrefWithActiveCase } from "@/lib/active-case";
 
-function Spark({ data, color, w = 310, h = 70 }: { data: number[]; color: string; w?: number; h?: number }) {
-  const max = Math.max(...data);
-  const min = Math.min(...data);
-  const dx = w / (data.length - 1);
-  const pts = data.map((v, i) => `${i * dx},${h - ((v - min) / (max - min || 1)) * h}`).join(" ");
-  return (
-    <svg width={w} height={h} className="block">
-      <polygon points={`0,${h} ${pts} ${w},${h}`} fill={color} fillOpacity="0.14" />
-      <polyline points={pts} fill="none" stroke={color} strokeWidth="1.6" />
-    </svg>
-  );
-}
-
 export function ReadoutBoard({ packId: propPackId, runId }: { packId?: string; runId?: string }) {
   const searchParams = useSearchParams();
   const packId = propPackId ?? searchParams.get("pack") ?? "manufacturing-printer-gpo";
@@ -110,7 +97,7 @@ export function ReadoutBoard({ packId: propPackId, runId }: { packId?: string; r
                 {proof.action.recommended_action.replace(/_/g, " ")}. No production mutation, communication-only path through{" "}
                 <span className="font-mono" style={{ color: "var(--praxis-plasma)" }}>{buyer}</span> ticketing.
               </p>
-              <div className="mb-[10px] mt-[22px] font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--praxis-mute)]">Next 30 days</div>
+              <div className="mb-[10px] mt-[22px] font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--praxis-mute)]">How this readout was built</div>
               <ol className="m-0 list-decimal pl-[18px] text-[13.5px] leading-[1.75] text-[var(--praxis-bone)]">
                 {timelineSteps.map((s) => (
                   <li key={s.label}>{s.label} &middot; <span className="text-[var(--praxis-mute)]">{s.detail}</span></li>
@@ -119,11 +106,11 @@ export function ReadoutBoard({ packId: propPackId, runId }: { packId?: string; r
             </div>
 
             <div className="border border-[var(--praxis-line)] bg-[var(--praxis-surface-2)] p-[18px]">
-              <div className="mb-3 font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--praxis-mute)]">Trend &middot; incidents / week</div>
-              <Spark data={[8, 9, 11, 12, 10, 9, 7, 6, 5, 4]} color="var(--praxis-plasma)" />
-              <div className="mt-[14px] flex justify-between font-mono text-[10px] text-[var(--praxis-mute)]">
-                <span>Last 10 weeks</span>
-                <span style={{ color: "var(--praxis-argon)" }}>&minus;50%</span>
+              <div className="mb-3 font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--praxis-mute)]">Recorded in the proof</div>
+              <div className="flex flex-col gap-[6px] font-mono text-[11px] text-[var(--praxis-mute)]">
+                <div className="flex justify-between"><span>Priority</span><span className="text-[var(--praxis-bone)]">{proof.decision.priority_score.toFixed(2)}</span></div>
+                <div className="flex justify-between"><span>Decision confidence</span><span className="text-[var(--praxis-bone)]">{proof.decision.confidence.toFixed(2)}</span></div>
+                <div className="flex justify-between"><span>Value confidence</span><span className="text-[var(--praxis-bone)]">{proof.value_case.confidence.toFixed(2)}</span></div>
               </div>
               {expansion.length > 0 && (
                 <div className="mt-[22px]">

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { IS_VERCEL_RUNTIME, proxyBackend } from "@/app/api/_lib/praxis-server";
+import { IS_VERCEL_RUNTIME, markSample, proxyBackend } from "@/app/api/_lib/praxis-server";
 import { getDemoActionCapture } from "@/lib/praxis-demo-data";
 
 export async function POST(
@@ -22,5 +22,5 @@ export async function POST(
   const body = await request.json().catch(() => ({}));
   const status = body?.status ?? "approved";
 
-  return NextResponse.json(getDemoActionCapture(runId, packId, status));
+  return markSample(NextResponse.json(getDemoActionCapture(runId, packId, status)));
 }

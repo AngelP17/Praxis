@@ -3,11 +3,11 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { FileArrowDown, MagnifyingGlass, ShieldCheck } from "@phosphor-icons/react";
 
-import { GhostAction, Pill, TopbarTitle, WorkbenchShell } from "@/components/praxis/workbench/WorkbenchShell";
+import { GhostAction, TopbarTitle, WorkbenchShell } from "@/components/praxis/workbench/WorkbenchShell";
 import { LoadingSkeleton } from "@/components/loading-skeleton";
 import { ErrorState } from "@/components/error-state";
 import { EmptyState } from "@/components/empty-state";
-import { DEMO_AUDIT, DEMO_TICKETS } from "@/lib/demo-scenario";
+import { DEMO_TICKETS } from "@/lib/demo-scenario";
 import { fetchJsonWithTimeout } from "@/lib/api";
 import { useDemoSessionStore } from "@/lib/demo/demo-session-store";
 import { IS_DEMO_MODE } from "@/lib/demo-mode";
@@ -21,26 +21,15 @@ type AuditEvent = {
   created_at: string;
 };
 
-const FALLBACK_AUDIT: AuditEvent[] = [
-  { event_id: "evt_signal_ingest", source: "sensor_gateway", event_type: "signal_ingested", severity: "high", occurred_at: "2026-04-27T13:30:00.000Z", created_at: "2026-04-27T13:30:01.000Z" },
-  { event_id: "evt_ticket_open", source: "operator_joe", event_type: "ticket_open", severity: "high", occurred_at: "2026-04-27T13:31:15.000Z", created_at: "2026-04-27T13:31:16.000Z" },
-  { event_id: "evt_decision_commit", source: "astraea", event_type: "decision_commit", severity: "high", occurred_at: "2026-04-27T13:33:15.000Z", created_at: "2026-04-27T13:33:16.000Z" },
-  { event_id: "evt_workflow_route", source: "orchestrator", event_type: "workflow_route", severity: "medium", occurred_at: "2026-04-27T13:40:20.000Z", created_at: "2026-04-27T13:40:21.000Z" },
-  { event_id: "evt_feedback_approve", source: "ops.lead.santos", event_type: "feedback_approve", severity: "medium", occurred_at: "2026-04-27T13:42:00.000Z", created_at: "2026-04-27T13:42:01.000Z" },
-];
-
 function AuditShell({ children }: { children: ReactNode }) {
   return (
     <WorkbenchShell
       topbar={
         <TopbarTitle
           title="Audit"
-          subtitle="immutable event ledger / incident export bundles"
+          subtitle="event ledger / incident export bundles"
           right={
-            <>
-              <Pill tone="argon">chain verified</Pill>
-              <GhostAction href="/reports">Reports</GhostAction>
-            </>
+            <GhostAction href="/reports">Reports</GhostAction>
           }
         />
       }
@@ -77,13 +66,12 @@ export default function AuditTrailPage() {
     }
     try {
       const rows = await fetchJsonWithTimeout<AuditEvent[]>("/api/audit/events");
-      setEvents(rows.length > 0 ? rows : FALLBACK_AUDIT);
+      setEvents(rows);
       setStatus("ready");
-      if (rows.length === 0) setNotice(null);
-    } catch (error) {
-      setEvents(FALLBACK_AUDIT);
-      setStatus("ready");
-      setNotice(null);
+    } catch {
+      setEvents([]);
+      setStatus("error");
+      setNotice("The backend did not return its audit events, so there is nothing to show.");
     }
   }, [demoAuditLog]);
 
@@ -142,7 +130,7 @@ export default function AuditTrailPage() {
             <div>
               <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--praxis-mute)]">Audit Trail</div>
               <h1 className="mt-3 font-display text-[28px] font-semibold tracking-[-0.03em] text-[var(--praxis-bone)]">Compliance and Forensic Event Ledger</h1>
-              <p className="mt-2 text-sm leading-7 text-[var(--praxis-mute)]">Event chain sourced from <span className="font-mono text-[12px] text-[var(--praxis-argon)]">/api/audit/events</span> with incident-level export bundles.</p>
+              <p className="mt-2 text-sm leading-7 text-[var(--praxis-mute)]">Event records from <span className="font-mono text-[12px] text-[var(--praxis-argon)]">/api/audit/events</span> with incident-level export bundles.</p>
             </div>
             <button
               onClick={() => void exportIncident(DEMO_TICKETS[0].ticket_id)}
@@ -166,7 +154,7 @@ export default function AuditTrailPage() {
 
         <section className="border border-[var(--praxis-line)] bg-[var(--praxis-surface)] p-5 py-20">
           {filtered.length === 0 ? (
-            <EmptyState title="No audit events" message="No audit records matched the current filters." />
+            <EmptyState title="No audit events" message={events.length === 0 ? "The backend has not recorded any audit events yet." : "No audit records matched the current filters."} />
           ) : (
             <div className="grid grid-flow-dense gap-px border border-[var(--praxis-line)] bg-[var(--praxis-line)]">
               {filtered.slice(0, 120).map((event) => (
@@ -186,22 +174,19 @@ export default function AuditTrailPage() {
           )}
         </section>
 
-        {events.length > 0 ? (
+        {IS_DEMO_MODE && demoAuditLog.length > 0 ? (
           <section className="border border-[var(--praxis-line)] bg-[var(--praxis-surface)] p-5 py-20">
             <div className="flex items-center gap-2">
               <ShieldCheck size={14} className="text-[var(--praxis-argon)]" />
-              <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--praxis-mute)]">Immutable Audit Chain</div>
+              <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--praxis-mute)]">Demo session actions, kept in this browser only</div>
             </div>
             <div className="mt-4 grid grid-flow-dense gap-px border border-[var(--praxis-line)] bg-[var(--praxis-line)]">
-              {(IS_DEMO_MODE
-                ? demoAuditLog.map((entry) => ({ ts: entry.ts, actor: entry.actor, action: entry.action, hash: entry.target }))
-                : DEMO_AUDIT
-              ).map((entry, index) => (
+              {demoAuditLog.map((entry, index) => (
                 <div key={`${entry.action}-${index}`} className="flex items-center gap-3 bg-[var(--praxis-obsidian)] px-4 py-2.5">
                   <span className="w-20 font-mono text-[11px] text-[var(--praxis-faint)]">{entry.ts}</span>
                   <span className="w-32 font-mono text-[11px] text-[var(--praxis-mute)]">{entry.actor}</span>
                   <span className="text-xs text-[var(--praxis-bone)]">{entry.action}</span>
-                  <span className="ml-auto font-mono text-[10px] text-[var(--praxis-faint)]">{entry.hash}</span>
+                  <span className="ml-auto font-mono text-[10px] text-[var(--praxis-faint)]">{entry.target}</span>
                 </div>
               ))}
             </div>

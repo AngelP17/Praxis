@@ -133,12 +133,14 @@ export interface FieldLabTimeline {
 }
 
 export interface ProofVerificationResponse {
-  valid: boolean;
+  /** null when no verifier ran, as with sample data. */
+  valid: boolean | null;
+  demo?: boolean;
   status: string;
   errors: string[];
   proof_hash: string;
-  level: "L0" | "L1" | "L2";
-  conformance: "L0" | "L1" | "L2" | "INVALID";
+  level?: "L0" | "L1" | "L2";
+  conformance?: "L0" | "L1" | "L2" | "INVALID";
 }
 
 export interface ActionCaptureResponse {
@@ -146,6 +148,11 @@ export interface ActionCaptureResponse {
   status: string;
   action: PraxisProof["action"];
   proof_hash: string;
+}
+
+/** No verifier runs in the demo, so its answer must not read as a pass. */
+export function uncheckedVerification(proof: PraxisProof): ProofVerificationResponse {
+  return { demo: true, valid: null, proof_hash: proof.proof_hash || "", status: "not_checked", errors: [] };
 }
 
 export const praxisClient = {
@@ -194,7 +201,7 @@ export const praxisClient = {
     return (await api.get<PraxisProof>(`/proofs/${packId}`)).data;
   },
   verifyProof: async (proof: PraxisProof) => {
-    if (IS_DEMO_MODE) return { valid: true, proof_hash: proof.proof_hash || "", status: "PROOF VALID", errors: [], level: "L0", conformance: "L0" } as ProofVerificationResponse;
+    if (IS_DEMO_MODE) return uncheckedVerification(proof);
     return (await api.post<ProofVerificationResponse>("/proofs/verify", proof)).data;
   },
 };

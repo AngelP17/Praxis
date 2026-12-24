@@ -148,6 +148,7 @@ async def get_decision(decision_id: str):
     if not decision:
         # Generate a synthetic decision for the standalone demo
         decision = {
+            "sample": True,
             "decision_id": decision_id,
             "event_id": f"evt_{decision_id.lower().replace('-', '_')}",
             "priority_score": 88.5,
@@ -212,6 +213,8 @@ async def replay_decision(decision_id: str):
     integrity = DecisionIntegrityEngine(incident_graph).compute(decision_id).to_dict()
 
     return {
+        # The incident graph is a fixed demo graph and no hash is recomputed.
+        "sample": True,
         "decision_id": decision_id,
         "original_decision": decision,
         "counterfactuals": counterfactuals,

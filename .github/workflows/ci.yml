@@ -230,7 +230,15 @@ jobs:
           assert payload["access_token"]
           print("Verified backend-backed web auth")
           PY
-          curl -sS -f -X POST http://localhost:3000/api/decisions/INC-4821/replay > "$replay_file"
+          token="$(python -c 'import json, sys; print(json.load(open(sys.argv[1]))["access_token"])' "$auth_file")"
+          echo "::add-mask::$token"
+          code="$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:3000/api/decisions/INC-4821/replay)"
+          if [ "$code" != "401" ]; then
+            echo "replay without a sign-in answered $code, expected 401"
+            exit 1
+          fi
+          curl -sS -f -X POST -H "authorization: Bearer $token" \
+            http://localhost:3000/api/decisions/INC-4821/replay > "$replay_file"
           python - <<'PY' "$replay_file"
           import json, sys
           payload = json.load(open(sys.argv[1]))
@@ -238,7 +246,7 @@ jobs:
           assert payload["original_event"]["event_type"] == "com.praxis.asset.printer.offline"
           assert payload["replayed_decision"]["root_cause_hypothesis"] == "gpo_permission_drift"
           assert str(payload["stored_replay_hash"]).startswith("sha256:")
-          print("Verified backend-backed INC-4821 replay through the web route")
+          print("Verified the backend's INC-4821 record through the web route")
           PY
       - name: Show Compose status
         if: always()

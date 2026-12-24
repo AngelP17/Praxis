@@ -18,7 +18,6 @@ import {
   Clock,
   CheckCircle,
 } from "@phosphor-icons/react";
-import { DEMO_INCIDENTS, DEMO_TICKETS } from "@/lib/demo-scenario";
 import { authFetch, fetchJsonWithTimeout } from "@/lib/api";
 
 const workbookTabs = [
@@ -54,7 +53,7 @@ type ReportMetrics = {
   openTickets: number;
   criticalTickets: number;
   resolvedThisWeek: number;
-  avgResolutionHours: number;
+  avgDaysOpen: number;
   incidentCount: number;
 };
 
@@ -67,57 +66,28 @@ export default function ReportsPage() {
 
   const loadMetrics = useCallback(async () => {
     try {
-      const [tickets, incidents] = await Promise.allSettled([
+      const [ticketRows, incidentRows] = await Promise.all([
         fetchJsonWithTimeout<Array<{ status: string; priority_raw: string; resolved_at?: string; days_open: number }>>("/api/tickets?limit=200", 5000),
         fetchJsonWithTimeout<Array<unknown>>("/api/incidents", 5000),
       ]);
 
-      let ticketRows: Array<{ status: string; priority_raw: string; resolved_at?: string; days_open: number }> = [];
-      let incidentRows: Array<unknown> = [];
-
-      if (tickets.status === "fulfilled") {
-        ticketRows = tickets.value;
-      }
-      if (incidents.status === "fulfilled") {
-        incidentRows = incidents.value;
-      }
-
       const openTickets = ticketRows.filter((t) => !["Resolved", "Closed"].includes(t.status));
-      const criticalTickets = openTickets.filter((t) => t.priority_raw === "Critical");
-      const resolvedThisWeek = ticketRows.filter((t) => {
-        if (!t.resolved_at) return false;
-        const resolved = new Date(t.resolved_at);
-        const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
-        return resolved >= weekAgo;
-      });
-
-      const reportTickets = ticketRows.length > 0 ? ticketRows : DEMO_TICKETS;
-      const reportIncidents = incidentRows.length > 0 ? incidentRows : DEMO_INCIDENTS;
-      const reportOpen = reportTickets.filter((t) => !["Resolved", "Closed"].includes(t.status));
-      const reportCritical = reportOpen.filter((t) => t.priority_raw === "Critical");
-      const reportResolved = reportTickets.filter((t) => t.resolved_at);
+      const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
 
       setMetrics({
-        totalTickets: reportTickets.length,
-        openTickets: reportOpen.length,
-        criticalTickets: reportCritical.length,
-        resolvedThisWeek: reportResolved.length,
-        avgResolutionHours: reportTickets.length > 0 ? Math.round(reportTickets.reduce((acc, t) => acc + (t.days_open || 0), 0) / reportTickets.length * 24) : 0,
-        incidentCount: reportIncidents.length,
-      });
-      setStatus("ready");
-    } catch (error) {
-      const openTickets = DEMO_TICKETS.filter((t) => !["Resolved", "Closed"].includes(t.status));
-      setMetrics({
-        totalTickets: DEMO_TICKETS.length,
+        totalTickets: ticketRows.length,
         openTickets: openTickets.length,
         criticalTickets: openTickets.filter((t) => t.priority_raw === "Critical").length,
-        resolvedThisWeek: DEMO_TICKETS.filter((t) => t.resolved_at).length,
-        avgResolutionHours: Math.round(DEMO_TICKETS.reduce((acc, t) => acc + (t.days_open || 0), 0) / DEMO_TICKETS.length * 24),
-        incidentCount: DEMO_INCIDENTS.length,
+        resolvedThisWeek: ticketRows.filter((t) => t.resolved_at && new Date(t.resolved_at).getTime() >= weekAgo).length,
+        avgDaysOpen: ticketRows.length > 0 ? ticketRows.reduce((acc, t) => acc + (t.days_open || 0), 0) / ticketRows.length : 0,
+        incidentCount: incidentRows.length,
       });
       setErrorMessage(null);
       setStatus("ready");
+    } catch {
+      setMetrics(null);
+      setErrorMessage("The backend did not return its tickets and incidents, so there are no figures to show.");
+      setStatus("error");
     }
   }, []);
 
@@ -173,7 +143,7 @@ export default function ReportsPage() {
   }
 
   const reportHighlights = [
-    { label: "Total Tickets", value: metrics?.totalTickets ?? 0, note: "All time", color: "#715BFF", icon: Sparkle },
+    { label: "Total Tickets", value: metrics?.totalTickets ?? 0, note: "Up to 200 loaded", color: "#715BFF", icon: Sparkle },
     { label: "Open Queue", value: metrics?.openTickets ?? 0, note: "Active cases", color: "#715BFF", icon: Scan },
     { label: "Resolved This Week", value: metrics?.resolvedThisWeek ?? 0, note: "Last 7 days", color: "#22c55e", icon: ShieldCheck },
   ];
@@ -268,7 +238,7 @@ export default function ReportsPage() {
 
               <section className="space-y-5 py-20">
                 <div className="praxis-v2-panel-enhanced p-5 sm:p-6 transition-transform duration-500 hover:scale-[1.01]">
-                  <div className="mono-data text-[11px] uppercase tracking-[0.28em] text-zinc-500">Live Metrics</div>
+                  <div className="mono-data text-[11px] uppercase tracking-[0.28em] text-zinc-500">Queue Metrics</div>
                   <div className="mt-5 space-y-4">
                     <div className="flex items-center justify-between">
                       <span className="text-sm text-zinc-400">Critical Tickets</span>
@@ -279,8 +249,8 @@ export default function ReportsPage() {
                       <span className="mono-data text-sm text-zinc-200">{metrics?.incidentCount ?? 0}</span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-sm text-zinc-400">Avg Resolution</span>
-                      <span className="mono-data text-sm text-zinc-200">{metrics?.avgResolutionHours ?? 0}h</span>
+                      <span className="text-sm text-zinc-400">Average days open</span>
+                      <span className="mono-data text-sm text-zinc-200">{(metrics?.avgDaysOpen ?? 0).toFixed(1)}</span>
                     </div>
                   </div>
                 </div>
@@ -293,7 +263,7 @@ export default function ReportsPage() {
                       <ArrowRight size={16} className="text-zinc-500" />
                     </Link>
                     <Link href="/command-center" className="flex items-center justify-between rounded-[1.1rem] border border-zinc-800 bg-zinc-950/60 px-4 py-3 text-sm text-zinc-200 transition duration-500 hover:scale-[1.01] hover:border-violet-500/20 hover:bg-zinc-900/80">
-                      <span>Return to live queue</span>
+                      <span>Return to queue</span>
                       <ArrowRight size={16} className="text-zinc-500" />
                     </Link>
                     <Link href="/board" className="flex items-center justify-between rounded-[1.1rem] border border-zinc-800 bg-zinc-950/60 px-4 py-3 text-sm text-zinc-200 transition duration-500 hover:scale-[1.01] hover:border-violet-500/20 hover:bg-zinc-900/80">
@@ -306,7 +276,7 @@ export default function ReportsPage() {
                 <div className="rounded-[1.5rem] border border-violet-500/20 bg-violet-500/10 p-5 sm:p-6">
                   <div className="mono-data text-[11px] uppercase tracking-[0.28em] text-violet-300">Export Behavior</div>
                   <p className="mt-4 text-sm leading-7 text-violet-100">
-                    The download action stays live. If the backend feed is down, the workbook request fails without breaking the page.
+                    If the backend feed is down, the workbook request fails without breaking the page.
                   </p>
                 </div>
               </section>

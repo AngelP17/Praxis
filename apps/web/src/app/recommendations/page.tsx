@@ -10,6 +10,7 @@ import { ScenarioPicker } from "@/components/praxis/ScenarioPicker";
 import { useToast } from "@/components/notifications";
 import { useDemoSessionStore } from "@/lib/demo/demo-session-store";
 import { IS_DEMO_MODE } from "@/lib/demo-mode";
+import { isShowingSampleData, noteSampleData } from "@/lib/sample-data";
 import { useScenarios } from "@/lib/hooks/useScenarios";
 import { SEVERITY_COLORS, type Scenario } from "@/lib/scenarios";
 import { getActiveCase, hrefWithActiveCase } from "@/lib/active-case";
@@ -101,6 +102,11 @@ export default function RecommendationsPage() {
   );
   const [actioning, setActioning] = useState<Set<number>>(new Set());
 
+  // Every row on this page comes from the scenario registry, never from a decision.
+  useEffect(() => {
+    noteSampleData();
+  }, []);
+
   useEffect(() => {
     const nextCase = getActiveCase(searchParams.get("pack"), searchParams.get("scenario"), searchParams.get("ticket"));
     const updated = scenarios.find((scenario) => scenario.id === nextCase.scenarioId);
@@ -145,19 +151,28 @@ export default function RecommendationsPage() {
             : { reason: `Rejected via Recommendations · ${row.ticket_id}` }
         );
       } catch {
-        // keep optimistic update; route fallback records the action when available
+        setRows((prev) => prev.map((r) => (r.id === row.id ? { ...r, status: row.status } : r)));
+        setActioning((prev) => {
+          const next = new Set(prev);
+          next.delete(row.id);
+          return next;
+        });
+        toast.error("Not recorded", `The backend did not accept the action on ${row.ticket_id}.`);
+        return;
       }
     }
 
+    const sample = isShowingSampleData();
+
     if (mode === "accept") {
       toast.success(
-        "Recommendation accepted",
+        sample ? "Accepted in the demo only" : "Recommendation accepted",
         `${row.action_label.slice(0, 60)}${row.action_label.length > 60 ? "…" : ""} · ${row.ticket_id}`
       );
     } else {
       toast.info(
-        "Recommendation rejected",
-        `${row.ticket_id} · logged for audit trail`
+        sample ? "Rejected in the demo only" : "Recommendation rejected",
+        `${row.ticket_id}${sample ? "" : " · recorded by the backend"}`
       );
     }
 
@@ -191,7 +206,7 @@ export default function RecommendationsPage() {
                   Recommendations
                 </h1>
                 <p className="mt-4 text-sm text-zinc-400 leading-relaxed max-w-xl">
-                  Astraea-scored action items derived from the selected case. Accept to queue for review, reject to log and suppress.
+                  Example action items written for the selected scenario. They are sample records, not output from a live decision.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-3">

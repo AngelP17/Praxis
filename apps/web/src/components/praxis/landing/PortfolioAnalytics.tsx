@@ -109,8 +109,8 @@ export function PortfolioAnalytics({ initialPackId }: { initialPackId: string })
                 Numbers with a replay hash behind them.
               </h2>
               <p className="mt-6 max-w-xl text-[17px] leading-8 text-[var(--praxis-mute)]">
-                Every figure on this surface is read from the deterministic proof artifacts of the four verified
-                scenario packs. Regenerate them yourself and the charts regenerate with them.
+                Every figure on this surface is read from the committed proof artifacts of the four scenario
+                packs. Regenerate them yourself and the charts regenerate with them.
               </p>
             </div>
             <div className="grid grid-flow-dense gap-3">
@@ -141,7 +141,7 @@ export function PortfolioAnalytics({ initialPackId }: { initialPackId: string })
             <div className="min-h-[420px] bg-[var(--praxis-surface)] p-7 md:col-span-2">
               <div className="flex items-center justify-between border-b border-[var(--praxis-line)] pb-5">
                 <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--praxis-mute)]">
-                  Verified annual value by scenario pack
+                  Estimated annual value by scenario pack
                 </span>
                 <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--praxis-argon)]">
                   {formatCurrency(portfolioValue)} portfolio

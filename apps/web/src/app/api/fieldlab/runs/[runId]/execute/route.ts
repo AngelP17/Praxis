@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { IS_VERCEL_RUNTIME, proxyBackend } from "@/app/api/_lib/praxis-server";
+import { IS_VERCEL_RUNTIME, markSample, proxyBackend } from "@/app/api/_lib/praxis-server";
 import { getDemoExecuteResponse } from "@/lib/praxis-demo-data";
 
 export async function POST(
@@ -17,5 +17,5 @@ export async function POST(
     );
   }
 
-  return NextResponse.json(getDemoExecuteResponse(packId, runId));
+  return markSample(NextResponse.json(getDemoExecuteResponse(packId, runId)));
 }

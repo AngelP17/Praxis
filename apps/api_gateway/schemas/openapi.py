@@ -91,6 +91,9 @@ class HealthResponse(BaseModel):
     version: str = Field(..., description="API version", json_schema_extra={"example": "2.0.0"})
     database: str = Field(..., description="Database connectivity", json_schema_extra={"example": "connected"})
     floci: str | None = Field(None, description="Floci service status")
+    services: dict[str, dict[str, str]] | None = Field(
+        None, description="Probed status of each Floci service"
+    )
 
 
 class ErrorResponse(BaseModel):

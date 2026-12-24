@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   praxisClient,
+  uncheckedVerification,
   type PraxisProof,
   type ProofVerificationResponse,
 } from "@/lib/praxis-client";
@@ -28,7 +29,7 @@ export function useProof(packId: string) {
       // On Vercel, show static demo data, API Gateway deploys separately
       const demoProof = getDemoProof(packId);
       setProof(demoProof);
-      setVerification({ valid: true, proof_hash: demoProof.proof_hash, status: "PROOF VALID", errors: [], level: "L0", conformance: "L0" });
+      setVerification(uncheckedVerification(demoProof));
       setLoading(false);
       return;
     }
@@ -37,7 +38,8 @@ export function useProof(packId: string) {
       .getProofByPack(packId)
       .then(async (nextProof) => {
         setProof(nextProof);
-        setVerification(await praxisClient.verifyProof(nextProof));
+        // A proof whose check could not run still shows, as "not checked".
+        setVerification(await praxisClient.verifyProof(nextProof).catch(() => null));
       })
       .catch((err) => setError(err instanceof Error ? err : new Error("Could not load proof")))
       .finally(() => setLoading(false));

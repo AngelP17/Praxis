@@ -6,6 +6,7 @@ import {
   getDemoPipelineCompletion,
   getDemoProof,
 } from "@/lib/praxis-demo-data";
+import { SAMPLE_DATA_HEADER, SAMPLE_DATA_VALUE } from "@/lib/sample-data-header";
 
 export const IS_VERCEL_RUNTIME = process.env.VERCEL === "1";
 
@@ -18,13 +19,23 @@ export function buildBackendUrl(pathname: string) {
   return `${resolvedApiBaseUrl()}${pathname}`;
 }
 
+/** Demo answers are used only in demo mode or when no backend is configured. */
+export function usesDemoFallback() {
+  return process.env.NEXT_PUBLIC_DEMO_MODE === "1" || !process.env.API_INTERNAL_URL;
+}
+
+/** Mark an answer as sample data, so no page can mistake it for a backend result. */
+export function markSample<T extends Response>(response: T): T {
+  response.headers.set(SAMPLE_DATA_HEADER, SAMPLE_DATA_VALUE);
+  return response;
+}
+
 export async function proxyBackend(
   pathname: string,
   init?: RequestInit,
   demoFallback?: () => Response,
 ) {
-  const isDemoMode = process.env.NEXT_PUBLIC_DEMO_MODE === "1";
-  const shouldFailFastToDemo = Boolean(demoFallback && (isDemoMode || !process.env.API_INTERNAL_URL));
+  const shouldFailFastToDemo = Boolean(demoFallback && usesDemoFallback());
   const controller = shouldFailFastToDemo ? new AbortController() : null;
   const timeout = controller ? setTimeout(() => controller.abort(), 1200) : null;
   try {
@@ -46,8 +57,8 @@ export async function proxyBackend(
       },
     });
 
-    if (!response.ok && (isDemoMode || !process.env.API_INTERNAL_URL) && demoFallback) {
-      return demoFallback();
+    if (!response.ok && demoFallback && shouldFailFastToDemo) {
+      return markSample(demoFallback());
     }
 
     return new Response(response.body, {
@@ -56,8 +67,8 @@ export async function proxyBackend(
       headers: response.headers,
     });
   } catch {
-    if ((isDemoMode || !process.env.API_INTERNAL_URL) && demoFallback) {
-      return demoFallback();
+    if (demoFallback && shouldFailFastToDemo) {
+      return markSample(demoFallback());
     }
     return new Response(JSON.stringify({ error: "Backend unavailable" }), {
       status: 502,

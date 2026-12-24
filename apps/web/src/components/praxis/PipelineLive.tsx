@@ -5,6 +5,7 @@ import { CheckCircle, Database, Envelope, BracketsCurly, ArrowRight } from "@pho
 import { PraxisMark } from "./PraxisMark";
 import { DEMO_PIPELINE_STAGES, getDemoPipelineCompletion, getDemoProof } from "@/lib/praxis-demo-data";
 import { IS_DEMO_MODE } from "@/lib/demo-mode";
+import { noteSampleData } from "@/lib/sample-data";
 
 interface StageEvent {
   stage: string;
@@ -22,6 +23,7 @@ interface CompletedEvent {
   solution_pack: string;
   proof_hash: string;
   conformance: string;
+  demo?: boolean;
   events_processed: number;
   ontology_objects: number;
   priority_score: number;
@@ -32,10 +34,8 @@ interface CompletedEvent {
 }
 
 const STAGE_ICONS: Record<string, any> = {
-  "s3.write": Database,
-  "sqs.send": Envelope,
-  "dynamo.put": Database,
-  "events.emit": Envelope,
+  "events.load": Envelope,
+  "proof.build": Database,
   "proof.hash": BracketsCurly,
   "proof.verify": PraxisMark,
 };
@@ -130,12 +130,20 @@ export function PipelineLive({
     eventSource.addEventListener("completed", (event) => {
       const data: CompletedEvent = JSON.parse(event.data);
       setCompleted(data);
+      if (data.demo) noteSampleData();
+      setRunning(false);
+      eventSource.close();
+    });
+
+    eventSource.addEventListener("failed", (event) => {
+      const data: { error?: string } = JSON.parse(event.data);
+      setError(data.error ?? "Proof generation failed");
       setRunning(false);
       eventSource.close();
     });
 
     eventSource.onerror = () => {
-      setError("SSE connection lost. The pipeline may still be running.");
+      setError("The connection was lost before the proof finished. Nothing was verified.");
       setRunning(false);
       eventSource.close();
     };
@@ -146,7 +154,7 @@ export function PipelineLive({
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--praxis-muted)]">
           <BracketsCurly className="h-4 w-4 text-[var(--praxis-violet)]" />
-          Live Pipeline
+          Proof pipeline
         </div>
         <button
           onClick={startPipeline}
@@ -170,7 +178,7 @@ export function PipelineLive({
       <div className="mt-6 space-y-3">
         {running && stages.length === 0 && (
           <div className="py-8 text-center font-mono text-[10px] uppercase text-[var(--praxis-muted)]">
-            Connecting to FieldLab…
+            Connecting to the API…
           </div>
         )}
 
@@ -197,10 +205,12 @@ export function PipelineLive({
       </div>
 
       {completed && (
-        <div className="mt-6 border border-[var(--praxis-mint)] bg-[rgba(62,255,168,0.04)] p-5">
+        <div className={`mt-6 border p-5 ${completed.demo ? "border-[var(--praxis-violet)]" : "border-[var(--praxis-mint)] bg-[rgba(62,255,168,0.04)]"}`}>
           <div className="flex items-center gap-2">
-            <CheckCircle className="h-5 w-5 text-[var(--praxis-mint)]" weight="fill" />
-            <span className="font-display text-xl font-medium">Proof Complete</span>
+            {completed.demo ? null : <CheckCircle className="h-5 w-5 text-[var(--praxis-mint)]" weight="fill" />}
+            <span className="font-display text-xl font-medium">
+              {completed.demo ? "Sample proof: nothing was run" : "Proof built and verified"}
+            </span>
           </div>
           <div className="mt-4 grid grid-flow-dense grid-cols-2 gap-3 md:grid-cols-4">
             <div className="border border-[var(--praxis-line)] p-3">
@@ -234,7 +244,7 @@ export function PipelineLive({
         <div className="py-12 text-center">
           <ArrowRight className="mx-auto h-8 w-8 text-[var(--praxis-muted)]" />
           <p className="mt-3 max-w-md mx-auto text-sm leading-6 text-[var(--praxis-muted)]">
-            Press &ldquo;Run Pipeline&rdquo; to stream the full proof generation path through Floci services in real time.
+            {demo ? "Press Run Pipeline to step through a sample proof. Nothing is run in the demo." : "Press Run Pipeline to build a proof from this pack's sample events and run the L0 verifier on it."}
           </p>
         </div>
       )}

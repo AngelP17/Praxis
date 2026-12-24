@@ -89,7 +89,6 @@ function ProofArtifactSpread({
     "{",
     `  "run_id": "${runId}",`,
     `  "proof_hash": "${proofHash}",`,
-    '  "conformance": "L0",',
     '  "action_mode": "human_approval",',
     '  "replay": { "deterministic": true }',
     "}",
@@ -325,7 +324,7 @@ function ClosingSection() {
             Built to be inspected, not just admired.
           </h2>
           <p className="mt-6 max-w-2xl text-[17px] leading-8 text-[var(--praxis-mute)]">
-            The public demo is honest about its mode: deterministic web demo, local FieldLab proof, and a separate production-hardening track.
+            The public demo shows sample data and says so. The local FieldLab proof is built and verified on your own machine, and production hardening is a separate track.
           </p>
         </div>
         <Link

@@ -10,10 +10,9 @@ import { EmptyState } from "@/components/empty-state";
 import { ScenarioPicker } from "@/components/praxis/ScenarioPicker";
 import { useToast } from "@/components/notifications";
 import { fetchJsonWithTimeout, postJsonWithTimeout } from "@/lib/api";
-import { deterministicHash } from "@/lib/deterministic-hash";
 import { useScenarios } from "@/lib/hooks/useScenarios";
 import { type Scenario } from "@/lib/scenarios";
-import { DEMO_EVENT_STREAM } from "@/lib/demo-scenario";
+import { isShowingSampleData } from "@/lib/sample-data";
 import { getActiveCase, hrefWithActiveCase } from "@/lib/active-case";
 
 type EventRow = {
@@ -57,6 +56,7 @@ export default function EventIngestionPage() {
   const [severity, setSeverity] = useState<string>(initialCase.scenario.severity);
   const [site, setSite] = useState(initialCase.scenario.site);
   const [assetId, setAssetId] = useState(initialCase.scenario.assetId);
+  const [eventsFailed, setEventsFailed] = useState(false);
   const [ingesting, setIngesting] = useState(false);
   const [evaluating, setEvaluating] = useState(false);
   const [lastResult, setLastResult] = useState<EvaluateResult | null>(null);
@@ -65,9 +65,11 @@ export default function EventIngestionPage() {
     setPageStatus("loading");
     try {
       const rows = await fetchJsonWithTimeout<EventRow[]>("/api/events");
-      setEvents(Array.isArray(rows) && rows.length > 0 ? rows : DEMO_EVENT_STREAM);
+      setEvents(Array.isArray(rows) ? rows : []);
+      setEventsFailed(false);
     } catch {
-      setEvents(DEMO_EVENT_STREAM);
+      setEvents([]);
+      setEventsFailed(true);
     } finally {
       setPageStatus("ready");
     }
@@ -115,7 +117,8 @@ export default function EventIngestionPage() {
         payload: activeScenario.payload,
       };
       const result = await postJsonWithTimeout<{ event_id?: string }>("/api/events/ingest", payload);
-      toast.success("Event ingested", result.event_id ? `event_id: ${result.event_id}` : "Stored in operational_events");
+      if (isShowingSampleData()) toast.info("Sample event", "Demo mode: nothing was stored.");
+      else toast.success("Event ingested", result.event_id ? `event_id: ${result.event_id}` : "Stored in operational_events");
       await loadEvents();
     } catch (err) {
       toast.error("Ingest failed", err instanceof Error ? err.message : "Check API gateway");
@@ -151,28 +154,7 @@ export default function EventIngestionPage() {
       setLastResult(result);
       toast.success("Decision generated", `Priority ${result.priority_score?.toFixed(1)} · ${result.risk_level} risk`);
     } catch (err) {
-      toast.error("Evaluation failed (using demo fallback)", err instanceof Error ? err.message : "");
-      const replayHash = await deterministicHash({
-        scenario_id: activeScenario.id,
-        source,
-        event_type: eventType,
-        asset_id: assetId,
-        site,
-        line: activeScenario.line,
-        payload: {
-          severity,
-          raw: activeScenario.payload,
-        },
-      });
-      setLastResult({
-        id: 9000 + scenarios.findIndex((s) => s.id === activeScenario.id) + 1,
-        event_id: `evt-demo-${activeScenario.id}`,
-        priority_score: activeScenario.priorityScore,
-        risk_level: activeScenario.severity === "critical" ? "critical" : activeScenario.severity === "high" ? "high" : "medium",
-        confidence_score: activeScenario.confidenceScore,
-        root_cause_hypothesis: activeScenario.rootCause,
-        replay_hash: replayHash,
-      });
+      toast.error("Evaluation failed", err instanceof Error ? err.message : "No decision was generated.");
     } finally {
       setEvaluating(false);
     }
@@ -303,10 +285,14 @@ export default function EventIngestionPage() {
 
               {/* Live feed */}
               <div className="praxis-v2-panel-enhanced flex-1 p-6">
-                <div className="praxis-v2-eyebrow-enhanced">Live Event Feed</div>
+                <div className="praxis-v2-eyebrow-enhanced">Event Feed</div>
                 <div className="mt-4 space-y-2 max-h-[420px] overflow-y-auto">
                   {events.length === 0 ? (
-                    <EmptyState title="No events yet" message="Ingest events to populate the live stream." />
+                    eventsFailed ? (
+                      <EmptyState title="Events unavailable" message="The backend did not return its events." />
+                    ) : (
+                      <EmptyState title="No events yet" message="Ingest events to populate the feed." />
+                    )
                   ) : (
                     events.slice(0, 20).map((row) => (
                       <div

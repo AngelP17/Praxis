@@ -52,6 +52,8 @@ For the operational-resilience spine, `/api/decisions/{decision_id}/replay` now 
 4. re-hashes the canonical decision bundle
 5. returns both stored and replayed hashes plus a `determinism` boolean
 
+The web pages derive one of five states from that response: matched (both hashes present and equal), mismatch, not replayed (nothing to compare), unavailable (the backend failed) or demo (sample records). See `apps/web/src/lib/decision-replay.ts`.
+
 ## Timeline Reconstruction
 
 The timeline is reconstructed from:

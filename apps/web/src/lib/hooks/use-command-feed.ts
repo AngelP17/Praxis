@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Incident, Ticket } from "@/types";
-import { DEMO_INCIDENTS, DEMO_METRICS, DEMO_TICKETS } from "@/lib/demo-scenario";
 import { IS_DEMO_MODE } from "@/lib/demo-mode";
+import { isShowingSampleData } from "@/lib/sample-data";
 import { deriveDemoMetrics, useDemoSessionStore } from "@/lib/demo/demo-session-store";
 import { fetchJsonWithTimeout, resolveApiPath } from "@/lib/api";
 
@@ -41,6 +41,7 @@ export type QueueTicket = {
   incidentId?: string;
   recommendation: string;
   requester?: string;
+  confidence?: number;
 };
 
 const initialFeed: FeedState = {
@@ -54,7 +55,7 @@ const initialFeed: FeedState = {
   warnings: [],
 };
 
-const FEED_CACHE_KEY = "praxis.command.feed.cache.v2";
+const FEED_CACHE_KEY = "praxis.command.feed.cache.v3";
 
 function isClosedStatus(status: string) {
   return status === "Closed" || status === "Resolved";
@@ -112,6 +113,7 @@ function toQueueTicket(ticket: Ticket): QueueTicket {
     createdAt: ticket.created_at,
     incidentId: ticket.incident_id,
     requester: ticket.requester,
+    confidence: ticket.confidence_score ?? undefined,
     recommendation: mappedRecommendation,
   };
 }
@@ -132,7 +134,7 @@ function readCachedFeed(): Pick<FeedState, "tickets" | "incidents" | "metrics" |
       tickets: parsed.tickets,
       incidents: parsed.incidents,
       metrics: parsed.metrics ?? null,
-      syncedAt: typeof parsed.syncedAt === "number" ? parsed.syncedAt : Date.now(),
+      syncedAt: typeof parsed.syncedAt === "number" ? parsed.syncedAt : 0,
     };
   } catch {
     return null;
@@ -188,30 +190,11 @@ export function useCommandFeed() {
         ]);
         if (ticketsR.status === "rejected") throw ticketsR.reason;
         const liveTickets = Array.isArray(ticketsR.value) ? ticketsR.value : [];
-        const openSignals = liveTickets.filter((ticket) => !isClosedStatus(ticket.status));
         
-        // Only swap with demo data if demo mode is explicitly requested
-        if (IS_DEMO_MODE && openSignals.length === 0 && DEMO_TICKETS.length > 0) {
-          const syncedAt = Date.now();
-          syncStart.current = syncedAt;
-          setFeed({
-            tickets: DEMO_TICKETS,
-            incidents: DEMO_INCIDENTS,
-            metrics: DEMO_METRICS,
-            status: "ready",
-            mode: "demo",
-            syncedAt,
-            errorMessage: null,
-            warnings: [],
-          });
-          setLastSyncSeconds(0);
-          return;
-        }
-
         const warnings: string[] = [];
         const metrics = metricsR.status === "fulfilled" ? metricsR.value : (warnings.push("Metrics unavailable"), null);
         const incidents = incidentsR.status === "fulfilled" ? incidentsR.value : (warnings.push("Incident clustering unavailable"), []);
-        const mode: FeedMode = warnings.length > 0 ? "stale" : "live";
+        const mode: FeedMode = isShowingSampleData() ? "demo" : warnings.length > 0 ? "stale" : "live";
 
         if (!mountedRef.current) return;
         const syncedAt = Date.now();
@@ -226,19 +209,15 @@ export function useCommandFeed() {
           errorMessage: null,
           warnings,
         });
-        writeCachedFeed({
-          tickets: liveTickets,
-          incidents,
-          metrics,
-          syncedAt,
-        });
+        // Sample records never enter the cache, or they would come back as last known data.
+        if (mode !== "demo") writeCachedFeed({ tickets: liveTickets, incidents, metrics, syncedAt });
         setLastSyncSeconds(0);
       } catch (error) {
         const message = error instanceof Error ? error.message : "Command center could not load live API.";
         if (!mountedRef.current) return;
         const cached = readCachedFeed();
         if (cached && cached.tickets.length > 0) {
-          const syncedAt = Date.now();
+          const { syncedAt } = cached;
           syncStart.current = syncedAt;
           setFeed({
             tickets: cached.tickets,
@@ -250,23 +229,7 @@ export function useCommandFeed() {
             errorMessage: null,
             warnings: ["Stale data with last known records", `Live API unavailable: ${message}`],
           });
-          setLastSyncSeconds(0);
-          return;
-        }
-        if (IS_DEMO_MODE && DEMO_TICKETS.length > 0) {
-          const syncedAt = Date.now();
-          syncStart.current = syncedAt;
-          setFeed({
-            tickets: DEMO_TICKETS,
-            incidents: DEMO_INCIDENTS,
-            metrics: DEMO_METRICS,
-            status: "ready",
-            mode: "demo",
-            syncedAt,
-            errorMessage: null,
-            warnings: [],
-          });
-          setLastSyncSeconds(0);
+          setLastSyncSeconds(Math.max(0, Math.floor((Date.now() - syncedAt) / 1000)));
           return;
         }
         setFeed({

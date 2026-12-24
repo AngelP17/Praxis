@@ -7,7 +7,6 @@ import { LoadingSkeleton } from "@/components/loading-skeleton";
 import { ErrorState } from "@/components/error-state";
 import { EmptyState } from "@/components/empty-state";
 import { Pill, TopbarTitle, WorkbenchShell } from "@/components/praxis/workbench/WorkbenchShell";
-import { DEMO_INCIDENTS } from "@/lib/demo-scenario";
 import { fetchJsonWithTimeout } from "@/lib/api";
 import {
   Shield,
@@ -28,16 +27,16 @@ export default function IncidentsPage() {
     setStatus("loading");
     try {
       const data = await fetchJsonWithTimeout<Incident[]>("/api/incidents", 5000);
-      const validData = Array.isArray(data) && data.length > 0 ? data : DEMO_INCIDENTS;
-      setIncidents(validData);
-      setFiltered(validData);
-      setStatus("ready");
-      if (!Array.isArray(data) || data.length === 0) setErrorMessage(null);
-    } catch (error) {
-      setIncidents(DEMO_INCIDENTS);
-      setFiltered(DEMO_INCIDENTS);
-      setStatus("ready");
+      const rows = Array.isArray(data) ? data : [];
+      setIncidents(rows);
+      setFiltered(rows);
       setErrorMessage(null);
+      setStatus("ready");
+    } catch {
+      setIncidents([]);
+      setFiltered([]);
+      setErrorMessage("The backend did not return its incidents, so there is nothing to show.");
+      setStatus("error");
     }
   }, []);
 
@@ -63,6 +62,16 @@ export default function IncidentsPage() {
       <WorkbenchShell topbar={<TopbarTitle title="Incident Browser" subtitle="Loading…" />}>
         <div className="p-4 sm:p-6 lg:p-8">
           <LoadingSkeleton />
+        </div>
+      </WorkbenchShell>
+    );
+  }
+
+  if (status === "error") {
+    return (
+      <WorkbenchShell topbar={<TopbarTitle title="Incident Browser" subtitle="Unavailable" />}>
+        <div className="p-4 sm:p-6 lg:p-8">
+          <ErrorState title="Incidents unavailable" message={errorMessage ?? "Could not load incidents."} onRetry={() => void loadIncidents()} />
         </div>
       </WorkbenchShell>
     );
@@ -94,11 +103,8 @@ export default function IncidentsPage() {
               Investigations, mitigations, and closure lanes in one view
             </h1>
             <p className="mt-3 max-w-3xl text-sm leading-7 text-zinc-400">
-              Browse grouped incidents with deterministic root-cause context and linked operational ticket pressure.
+              Browse grouped incidents with root-cause context and linked operational ticket pressure.
             </p>
-            {errorMessage ? (
-              <div className="mt-4 border border-violet-500/30 bg-violet-500/10 px-4 py-2 text-sm text-violet-100">{errorMessage}</div>
-            ) : null}
           </div>
 
           <div className="mb-6 praxis-v2-panel-enhanced p-4 sm:p-5">

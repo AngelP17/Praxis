@@ -3,6 +3,8 @@ import axios from "axios";
 import { ACCESS_TOKEN_KEY, buildAuthHeaders } from "@/lib/auth";
 import type { SolutionPack } from "@/lib/praxis-client";
 import { DEMO_PACKS } from "@/lib/praxis-demo-data";
+import { noteSampleData } from "@/lib/sample-data";
+import { isSampleResponse, SAMPLE_DATA_HEADER, SAMPLE_DATA_VALUE } from "@/lib/sample-data-header";
 
 function resolveBaseUrl() {
   const configured = process.env.NEXT_PUBLIC_API_URL || "/api";
@@ -24,6 +26,11 @@ api.interceptors.request.use((config) => {
     }
   }
   return config;
+});
+
+api.interceptors.response.use((response) => {
+  if (response.headers[SAMPLE_DATA_HEADER] === SAMPLE_DATA_VALUE) noteSampleData();
+  return response;
 });
 
 export { api };
@@ -145,10 +152,26 @@ export async function authFetch(path: string, init?: RequestInit): Promise<Respo
     init?.headers instanceof Headers
       ? Object.fromEntries(init.headers.entries())
       : ((init?.headers as Record<string, string> | undefined) ?? {});
-  return fetch(resolveApiPath(path), {
+  const response = await fetch(resolveApiPath(path), {
     ...init,
     headers: buildAuthHeaders(extraHeaders),
   });
+  if (isSampleResponse(response)) noteSampleData();
+  return response;
+}
+
+/** True when the browser calls a backend directly instead of the web API routes. */
+export function usesDirectBackend() {
+  return resolveApiPath("/api/x") !== "/api/x";
+}
+
+export class ApiError extends Error {
+  constructor(
+    path: string,
+    readonly status: number,
+  ) {
+    super(`${path}: ${status}`);
+  }
 }
 
 export async function fetchJsonWithTimeout<T>(path: string, timeoutMs = 7000): Promise<T> {
@@ -161,7 +184,7 @@ export async function fetchJsonWithTimeout<T>(path: string, timeoutMs = 7000): P
       headers: { "Content-Type": "application/json" },
     });
     if (!response.ok) {
-      throw new Error(`${path}: ${response.status}`);
+      throw new ApiError(path, response.status);
     }
     return (await response.json()) as T;
   } catch (error) {
@@ -190,7 +213,7 @@ export async function postJsonWithTimeout<T>(
       body: payload ? JSON.stringify(payload) : undefined,
     });
     if (!response.ok) {
-      throw new Error(`${path}: ${response.status}`);
+      throw new ApiError(path, response.status);
     }
     return (await response.json()) as T;
   } catch (error) {

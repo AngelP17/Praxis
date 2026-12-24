@@ -13,7 +13,7 @@
 
 | Badge | What it verifies |
 |-------|------------------|
-| **CI** | TypeScript typecheck, Ruff lint, pytest unit/integration, Next.js build, GPT-taste design gate (0 warnings), dependency audits, secret scan, and a Docker Compose boot with login and replay checks. The Playwright smoke tests run locally only. CodeQL and Scorecard are separate workflows |
+| **CI** | TypeScript typecheck, Ruff lint, pytest unit/integration, Next.js build, GPT-taste design gate (0 warnings), dependency audits, secret scan, and a Docker Compose boot that signs in and reads a registry replay record through the web app. The Playwright smoke tests run locally only. CodeQL and Scorecard are separate workflows |
 | **FieldLab Proof** | Strict Floci-backed fixture consumption (SQS), archival/state readback (S3/DynamoDB), EventBridge publish acknowledgements, L0 proof verification, and cross-process deterministic fixture replay |
 | **Determinism Gate** | Bit-identical replay hashes across runs; any tampering changes the SHA-256 proof hash |
 | **PPP v0.1** | Links to the Praxis Proof Protocol, the proof format defined in this repo. It is a label, not a check |
@@ -63,15 +63,15 @@ Floci start -> health check -> demo run -> proof emit -> L0 verify -> determinis
 
 [View latest CI run](https://github.com/AngelP17/praxis/actions/workflows/fieldlab-proof.yml)
 
-The web app also ships a Next.js `app/api` bridge for frontend stability. In local development it proxies the web UI to the FastAPI gateway; on Vercel it serves deterministic demo payloads for proofs, solution packs, Floci health, replay checks, and pipeline streaming so the public demo remains navigable when the backend is not deployed beside the frontend.
+The web app also ships a Next.js `app/api` bridge for frontend stability. In local development it proxies the web UI to the FastAPI gateway; on Vercel it serves fixed sample payloads for proofs, solution packs, Floci health, replay checks, and pipeline streaming so the public demo remains navigable when the backend is not deployed beside the frontend. Every sample response carries the header `x-praxis-data: sample`, and each page that uses one shows a "Sample data" banner. When a backend is configured and fails, the pages show the failure instead of samples.
 
 ## Release Modes
 
 Praxis currently has two verified release modes and one functional-enough backend path:
 
-- **Frontend-only public demo**: verified. Deploy the Next.js app with `NEXT_PUBLIC_DEMO_MODE=1` and the flagship surfaces run on deterministic demo fallbacks. This is the recommended public showcase path.
+- **Frontend-only public demo**: verified. Deploy the Next.js app with `NEXT_PUBLIC_DEMO_MODE=1` and the flagship surfaces run on labeled sample data. Nothing is replayed, verified or probed in this mode, and the pages say so. This is the recommended public showcase path.
 - **Local FieldLab proof**: verified. Run `make praxis-proof` after `make praxis-fieldlab-up` to produce a deterministic, auditable proof artifact. This is the recommended technical credibility path.
-- **Docker Compose self-hosted**: functional, with a green PR-run CI proof recorded in `docs/verification/2026-05-19-docker-compose-production-proof.md`. The repo ships `docker-compose.yml` + `docker-compose.prod.yml` for running the full backend stack. The API gateway enforces production safety at boot, and `.github/workflows/ci.yml` includes a Compose production-proof job. See [Deployment Guide](docs/architecture/deployment-guide.md) for setup steps, and [Public Launch Checklist](docs/release/public-launch-checklist.md) for remaining hardening items.
+- **Docker Compose self-hosted**: boots, signs in and serves the API, but cannot record decisions on Postgres yet (see [known gaps](docs/status.md)). It has a green PR-run CI proof recorded in `docs/verification/2026-05-19-docker-compose-production-proof.md`. The repo ships `docker-compose.yml` + `docker-compose.prod.yml` for running the full backend stack. The API gateway enforces production safety at boot, and `.github/workflows/ci.yml` includes a Compose production-proof job. See [Deployment Guide](docs/architecture/deployment-guide.md) for setup steps, and [Public Launch Checklist](docs/release/public-launch-checklist.md) for remaining hardening items.
 
 Before a real public production launch:
 
@@ -488,7 +488,7 @@ make praxis-run-all-scenarios   # Run all registered scenarios
 
 ### Option 1: Frontend demo only (no backend required)
 
-The fastest path. All product surfaces work with deterministic demo data.
+The fastest path. All product surfaces work with sample data, labeled as such on each page.
 
 Deploy to [Vercel](https://vercel.com) with one environment variable:
 
@@ -583,7 +583,8 @@ praxis/
 | TypeScript check | `pnpm web:typecheck` | Next.js/React type safety |
 | Next.js build | `pnpm web:build` | Production web build |
 | GPT-taste lint | `pnpm web:lint:gpt-taste:ci` | Praxis design-quality gate (`--max-warnings=0`). Build its plugin once first: `pnpm --filter eslint-plugin-gpt-taste build` |
-| Smoke tests | `pnpm web:test:smoke` | Playwright, run locally. No CI job runs it |
+| Smoke tests | `pnpm web:test:smoke` | Playwright in demo mode, run locally. No CI job runs it |
+| Live status tests | `pnpm --filter praxis-web test:live` | Playwright against a stub backend: match, mismatch, outage, missing and never replayed. Run locally |
 | Demo validation | `make demo-validate` | Requires demo services and seeded data |
 | Proof generation and verification | `make praxis-proof` | Emits and verifies `artifacts/latest/praxis_proof.json` |
 | Benchmark suite | `make praxis-benchmark` | Validates all current solution packs |

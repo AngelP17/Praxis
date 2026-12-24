@@ -74,7 +74,7 @@ Recompute decision for a ticket.
 Get decision details with full context.
 
 ### POST /api/decisions/{decision_id}/replay
-Replay a decision with original inputs.
+Replay a decision with original inputs. Returns `stored_replay_hash`, `replayed_hash` and `determinism`; registry records carry `"sample": true` and are not replayed.
 
 ### POST /api/decisions/{decision_id}/approve
 Approve a decision with operator note.

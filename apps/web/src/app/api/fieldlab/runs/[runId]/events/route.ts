@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { IS_VERCEL_RUNTIME, proxyBackend } from "@/app/api/_lib/praxis-server";
+import { IS_VERCEL_RUNTIME, markSample, proxyBackend } from "@/app/api/_lib/praxis-server";
 import { getDemoTimeline } from "@/lib/praxis-demo-data";
 
 export async function GET(
@@ -17,5 +17,5 @@ export async function GET(
     );
   }
 
-  return NextResponse.json(getDemoTimeline(packId, runId));
+  return markSample(NextResponse.json(getDemoTimeline(packId, runId)));
 }

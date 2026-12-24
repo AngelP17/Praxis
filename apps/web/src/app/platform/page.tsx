@@ -1,18 +1,19 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ArrowsClockwise, Network, ShieldCheck, Siren, WarningDiamond, FileText } from "@phosphor-icons/react";
+import { ArrowsClockwise, Network, ShieldCheck, Siren, WarningDiamond } from "@phosphor-icons/react";
 
 import { TopbarTitle, WorkbenchShell } from "@/components/praxis/workbench/WorkbenchShell";
 import { EmptyState } from "@/components/empty-state";
 import { ErrorState } from "@/components/error-state";
 import { LoadingSkeleton } from "@/components/loading-skeleton";
-import { DEMO_EVIDENCE } from "@/lib/demo-scenario";
 import { fetchJsonWithTimeout, postJsonWithTimeout } from "@/lib/api";
 import { useDemoSessionStore } from "@/lib/demo/demo-session-store";
 import { IS_DEMO_MODE } from "@/lib/demo-mode";
+import { noteSampleData } from "@/lib/sample-data";
 
 type PlatformSummary = {
+  mode?: string;
   status: string;
   service: string;
   namespace: string;
@@ -41,21 +42,6 @@ type Control = {
   why: string;
 };
 
-const FALLBACK_SUMMARY: PlatformSummary = {
-  status: "healthy",
-  service: "resilience-pilot",
-  namespace: "default",
-  replicas: { desired: 3, available: 3, ready: 3 },
-  slo: {
-    availability: { target: 99.5, current: 99.982, status: "met" },
-    mttr: { target_seconds: 30, current_seconds: 12, status: "met" },
-    error_rate: { target_percent: 0.5, current_percent: 0.14, status: "met" },
-    p95_latency_ms: { target_ms: 500, current_ms: 184, status: "met" },
-  },
-  latest_incident_id: "INC-20260422153045",
-  updated_at: new Date().toISOString(),
-};
-
 export default function PlatformOverviewPage() {
   const chaosMode = useDemoSessionStore((state) => state.chaosMode);
   const setDemoChaosMode = useDemoSessionStore((state) => state.setChaosMode);
@@ -76,24 +62,22 @@ export default function PlatformOverviewPage() {
         fetchJsonWithTimeout<Control[]>("/api/platform/controls"),
       ]);
 
-      const nextSummary = summaryR.status === "fulfilled" ? summaryR.value : FALLBACK_SUMMARY;
-      const nextTopology = topologyR.status === "fulfilled" ? topologyR.value : { nodes: [], edges: [] };
-      const nextControls = controlsR.status === "fulfilled" ? controlsR.value : [];
-      const failures = [summaryR, topologyR, controlsR].filter((item) => item.status === "rejected");
+      if (summaryR.status === "rejected") throw summaryR.reason;
 
-      setSummary(nextSummary);
-      setTopology(nextTopology);
-      setControls(nextControls);
+      setSummary(summaryR.value);
+      setTopology(topologyR.status === "fulfilled" ? topologyR.value : { nodes: [], edges: [] });
+      setControls(controlsR.status === "fulfilled" ? controlsR.value : []);
       setStatus("ready");
-      if (failures.length > 0) {
-        setWarning(null);
-      }
-    } catch (error) {
-      setSummary(FALLBACK_SUMMARY);
+      const missing = [topologyR.status === "rejected" && "topology", controlsR.status === "rejected" && "controls"].filter(Boolean);
+      if (missing.length > 0) setWarning(`The backend did not return the ${missing.join(" or ")}.`);
+      // The platform service serves fixed example figures, not cluster measurements.
+      if (summaryR.value.mode === "sample") noteSampleData();
+    } catch {
+      setSummary(null);
       setTopology({ nodes: [], edges: [] });
       setControls([]);
       setStatus("error");
-      setWarning(error instanceof Error ? error.message : "Platform overview unavailable.");
+      setWarning("The platform service did not answer, so there is nothing to show.");
     }
   }, []);
 
@@ -210,26 +194,8 @@ export default function PlatformOverviewPage() {
                   <Siren size={16} className="text-violet-200" />
                 </div>
                 {controls.length === 0 ? (
-                  <div className="mt-6 space-y-3">
-                    {DEMO_EVIDENCE.map((artifact) => (
-                      <div key={artifact.id} className="card-hover-physics flex items-start gap-4 border border-zinc-700/60 bg-zinc-800/50 px-4 py-4 transition-transform duration-500 hover:scale-105">
-                        <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center border border-zinc-700/60 bg-zinc-900/70">
-                          <FileText size={15} className="text-zinc-400" />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center justify-between gap-3">
-                            <div className="truncate text-base font-medium text-zinc-100">{artifact.label}</div>
-                            <span className={`shrink-0 rounded-full border px-2.5 py-0.5 text-xs ${artifact.severity === "crit" ? "border-rose-500/40 bg-rose-500/15 text-rose-100" : artifact.severity === "warn" ? "border-violet-500/40 bg-violet-500/15 text-violet-100" : artifact.severity === "ok" ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-100" : "border-zinc-600/60 bg-zinc-800/60 text-zinc-400"}`}>{artifact.severity}</span>
-                          </div>
-                          <div className="mt-1.5 flex items-center gap-2 text-xs text-zinc-500">
-                            <span className="mono-data">{artifact.path}</span>
-                            <span>·</span>
-                            <span>{artifact.size}</span>
-                          </div>
-                          <div className="mt-1 text-xs text-zinc-600">hash: {artifact.hash}</div>
-                        </div>
-                      </div>
-                    ))}
+                  <div className="mt-6">
+                    <EmptyState title="No controls loaded" message="No platform controls were returned." />
                   </div>
                 ) : (
                   <div className="mt-6 space-y-3">
