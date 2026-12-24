@@ -114,6 +114,7 @@ type BackendDecision = {
 };
 
 type BackendDecisionReplay = Omit<Partial<DecisionReplay>, "decision"> & {
+  sample?: boolean;
   decision_id?: number | string;
   decision?: BackendDecision;
   original_decision?: BackendDecision;
@@ -153,6 +154,7 @@ function toDecision(id: string, decision: BackendDecision, storedHash?: string):
 function mapDecisionReplay(id: string, payload: BackendDecisionReplay): DecisionReplay {
   const decision = payload.decision ?? payload.original_decision ?? {};
   return {
+    demo: payload.sample ? true : undefined,
     decision: toDecision(id, decision, payload.stored_replay_hash),
     original_event: payload.original_event,
     replayed_decision: payload.replayed_decision,

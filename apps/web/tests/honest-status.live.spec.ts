@@ -42,6 +42,13 @@ for (const { id, state, label, why } of replayCases) {
   });
 }
 
+test("a decision the backend marks as a sample reads as demo data", async ({ page }) => {
+  await page.goto("/replay/9");
+  await expect(replayState(page)).toHaveAttribute("data-state", "demo");
+  await expect(page.getByText(/^(matched|hashes match)$/i)).toHaveCount(0);
+  await expect(banner(page)).toBeVisible();
+});
+
 test("a refused replay stays refused instead of turning into sample data", async ({ page, request }) => {
   const response = await request.post("/api/decisions/8/replay");
   expect(response.status()).toBe(401);
