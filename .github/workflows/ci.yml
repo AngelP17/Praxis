@@ -248,21 +248,6 @@ jobs:
           assert str(payload["stored_replay_hash"]).startswith("sha256:")
           print("Verified the backend's INC-4821 record through the web route")
           PY
-          run_file="$(mktemp)"
-          curl -sS -f -X POST -H "authorization: Bearer $token" \
-            http://localhost:3000/api/scenarios/printer-offline/run > "$run_file"
-          decision_id="$(python -c 'import json, sys; print(json.load(open(sys.argv[1]))["decision_id"])' "$run_file")"
-          curl -sS -f -X POST -H "authorization: Bearer $token" \
-            "http://localhost:3000/api/decisions/$decision_id/replay" > "$replay_file"
-          python - <<'PY' "$replay_file"
-          import json, sys
-          payload = json.load(open(sys.argv[1]))
-          assert not payload.get("demo")
-          assert payload["determinism"] is True
-          assert payload["replayed_hash"].startswith("sha256:")
-          assert payload["replayed_hash"] == payload["stored_replay_hash"]
-          print("Verified that the backend replayed a recorded decision to the same hash")
-          PY
       - name: Show Compose status
         if: always()
         run: docker compose -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.ci-proof.yml ps

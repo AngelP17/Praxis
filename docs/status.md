@@ -14,6 +14,7 @@ As of this checkout:
 
 Known gaps:
 
+- On Postgres, which Docker Compose uses, recording a decision fails: the rule version has 33 characters and `decision_records.rule_version` holds 20. Decisions are recorded and replayed on SQLite. Until this is fixed, no recorded decision can be replayed on the Compose stack.
 - No production key registry or KMS/Vault integration.
 - No real Sigstore/Rekor inclusion verification.
 - Outbox production dispatch requires explicit EventBridge-compatible configuration.

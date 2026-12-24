@@ -86,7 +86,7 @@ docker logs --tail 120 praxis-decision-service
   - live proxy to API gateway `/api/replay/incidents/INC-4821`
   - canonical scenario-registry replay bundle returned from the backend with the printer-offline event type and deterministic replay hash
 
-Since June 18, 2026 the API requires an operator token in production, so the two replay requests above need an `Authorization: Bearer` header. Without one they return 401. The CI job signs in first, then also runs a scenario and checks that its replayed hash equals the stored one.
+Since June 18, 2026 the API requires an operator token in production, so the two replay requests above need an `Authorization: Bearer` header. Without one they return 401. The CI job checks for that 401, then signs in. `INC-4821` is a registry record, so this proves that the web route reaches the backend, not that a decision was replayed.
 
 ## What Changed To Make The Proof Work
 
