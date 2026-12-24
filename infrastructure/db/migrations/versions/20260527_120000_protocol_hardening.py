@@ -29,23 +29,24 @@ def _ensure_outbox_column(column: sa.Column) -> None:
 
 
 def upgrade() -> None:
-    op.create_table(
-        "auth_tokens",
-        sa.Column("id", sa.Integer(), autoincrement=True, nullable=False),
-        sa.Column("token_hash", sa.String(length=64), nullable=False),
-        sa.Column("token_type", sa.String(length=20), nullable=False),
-        sa.Column("username", sa.String(length=150), nullable=False),
-        sa.Column("expires_at", sa.DateTime(timezone=True), nullable=False),
-        sa.Column("revoked_at", sa.DateTime(timezone=True), nullable=True),
-        sa.Column("replaced_by_hash", sa.String(length=64), nullable=True),
-        sa.Column("created_at", sa.DateTime(timezone=True), nullable=True),
-        sa.PrimaryKeyConstraint("id"),
-        sa.UniqueConstraint("token_hash"),
-    )
-    op.create_index("ix_auth_tokens_token_hash", "auth_tokens", ["token_hash"])
-    op.create_index("ix_auth_tokens_token_type", "auth_tokens", ["token_type"])
-    op.create_index("ix_auth_tokens_username", "auth_tokens", ["username"])
-    op.create_index("ix_auth_tokens_expires_at", "auth_tokens", ["expires_at"])
+    if not _has_table("auth_tokens"):
+        op.create_table(
+            "auth_tokens",
+            sa.Column("id", sa.Integer(), autoincrement=True, nullable=False),
+            sa.Column("token_hash", sa.String(length=64), nullable=False),
+            sa.Column("token_type", sa.String(length=20), nullable=False),
+            sa.Column("username", sa.String(length=150), nullable=False),
+            sa.Column("expires_at", sa.DateTime(timezone=True), nullable=False),
+            sa.Column("revoked_at", sa.DateTime(timezone=True), nullable=True),
+            sa.Column("replaced_by_hash", sa.String(length=64), nullable=True),
+            sa.Column("created_at", sa.DateTime(timezone=True), nullable=True),
+            sa.PrimaryKeyConstraint("id"),
+            sa.UniqueConstraint("token_hash"),
+        )
+    op.create_index("ix_auth_tokens_token_hash", "auth_tokens", ["token_hash"], if_not_exists=True)
+    op.create_index("ix_auth_tokens_token_type", "auth_tokens", ["token_type"], if_not_exists=True)
+    op.create_index("ix_auth_tokens_username", "auth_tokens", ["username"], if_not_exists=True)
+    op.create_index("ix_auth_tokens_expires_at", "auth_tokens", ["expires_at"], if_not_exists=True)
 
     if not _has_table("outbox_messages"):
         op.create_table(
@@ -82,13 +83,6 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    op.drop_index("ix_outbox_messages_idempotency_key", table_name="outbox_messages")
-    op.drop_index("ix_outbox_messages_status", table_name="outbox_messages")
-    op.drop_index("ix_outbox_messages_topic", table_name="outbox_messages")
-    op.drop_table("outbox_messages")
-
-    op.drop_index("ix_auth_tokens_expires_at", table_name="auth_tokens")
-    op.drop_index("ix_auth_tokens_username", table_name="auth_tokens")
-    op.drop_index("ix_auth_tokens_token_type", table_name="auth_tokens")
-    op.drop_index("ix_auth_tokens_token_hash", table_name="auth_tokens")
-    op.drop_table("auth_tokens")
+    # The API may have created these tables before this migration first ran,
+    # so dropping them here would erase saved rows.
+    pass

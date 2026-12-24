@@ -40,7 +40,9 @@ import infrastructure.db.models.ticket_comment  # noqa: F401,E402
 import infrastructure.db.models.ticket_event  # noqa: F401,E402
 import infrastructure.db.models.value_case  # noqa: F401,E402
 
-if config.config_file_name is not None:
+# fileConfig disables every logger that already exists, so use it only for the
+# alembic command. The API passes its own connection and keeps its own logging.
+if config.config_file_name is not None and "connection" not in config.attributes:
     fileConfig(config.config_file_name)
 
 target_metadata = Base.metadata
@@ -76,3 +78,9 @@ def run_migrations_online() -> None:
         context.configure(connection=connection, target_metadata=target_metadata)
         with context.begin_transaction():
             context.run_migrations()
+
+
+if context.is_offline_mode():
+    run_migrations_offline()
+else:
+    run_migrations_online()

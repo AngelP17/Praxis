@@ -34,7 +34,7 @@ class DecisionRecord(Base):
     risk_level = Column(String(20), default="low")
     requires_human_review = Column(Integer, default=1)
     decision_version = Column(String(20), default="v1")
-    rule_version = Column(String(20), default="rules-2024-Q1")
+    rule_version = Column(String(64), default="rules-2024-Q1")
     model_version = Column(String(20), nullable=True)
     replay_hash = Column(String(64), nullable=True, index=True)
     explanation_json = Column(JSON)

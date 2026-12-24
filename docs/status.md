@@ -10,11 +10,11 @@ As of this checkout:
 - The committed screenshot sets under `screenshots/`, `screenshots/praxis/`, `docs/screenshots/`, and `docs/demo/screenshots/` are generated from the production demo build via the `scripts/capture-*.mjs` Playwright scripts.
 - The current flagship proof route is `/proof/fieldlab_run_manufacturing_printer_gpo?pack=manufacturing-printer-gpo`.
 - Docker Compose is the supported backend deployment path.
+- The API applies the database migrations when it starts (`AUTO_INIT_DB=true`), on a new database and on one from an earlier version. CI records a decision on the Compose Postgres, replays it to the same hash, and does it again after an upgrade.
 - Refresh token rotation and token revocation are persisted in the database.
 
 Known gaps:
 
-- On Postgres, which Docker Compose uses, recording a decision fails: the rule version has 33 characters and `decision_records.rule_version` holds 20. Decisions are recorded and replayed on SQLite. Until this is fixed, no recorded decision can be replayed on the Compose stack.
 - No production key registry or KMS/Vault integration.
 - No real Sigstore/Rekor inclusion verification.
 - Outbox production dispatch requires explicit EventBridge-compatible configuration.
