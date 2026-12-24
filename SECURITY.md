@@ -12,7 +12,7 @@
 If you discover a security vulnerability in Praxis, please report it privately.
 
 1. **Do not** open a public issue.
-2. [Report it privately on GitHub](https://github.com/AngelP17/Praxis/security/advisories/new) with a clear description of the vulnerability.
+2. Message the maintainer through the contact links on [the maintainer's GitHub profile](https://github.com/AngelP17) with a clear description of the vulnerability.
 3. Allow reasonable time for response before any public disclosure.
 
 ## Security Measures
