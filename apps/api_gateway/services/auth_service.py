@@ -360,7 +360,7 @@ class AuthService:
         return bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
 
     def _verify_password(self, password: str, password_hash: str) -> bool:
+        # Only bcrypt hashes are accepted. Anything else fails closed.
         if not password_hash.startswith("$2b$"):
-            legacy_hash = hashlib.sha256(password.encode()).hexdigest()
-            return legacy_hash == password_hash
+            return False
         return bcrypt.checkpw(password.encode(), password_hash.encode())

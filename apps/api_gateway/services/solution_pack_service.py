@@ -10,6 +10,20 @@ logger = logging.getLogger(__name__)
 SOLUTION_PACKS_DIR = Path(__file__).resolve().parents[3] / "solution-packs"
 
 
+def find_pack_dir(pack_id: str) -> Path | None:
+    """Return the directory of an installed pack, or None.
+
+    The id comes from the caller, so it is only compared with the names on disk
+    and never joined into a path.
+    """
+    if not SOLUTION_PACKS_DIR.is_dir():
+        return None
+    for pack_dir in SOLUTION_PACKS_DIR.iterdir():
+        if pack_dir.is_dir() and pack_dir.name == pack_id:
+            return pack_dir
+    return None
+
+
 class SolutionPackService:
     def __init__(self, db: Session):
         self.db = db

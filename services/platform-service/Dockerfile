@@ -1,4 +1,4 @@
-FROM python:3.12-slim
+FROM python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
 
 WORKDIR /app
 
@@ -9,10 +9,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 COPY pyproject.toml .
+COPY requirements/base.txt requirements/base.txt
 COPY packages/ packages/
 COPY services/platform-service/ services/platform-service/
 
-RUN pip install --no-cache-dir -e ".[dev]" -e packages/astraea-core -e packages/domain -e packages/pipelines
+RUN pip install --no-cache-dir --require-hashes -r requirements/base.txt \
+    && pip install --no-cache-dir --no-deps --no-build-isolation -e . -e packages/astraea-core -e packages/domain -e packages/pipelines
 
 EXPOSE 8080
 

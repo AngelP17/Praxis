@@ -1,4 +1,4 @@
-.PHONY: install test demo demo-api demo-platform demo-decision demo-web demo-seed demo-validate demo-reset dev-api dev-platform dev-decision dev-web lint format clean clean-demo praxis-install praxis-fieldlab-up praxis-fieldlab-down praxis-demo praxis-validate-pack praxis-readout praxis-proof praxis-proof-open praxis-benchmark praxis-test praxis-floci-verify praxis-canvas-verify praxis-proof-hashes praxis-seed-graph praxis-printer-slice praxis-validate-all praxis-run-scenario praxis-run-all-scenarios praxis-scenario-benchmark praxis-sync-frontend-scenarios praxis-sync-frontend-proofs praxis-flagship-proof
+.PHONY: install test demo demo-api demo-platform demo-decision demo-web demo-seed demo-validate demo-reset dev-api dev-platform dev-decision dev-web lint format clean clean-demo praxis-install praxis-fieldlab-up praxis-fieldlab-down praxis-demo praxis-validate-pack praxis-readout praxis-proof praxis-proof-open praxis-benchmark praxis-test praxis-floci-verify praxis-canvas-verify praxis-proof-hashes praxis-seed-graph praxis-printer-slice praxis-validate-all praxis-run-scenario praxis-run-all-scenarios praxis-scenario-benchmark praxis-sync-frontend-scenarios praxis-sync-frontend-proofs praxis-flagship-proof lock
 
 install:
 	python3 -m venv .venv
@@ -177,3 +177,9 @@ praxis-flagship-proof:
 .PHONY: proof
 proof:
 	PYTHON="$${PYTHON:-.venv/bin/python}" bash scripts/fieldlab_proof.sh
+
+# Regenerate the hash-locked requirements used by CI, the Docker images and the release build (needs uv).
+lock:
+	uv pip compile --quiet --universal --python-version 3.12 --generate-hashes --upgrade --custom-compile-command "make lock" --extra dev pyproject.toml packages/astraea-core/pyproject.toml packages/pipelines/pyproject.toml requirements/build-backend.in -o requirements/base.txt
+	uv pip compile --quiet --universal --python-version 3.12 --generate-hashes --upgrade --custom-compile-command "make lock" -c requirements/base.txt requirements/ci-tools.in -o requirements/ci-tools.txt
+	uv pip compile --quiet --universal --python-version 3.12 --generate-hashes --upgrade --custom-compile-command "make lock" -c requirements/base.txt requirements/release.in -o requirements/release.txt

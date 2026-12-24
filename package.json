@@ -16,7 +16,7 @@
     "web:typecheck": "pnpm --filter praxis-web typecheck"
   },
   "devDependencies": {
-    "turbo": "^2.6.3",
+    "turbo": "^2.9.14",
     "typescript": "^5.8.3"
   },
   "pnpm": {
@@ -28,7 +28,15 @@
       "nanoid@>=3 <3.3.18": ">=3.3.18 <4",
       "source-map-js@<1.2.2": ">=1.2.2 <2",
       "follow-redirects@<1.16.2": ">=1.16.2 <2",
-      "baseline-browser-mapping@<2.11.0": ">=2.11.0 <3"
+      "baseline-browser-mapping@<2.11.0": ">=2.11.0 <3",
+      "brace-expansion@<1.1.21": ">=1.1.21 <2",
+      "brace-expansion@>=4.0.0 <5.0.12": ">=5.0.12 <6",
+      "browserslist@<4.28.7": ">=4.28.7 <5",
+      "cross-spawn@>=7.0.0 <7.1.1": ">=7.1.1 <8",
+      "js-yaml@>=4.0.0 <4.3.2": ">=4.3.2 <5",
+      "minimatch@>=7.0.0 <11.0.8": ">=11.0.8 <12",
+      "semver@>=6.0.0 <6.3.2": ">=6.3.2 <7",
+      "semver@>=7.0.0 <7.8.6": ">=7.8.6 <8"
     }
   }
 }

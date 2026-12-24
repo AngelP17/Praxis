@@ -1,11 +1,10 @@
 import json
-from pathlib import Path
 from typing import Any
 
 from astraea.praxis import PraxisProofBuilder, PraxisProofVerifier, ProofInputs
 from sqlalchemy.orm import Session
 
-ROOT = Path(__file__).resolve().parents[3]
+from apps.api_gateway.services.solution_pack_service import find_pack_dir
 
 
 class ProofService:
@@ -42,11 +41,17 @@ class ProofService:
         return self.build_proof({"solution_pack": pack_id})
 
     def _load_pack_events(self, pack_id: str) -> list[dict[str, Any]]:
-        events_path = ROOT / "solution-packs" / pack_id / "sample-events.jsonl"
+        pack_dir = find_pack_dir(pack_id)
+        if pack_dir is None:
+            return []
+        events_path = pack_dir / "sample-events.jsonl"
         if not events_path.is_file():
             return []
         return [json.loads(line) for line in events_path.read_text().splitlines() if line.strip()]
 
     def _load_customer_context(self, pack_id: str) -> str:
-        context_path = ROOT / "solution-packs" / pack_id / "customer-context.md"
+        pack_dir = find_pack_dir(pack_id)
+        if pack_dir is None:
+            return ""
+        context_path = pack_dir / "customer-context.md"
         return context_path.read_text() if context_path.is_file() else ""

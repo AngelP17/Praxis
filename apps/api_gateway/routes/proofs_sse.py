@@ -22,6 +22,8 @@ sys.path.insert(0, str(ROOT / "packages" / "astraea-core"))
 
 from astraea.praxis import PraxisProofBuilder, ProofInputs
 
+from apps.api_gateway.services.solution_pack_service import find_pack_dir
+
 router = APIRouter(prefix="/api/proofs", tags=["proofs-sse"])
 
 STAGES = [
@@ -45,7 +47,9 @@ STAGE_LABELS: dict[str, str] = {
 
 def _build_proof(pack_id: str) -> dict:
     """Build a real proof object for the given solution pack."""
-    pack_dir = ROOT / "solution-packs" / pack_id
+    pack_dir = find_pack_dir(pack_id)
+    if pack_dir is None:
+        return {}
     events_path = pack_dir / "sample-events.jsonl"
     if not events_path.is_file():
         return {}
