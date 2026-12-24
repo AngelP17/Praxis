@@ -13,6 +13,7 @@ All notable changes to Praxis will be documented in this file.
 
 ### Fixed
 - The web replay check reported "Determinism Verified" when the hashes differed or the backend failed. It now shows a mismatch as a failure and an error as unavailable, and in the demo it says that no replay was run.
+- The proof signing step passed an option that `sigstore` does not have and had no OIDC permission, so it never produced a signature. A separate job now signs the proof on `main`, verifies the signature and fails when either step does.
 - `POST /api/proofs/{pack_id}/replay` looked one folder above the repository and always answered that the pack had no events. It now rebuilds the proof twice and compares the hashes.
 - `make demo-validate` and `make demo-seed` use `httpx`, which `make install` provides, instead of the undeclared `requests`. The validation now fails when approval or the audit trail returns 404.
 - `make praxis-scenario-benchmark` runs each scenario twice through the decision engine and compares the results. Before, it printed the registry's priority and a fixed `True`.

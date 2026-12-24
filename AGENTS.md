@@ -246,7 +246,7 @@ When a verification command is blocked, report:
 - `.github/workflows/ci.yml` includes `tests/praxis` as a required Python gate and runs `pip-audit`.
 - `apps/web/package.json` `lint:gpt-taste:ci` runs with `--max-warnings=0` — any warning fails the script. A separate `lint:gpt-taste:json` variant is kept for tooling that needs JSON output.
 - `.github/workflows/ci.yml` `gpt-taste-qa` invokes `pnpm lint:gpt-taste:ci` and is a hard gate — `continue-on-error` is removed. Any GPT-taste warning fails CI.
-- `.github/workflows/fieldlab-proof.yml` starts Floci, validates the manufacturing solution pack, emits and verifies a proof, checks determinism, runs benchmarks, and attempts Sigstore signing. Sigstore signing is `continue-on-error: true`.
+- `.github/workflows/fieldlab-proof.yml` starts Floci, validates the manufacturing solution pack, emits and verifies a proof, checks determinism, and runs benchmarks. On pushes to `main`, its `sign-proof` job signs the proof with Sigstore and verifies the signature; a failure there fails the workflow. Only that job has `id-token: write`.
 - `.github/workflows/solution-pack-validation.yml` loops over every directory under `solution-packs/` and runs `scripts/validate_solution_pack.py`.
 - `docs/13-validation-and-quality-gates.md` is a human guide; prefer Makefile, package manifests, and workflows when a command conflicts.
 
