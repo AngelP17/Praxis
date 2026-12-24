@@ -19,12 +19,6 @@ type Asset = {
   dependency_json?: string;
 };
 
-const FALLBACK_ASSETS: Asset[] = [
-  { id: 101, asset_name: "Press Line 3 PLC", asset_type: "controller", site_id: "Plant-A", criticality: "critical", owner_team: "Mechanical Ops", dependency_json: "{\"upstream\": [\"edge-gateway-03\"]}" },
-  { id: 102, asset_name: "Telemetry Ingest API", asset_type: "service", site_id: "Core-Cluster", criticality: "high", owner_team: "Platform Reliability", dependency_json: "{\"upstream\": [\"ingress-controller\", \"kafka\"]}" },
-  { id: 103, asset_name: "Historian Database", asset_type: "database", site_id: "Plant-A", criticality: "high", owner_team: "Data Engineering", dependency_json: "{\"upstream\": [\"storage-array-01\"]}" },
-];
-
 export default function AssetsPage() {
   const [assets, setAssets] = useState<Asset[]>([]);
   const [search, setSearch] = useState("");
@@ -36,13 +30,12 @@ export default function AssetsPage() {
     setNotice(null);
     try {
       const rows = await fetchJsonWithTimeout<Asset[]>("/api/assets");
-      setAssets(rows.length > 0 ? rows : FALLBACK_ASSETS);
+      setAssets(rows);
       setStatus("ready");
-      if (rows.length === 0) setNotice(null);
-    } catch (error) {
-      setAssets(FALLBACK_ASSETS);
-      setStatus("ready");
-      setNotice(null);
+    } catch {
+      setAssets([]);
+      setStatus("error");
+      setNotice("The backend did not return its assets, so there is nothing to show.");
     }
   }, []);
 
@@ -120,7 +113,7 @@ export default function AssetsPage() {
 
           <section className="praxis-v2-panel p-4 sm:p-5 py-20">
             {filtered.length === 0 ? (
-              <EmptyState title="No assets found" message="No assets matched the current filters." />
+              <EmptyState title="No assets found" message={assets.length === 0 ? "The backend has no assets recorded yet." : "No assets matched the current filters."} />
             ) : (
               <div className="overflow-x-auto">
                 <table className="min-w-full border-separate border-spacing-y-2">

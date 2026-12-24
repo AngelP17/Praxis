@@ -2,71 +2,57 @@
 
 Provides:
     GET /health/floci
-    Returns per-service status by querying Floci resources.
+    Probes the database and each Floci service, and reports what answered.
 """
 
 from __future__ import annotations
 
 import logging
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
+from sqlalchemy import text
+from sqlalchemy.orm import Session
 
+from apps.api_gateway.deps import get_db
 from apps.api_gateway.schemas.openapi import HealthResponse
+from apps.api_gateway.services.floci_health import (
+    build_floci_client,
+    overall_status,
+    probe_floci_services,
+)
 
 logger = logging.getLogger(__name__)
 
+_GET_DB_DEPENDENCY = Depends(get_db)
+
 router = APIRouter(prefix="/health", tags=["health"])
 
-try:
-    from services.fieldlab_service import FlociClient
 
-    HAS_FLOCI = True
-except ImportError:
-    HAS_FLOCI = False
+def _database_status(db: Session) -> str:
+    try:
+        db.execute(text("SELECT 1"))
+        return "connected"
+    except Exception:
+        logger.exception("Database health probe failed")
+        return "unreachable"
 
 
 @router.get("/floci", response_model=HealthResponse)
-async def floci_health():
-    """Return detailed Floci service health status."""
-    if not HAS_FLOCI:
-        return {
-            "status": "unavailable",
-            "version": "2.0.0",
-            "database": "unknown",
-            "floci": "not_configured",
-        }
-
+def floci_health(db: Session = _GET_DB_DEPENDENCY):
+    """Return the measured status of the database and of each Floci service."""
+    services: dict[str, dict[str, str]] = {}
     try:
-        client = FlociClient(endpoint_url="http://localhost:4566")
-        health = client.healthcheck()
-
-        services = {}
-        for svc in ["sqs", "s3", "dynamodb", "events"]:
-            try:
-                status = (
-                    client.check_service(svc)
-                    if hasattr(client, "check_service")
-                    else {"status": "ok"}
-                )
-                services[svc] = {
-                    "status": "healthy" if status.get("status") == "ok" else "degraded",
-                    "endpoint": "http://localhost:4566",
-                }
-            except Exception:
-                logger.exception("Floci service health probe failed: %s", svc)
-                services[svc] = {"status": "unreachable", "endpoint": "http://localhost:4566"}
-
-        return {
-            "status": "healthy" if health.get("status") == "ok" else "degraded",
-            "version": "2.0.0",
-            "database": "connected",
-            "floci": "healthy",
-        }
+        services = probe_floci_services(build_floci_client())
+        floci = overall_status(services)
     except Exception:
         logger.exception("Floci health check failed")
-        return {
-            "status": "degraded",
-            "version": "2.0.0",
-            "database": "connected",
-            "floci": "unreachable",
-        }
+        floci = "unreachable"
+
+    database = _database_status(db)
+    return {
+        "status": "healthy" if floci == "healthy" and database == "connected" else "degraded",
+        "version": "2.0.0",
+        "database": database,
+        "floci": floci,
+        "services": services,
+    }

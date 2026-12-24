@@ -68,7 +68,7 @@ Run decision engine against an event.
 Get decision detail.
 
 ### POST /api/decisions/{decision_id}/replay
-Replay decision deterministically.
+Rebuild the decision from its stored event, hash it again and compare with the stored hash. The response has `stored_replay_hash`, `replayed_hash` and `determinism`. Only a response whose two hashes are present and equal is a match. The built-in registry records (such as `INC-4821`) carry `"sample": true` and are not replayed.
 
 ### POST /api/decisions/{decision_id}/approve
 Approve recommendation.

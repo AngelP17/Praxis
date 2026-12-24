@@ -49,7 +49,9 @@ test("runs printer GPO drift from event intake to proof export", async ({ page }
   await expect(page.getByText("Evidence trust").first()).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText("83%").first()).toBeVisible();
   await expect(page.getByText("Priority").first()).toBeVisible();
-  await expect(page.getByText("L0 verified").first()).toBeVisible();
+  // No verifier runs in the demo, so the page must say so instead of "L0 verified".
+  await expect(page.getByText("Sample, not checked").first()).toBeVisible();
+  await expect(page.getByText("L0 verified")).toHaveCount(0);
   await expect(page.getByText(/printer[ _]deployment[ _]policy[ _]drift/i).first()).toBeVisible({ timeout: 30_000 });
 
   // 7. Human approval gate is captured in the journey and the proof is exportable
@@ -62,7 +64,7 @@ test("runs printer GPO drift from event intake to proof export", async ({ page }
   const liveCount = await page.getByText("Live data active").count();
   const snapshotCount = await page.getByText("operations snapshot").count();
   const staleCount = await page.getByText("Stale data with last known records").count();
-  const nominalCount = await page.getByText(/live metrics nominal|sites live/).count();
+  const nominalCount = await page.getByText(/sample metrics nominal|sample attention required|sample critical load|live metrics nominal/).count();
   expect(liveCount + snapshotCount + staleCount + nominalCount).toBeGreaterThan(0);
 
   // 9. Audit ledger exposes the export affordance

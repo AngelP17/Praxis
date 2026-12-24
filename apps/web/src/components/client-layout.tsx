@@ -2,6 +2,7 @@
 
 import { AuthGate } from "@/components/auth-gate";
 import { NotificationProvider, ToastContainer, useNotifications } from "@/components/notifications";
+import { SampleDataBanner } from "@/components/sample-data-banner";
 import { AnimatePresence, motion } from "motion/react";
 import { usePathname } from "next/navigation";
 
@@ -32,6 +33,7 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
           </motion.div>
         </AnimatePresence>
       </AuthGate>
+      <SampleDataBanner />
       <ToastViewport />
     </NotificationProvider>
   );

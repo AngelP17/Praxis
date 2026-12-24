@@ -12,6 +12,12 @@ All notable changes to Praxis will be documented in this file.
 - Workflow tokens are read-only unless a job needs more, and development-only web packages with known vulnerabilities are updated.
 
 ### Fixed
+- The Decision Center and Replay pages say that a replay matched only when the backend replayed the decision and both hashes agree. A mismatch, an outage, a decision that was never replayed and demo data each have their own label.
+- Pages that filled a failed or empty request with sample records now show the failure or an empty state: audit, incidents, assets, reports, platform, event ingestion, ontology, recommendations, value case and proof.
+- Demo responses carry `x-praxis-data: sample`, and pages that use one show a "Sample data" banner. Demo answers no longer report a verified proof, a healthy service or a deterministic run.
+- `/health/floci` probes the database and each Floci service instead of answering "not configured". `/api/floci/health` no longer returns an invented uptime, and CloudWatch is `not_checked`.
+- The proof pipeline stream reports the steps it runs (load, build, hash, verify) and ends with `failed` when one fails.
+- Invented figures are gone from the overview, decision and readout pages: trend lines, signal weights, an "incidents per week" drop, and a hash chain in the command workbench.
 - The web replay check reported "Determinism Verified" when the hashes differed or the backend failed. It now shows a mismatch as a failure and an error as unavailable, and in the demo it says that no replay was run.
 - The proof signing step passed an option that `sigstore` does not have and had no OIDC permission, so it never produced a signature. A separate job now signs the proof on `main`, verifies the signature and fails when either step does.
 - `POST /api/proofs/{pack_id}/replay` looked one folder above the repository and always answered that the pack had no events. It now rebuilds the proof twice and compares the hashes.

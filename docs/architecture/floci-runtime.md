@@ -76,16 +76,18 @@ python scripts/check_floci_runtime.py
 
 ## Health Check
 
-The `/api/floci/health` endpoint returns live status:
+`/health/floci` and `/api/floci/health` make one read-only call to each service on every request and report the result. A service that answered is `healthy`, one that failed is `unreachable`, and one that was not probed is `not_checked`. When the first call fails and nothing has answered yet, the rest are `not_checked`, because each would wait for the same timeout. CloudWatch has no probe, so it is always `not_checked`.
+
+`/api/floci/health` with every service up:
 
 ```json
 {
   "floci_available": true,
-  "s3":    { "status": "healthy", "uptime": "2h 34m" },
-  "sqs":   { "status": "healthy", "uptime": "2h 34m" },
-  "dynamodb":   { "status": "healthy", "uptime": "2h 34m" },
-  "eventbridge": { "status": "healthy", "uptime": "2h 34m" },
-  "cloudwatch":  { "status": "healthy", "uptime": "2h 34m" }
+  "s3": { "status": "healthy" },
+  "sqs": { "status": "healthy" },
+  "dynamodb": { "status": "healthy" },
+  "eventbridge": { "status": "healthy" },
+  "cloudwatch": { "status": "not_checked" }
 }
 ```
 

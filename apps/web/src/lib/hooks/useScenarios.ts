@@ -8,6 +8,7 @@ import {
   type ScenarioResponse,
 } from "@/lib/scenarios";
 import { fetchJsonWithTimeout } from "@/lib/api";
+import { noteSampleData } from "@/lib/sample-data";
 
 export function useScenarios() {
   const [scenarios, setScenarios] = useState<Scenario[]>(FALLBACK_SCENARIOS);
@@ -20,7 +21,8 @@ export function useScenarios() {
         setScenarios(adaptScenarios(data));
       }
     } catch {
-      // keep fallback
+      // The built-in definitions stay on screen, marked as sample data.
+      noteSampleData();
     } finally {
       setReady(true);
     }

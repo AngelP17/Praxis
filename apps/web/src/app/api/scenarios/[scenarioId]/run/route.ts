@@ -33,8 +33,10 @@ export async function POST(
           priority_score: scenario.priorityScore,
           risk_level: scenario.severity,
           replay_hash: hash,
-          determinism: true,
-          replayed_at: new Date().toISOString(),
+          // Nothing was run or replayed for this sample.
+          demo: true,
+          determinism: null,
+          replayed_at: null,
           auto_approved: false,
           estimated_value_usd: scenario.estimatedValueUsd,
         };

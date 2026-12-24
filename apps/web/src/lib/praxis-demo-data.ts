@@ -28,7 +28,7 @@ export const DEMO_PACKS: SolutionPack[] = [
     eventCount: 8,
     score: "0.87",
     annualValue: "$38,400",
-    status: "fieldlab-verified",
+    status: "sample",
     rootCause: "gpo_permission_drift",
     recommendedAction: "approve_remediation",
     priorityScore: 0.87,
@@ -119,22 +119,21 @@ export const DEMO_PACKS: SolutionPack[] = [
 ];
 
 export const DEMO_PIPELINE_STAGES = [
-  { stage: "s3.write", label: "Archiving raw events to S3" },
-  { stage: "sqs.send", label: "Queuing incident events via SQS" },
-  { stage: "dynamo.put", label: "Writing state to DynamoDB" },
-  { stage: "events.emit", label: "Emitting workflow events via EventBridge" },
-  { stage: "proof.hash", label: "Computing deterministic proof hash" },
-  { stage: "proof.verify", label: "Verifying L0 proof contract" },
+  { stage: "events.load", label: "Sample: pack events" },
+  { stage: "proof.build", label: "Sample: scored decision and proof" },
+  { stage: "proof.hash", label: "Sample: canonical proof hash" },
+  { stage: "proof.verify", label: "Sample: verifier step, not run here" },
 ] as const;
 
+// No service is probed in the demo, so none may read as healthy.
 export const DEMO_HEALTH = {
-  status: "healthy",
+  status: "sample",
   endpoint: "demo://fieldlab",
   services: {
-    s3: { status: "healthy", endpoint: "demo://s3" },
-    sqs: { status: "healthy", endpoint: "demo://sqs" },
-    dynamodb: { status: "healthy", endpoint: "demo://dynamodb" },
-    events: { status: "healthy", endpoint: "demo://events" },
+    s3: { status: "not_checked", endpoint: "demo://s3" },
+    sqs: { status: "not_checked", endpoint: "demo://sqs" },
+    dynamodb: { status: "not_checked", endpoint: "demo://dynamodb" },
+    events: { status: "not_checked", endpoint: "demo://events" },
   },
 };
 
@@ -196,11 +195,11 @@ export function getDemoTimeline(packId = "manufacturing-printer-gpo", runId = `d
       proof_hash: proof.proof_hash,
     },
     events: [
-      { event_type: "SignalsIngested", status: "verified", actor: "fieldlab", proof_impact: packFor(packId).event_count },
-      { event_type: "OntologyCompiled", status: "verified", actor: "compiler", proof_impact: proof.ontology.objects_created },
-      { event_type: "DecisionScored", status: "verified", actor: "astraea", proof_impact: proof.decision.priority_score },
+      { event_type: "SignalsIngested", status: "sample", actor: "fieldlab", proof_impact: packFor(packId).event_count },
+      { event_type: "OntologyCompiled", status: "sample", actor: "compiler", proof_impact: proof.ontology.objects_created },
+      { event_type: "DecisionScored", status: "sample", actor: "astraea", proof_impact: proof.decision.priority_score },
       { event_type: "ActionPrepared", status: "pending_review", actor: "operator", proof_impact: proof.action.recommended_action },
-      { event_type: "ProofBuilt", status: "verified", actor: "api", proof_impact: proof.proof_hash },
+      { event_type: "ProofBuilt", status: "sample", actor: "api", proof_impact: proof.proof_hash },
     ],
   };
 }
@@ -246,7 +245,8 @@ export function getDemoPipelineCompletion(packId = "manufacturing-printer-gpo", 
     run_id: proof.run_id,
     solution_pack: packId,
     proof_hash: proof.proof_hash,
-    conformance: "L0",
+    demo: true,
+    conformance: "not checked",
     events_processed: proof.evidence.raw_events,
     ontology_objects: proof.ontology.objects_created,
     priority_score: proof.decision.priority_score,

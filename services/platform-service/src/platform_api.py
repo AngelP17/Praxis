@@ -252,6 +252,7 @@ async def platform_runbooks() -> list[dict[str, Any]]:
 @router.get("/topology")
 async def platform_topology() -> dict[str, Any]:
     return {
+        "mode": "sample",
         "nodes": [
             {
                 "id": "local",

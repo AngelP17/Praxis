@@ -9,7 +9,7 @@ export function PackCatalog() {
   const topbarRight = (
     <>
       <Pill>{packs.length} packs</Pill>
-      <PrimaryAction href="/field-workbench?pack=manufacturing-printer-gpo">Open verified pack</PrimaryAction>
+      <PrimaryAction href="/field-workbench?pack=manufacturing-printer-gpo">Open flagship pack</PrimaryAction>
     </>
   );
 

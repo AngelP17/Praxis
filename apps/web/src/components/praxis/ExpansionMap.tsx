@@ -39,10 +39,9 @@ export function ExpansionMap({ packId: propPackId }: { packId?: string }) {
     );
   }
 
-  const adjacentCases = (proof.expansion ?? []).map((item, index) => ({
+  const adjacentCases = (proof.expansion ?? []).map((item) => ({
     name: item.name,
     score: item.expansion_score,
-    rationale: index % 2 === 0 ? "Shared data model and stakeholder overlap" : "Reusable implementation path",
   }));
 
   const topbarRight = (
@@ -101,7 +100,6 @@ export function ExpansionMap({ packId: propPackId }: { packId?: string }) {
                     <span className="font-mono text-[10px] uppercase" style={{ color: "var(--praxis-plasma)" }}>#{String(index + 1).padStart(2, "0")}</span>
                     <span className="text-sm">{item.name}</span>
                   </div>
-                  <div className="mt-1 text-xs text-[var(--praxis-mute)]">{item.rationale}</div>
                 </div>
                 <div className="flex items-center gap-3">
                   <span className="font-display text-3xl" style={{ color: "var(--praxis-argon)" }}>{item.score.toFixed(2)}</span>

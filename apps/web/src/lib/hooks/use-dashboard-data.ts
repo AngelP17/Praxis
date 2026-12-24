@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Ticket, Incident } from "@/types";
-import { DEMO_TICKETS, DEMO_INCIDENTS, DEMO_METRICS } from "@/lib/demo-scenario";
 import { IS_DEMO_MODE } from "@/lib/demo-mode";
 import { deriveDemoMetrics, useDemoSessionStore } from "@/lib/demo/demo-session-store";
 import { fetchJsonWithTimeout } from "@/lib/api";
@@ -14,7 +13,6 @@ export type DashboardMetrics = {
   openTickets: number;
   criticalTickets: number;
   resolvedToday: number;
-  avgDecisionLatency: number;
   incidentCount: number;
   slaRiskCount: number;
   systemStatus: SystemStatus;
@@ -65,7 +63,6 @@ export function useDashboardData() {
         openTickets: openTickets.length,
         criticalTickets: openTickets.filter((t) => t.priority_raw === "Critical").length,
         resolvedToday: resolvedToday.length,
-        avgDecisionLatency: demoMetrics.avg_decision_latency_ms,
         incidentCount: demoIncidents.length,
         slaRiskCount: demoMetrics.sla_breach_risk,
         systemStatus: "unknown",
@@ -93,76 +90,46 @@ export function useDashboardData() {
         fetchJsonWithTimeout<Ticket[]>("/api/tickets?limit=50", 5000),
       ]);
 
-      const liveMetrics = metrics.status === "fulfilled" ? metrics.value : null;
-      const liveIncidents = incidents.status === "fulfilled" && Array.isArray(incidents.value) ? incidents.value : [];
-      const liveTickets = tickets.status === "fulfilled" && Array.isArray(tickets.value) ? tickets.value : [];
-
-      const fallbackTickets = IS_DEMO_MODE && liveTickets.length === 0 ? DEMO_TICKETS : liveTickets;
-      const fallbackIncidents = IS_DEMO_MODE && liveIncidents.length === 0 ? DEMO_INCIDENTS : liveIncidents;
-      const fallbackMetrics = liveMetrics || (IS_DEMO_MODE ? DEMO_METRICS : { sla_breach_risk: 0 });
-
-      const openTickets = fallbackTickets.filter((t) => !["Resolved", "Closed"].includes(t.status));
-      const criticalTickets = openTickets.filter((t) => t.priority_raw === "Critical");
-      const resolvedToday = fallbackTickets.filter((t) => {
-        if (!t.resolved_at) return false;
-        const resolved = new Date(t.resolved_at);
-        const now = new Date();
-        return resolved.toDateString() === now.toDateString();
-      });
-
-      const dashboardMetrics: DashboardMetrics = {
-        totalTickets: fallbackTickets.length,
-        openTickets: openTickets.length,
-        criticalTickets: criticalTickets.length,
-        resolvedToday: resolvedToday.length,
-        avgDecisionLatency: 0,
-        incidentCount: fallbackIncidents.length,
-        slaRiskCount: fallbackMetrics.sla_breach_risk ?? 0,
-        systemStatus: "unknown",
-      };
-      dashboardMetrics.systemStatus = calculateSystemStatus(dashboardMetrics);
-
       const errorMessages: string[] = [];
       if (metrics.status === "rejected") errorMessages.push(`Metrics: ${metrics.reason.message}`);
       if (incidents.status === "rejected") errorMessages.push(`Incidents: ${incidents.reason.message}`);
       if (tickets.status === "rejected") errorMessages.push(`Tickets: ${tickets.reason.message}`);
 
+      const liveIncidents = incidents.status === "fulfilled" && Array.isArray(incidents.value) ? incidents.value : [];
+      const liveTickets = tickets.status === "fulfilled" && Array.isArray(tickets.value) ? tickets.value : [];
+      const openTickets = liveTickets.filter((t) => !["Resolved", "Closed"].includes(t.status));
+
+      // A missing answer is not a zero: without all three there is no status to report.
+      let dashboardMetrics: DashboardMetrics | null = null;
+      if (metrics.status === "fulfilled" && errorMessages.length === 0) {
+        const today = new Date().toDateString();
+        dashboardMetrics = {
+          totalTickets: liveTickets.length,
+          openTickets: openTickets.length,
+          criticalTickets: openTickets.filter((t) => t.priority_raw === "Critical").length,
+          resolvedToday: liveTickets.filter((t) => t.resolved_at && new Date(t.resolved_at).toDateString() === today).length,
+          incidentCount: liveIncidents.length,
+          slaRiskCount: metrics.value.sla_breach_risk ?? 0,
+          systemStatus: "unknown",
+        };
+        dashboardMetrics.systemStatus = calculateSystemStatus(dashboardMetrics);
+      }
+
       setState({
         metrics: dashboardMetrics,
         recentTickets: openTickets.slice(0, 10),
-        activeIncidents: fallbackIncidents.filter((i) => i.status !== "Closed" && i.status !== "Resolved").slice(0, 6),
-        status: errorMessages.length > 0 && !IS_DEMO_MODE ? "error" : "ready",
-        errorMessage: errorMessages.length > 0 && !IS_DEMO_MODE ? errorMessages.join("; ") : null,
+        activeIncidents: liveIncidents.filter((i) => i.status !== "Closed" && i.status !== "Resolved").slice(0, 6),
+        status: errorMessages.length > 0 ? "error" : "ready",
+        errorMessage: errorMessages.length > 0 ? errorMessages.join("; ") : null,
         lastUpdated: Date.now(),
       });
     } catch (error) {
-      if (!IS_DEMO_MODE) {
-        setState({
-          metrics: null,
-          recentTickets: [],
-          activeIncidents: [],
-          status: "error",
-          errorMessage: error instanceof Error ? error.message : "Live dashboard data unavailable.",
-          lastUpdated: Date.now(),
-        });
-        return;
-      }
-      const openTickets = DEMO_TICKETS.filter((t) => !["Resolved", "Closed"].includes(t.status));
       setState({
-        metrics: {
-          totalTickets: DEMO_TICKETS.length,
-          openTickets: openTickets.length,
-          criticalTickets: openTickets.filter((t) => t.priority_raw === "Critical").length,
-          resolvedToday: 0,
-          avgDecisionLatency: DEMO_METRICS.avg_decision_latency_ms,
-          incidentCount: DEMO_INCIDENTS.length,
-          slaRiskCount: DEMO_METRICS.sla_breach_risk,
-          systemStatus: "degraded",
-        },
-        recentTickets: openTickets.slice(0, 10),
-        activeIncidents: DEMO_INCIDENTS.filter((i) => i.status !== "Closed" && i.status !== "Resolved").slice(0, 6),
-        status: "ready",
-        errorMessage: null,
+        metrics: null,
+        recentTickets: [],
+        activeIncidents: [],
+        status: "error",
+        errorMessage: error instanceof Error ? error.message : "Live dashboard data unavailable.",
         lastUpdated: Date.now(),
       });
     }

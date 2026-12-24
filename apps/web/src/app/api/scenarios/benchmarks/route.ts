@@ -25,7 +25,8 @@ export async function GET() {
         risk_level: s.severity,
         priority_score: s.priorityScore,
         replay_hash: hash,
-        deterministic: true,
+        // Nothing was replayed for this sample.
+        deterministic: null,
         estimated_value_usd: s.estimatedValueUsd,
       };
     })

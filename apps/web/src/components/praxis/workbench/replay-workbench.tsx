@@ -3,44 +3,8 @@
 import Link from "next/link";
 import { ArrowsClockwise, ArrowSquareOut, Hash, Pulse, ShieldCheck, TrendUp } from "@phosphor-icons/react";
 import { DecisionExplanationPanel } from "@/components/decision-explanation-panel";
+import { REPLAY_STATE_COPY, readReplayState, type DecisionReplay } from "@/lib/decision-replay";
 import { GhostAction, Pill, PrimaryAction, TopbarTitle, WorkbenchShell } from "./WorkbenchShell";
-
-type ReplayPayload = {
-  decision: {
-    id: number;
-    event_id?: string;
-    priority_score?: number;
-    confidence_score?: number;
-    root_cause_hypothesis?: string;
-    risk_level?: string;
-    replay_hash?: string;
-  };
-  original_event?: {
-    event_id?: string;
-    event_type?: string;
-    asset_id?: string;
-    site?: string;
-    severity?: string;
-  };
-  replayed_decision?: {
-    priority_score?: number;
-    confidence_score?: number;
-    root_cause_hypothesis?: string;
-    rationale?: {
-      impacted_assets?: Array<{
-        asset_name?: string;
-        criticality?: string;
-        depth?: number;
-        relationship?: string;
-      }>;
-    };
-  };
-  stored_replay_hash?: string;
-  replayed_hash?: string;
-  determinism?: boolean;
-  feedback: Array<{ feedback_type?: string; feedback_note?: string; note?: string; feedback_ts?: string; created_at?: string; operator_id?: string; actor?: string }>;
-  replayed_at?: string;
-};
 
 function fmtTs(value: string) {
   try {
@@ -50,8 +14,8 @@ function fmtTs(value: string) {
   }
 }
 
-function ReplayStat({ label, value, tone = "default" }: { label: string; value: string; tone?: "default" | "plasma" | "argon" }) {
-  const color = tone === "plasma" ? "var(--praxis-plasma)" : tone === "argon" ? "var(--praxis-argon)" : "var(--praxis-bone)";
+function ReplayStat({ label, value, tone = "default" }: { label: string; value: string; tone?: "default" | "plasma" | "argon" | "crit" }) {
+  const color = tone === "default" ? "var(--praxis-bone)" : `var(--praxis-${tone})`;
   return (
     <div className="overflow-hidden border border-[var(--praxis-line)] bg-[linear-gradient(180deg,rgba(19,18,31,0.9),rgba(10,10,20,0.82))] p-4">
       <div className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-[var(--praxis-mute)]">{label}</div>
@@ -65,20 +29,21 @@ function ReplayStat({ label, value, tone = "default" }: { label: string; value: 
 export function PraxisReplayWorkbench({
   id,
   payload,
-  mode,
-  notice,
 }: {
   id: string;
-  payload: ReplayPayload;
-  mode: "live" | "demo";
-  notice?: string;
+  payload: DecisionReplay;
 }) {
+  const mode = payload.demo ? "demo" : "live";
+  const state = readReplayState({ outcome: "loaded", replay: payload });
+  const replayCopy = REPLAY_STATE_COPY[state];
+  const compared = state === "matched" || state === "mismatch";
+  const explanation = payload.decision.explanation;
   const latest = payload.replayed_decision ?? payload.decision;
-  const proofHash = payload.replayed_hash || payload.stored_replay_hash || payload.decision.replay_hash || `sha256:replay.${id.toLowerCase()}.c9a2f`;
+  const proofHash = payload.replayed_hash || payload.stored_replay_hash || payload.decision.replay_hash || "no replay hash recorded";
   const impactedAssets = payload.replayed_decision?.rationale?.impacted_assets ?? [];
   const topbarRight = (
     <>
-      <Pill tone={mode === "live" ? "argon" : "plasma"}>{mode === "live" ? "Live Replay" : "Demo Snapshot"}</Pill>
+      <Pill tone={mode === "live" ? "argon" : "plasma"}>{mode === "live" ? "Backend Record" : "Demo Snapshot"}</Pill>
       <Pill>{impactedAssets.length} impacted assets</Pill>
       <PrimaryAction href={`/incidents/${id}`}>View Incident</PrimaryAction>
       <GhostAction href="/audit">Audit Bundle</GhostAction>
@@ -89,7 +54,7 @@ export function PraxisReplayWorkbench({
     <WorkbenchShell
       runId={id}
       packName={payload.original_event?.event_id || String(payload.decision.id)}
-      topbar={<TopbarTitle title="Replay Forensics" subtitle="Deterministic event trail, decision drift, and operator review" right={topbarRight} />}
+      topbar={<TopbarTitle title="Replay Forensics" subtitle="Event trail, decision drift, and operator review" right={topbarRight} />}
     >
       <div className="relative overflow-x-hidden px-4 py-8 sm:px-6 lg:px-8">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-[radial-gradient(circle_at_top,rgba(139,92,255,0.14),transparent_66%)]" />
@@ -99,8 +64,8 @@ export function PraxisReplayWorkbench({
               <div>
                 <div className="flex flex-wrap items-center gap-3">
                   <Pill tone="plasma"><Hash size={12} /> Replay Trace</Pill>
-                  <Pill tone={mode === "live" ? "argon" : "default"}><Pulse size={12} /> {mode === "live" ? "Live" : "Snapshot"}</Pill>
-                  <Pill><ArrowsClockwise size={12} /> Deterministic Path</Pill>
+                  <Pill tone={mode === "live" ? "argon" : "default"}><Pulse size={12} /> {mode === "live" ? "Backend record" : "Sample"}</Pill>
+                  <Pill tone={replayCopy.tone}><ArrowsClockwise size={12} /> {replayCopy.label}</Pill>
                 </div>
                 <h1 className="mt-5 max-w-5xl font-display text-[clamp(2.5rem,5vw,5rem)] font-semibold leading-[0.95] tracking-[-0.04em] text-[var(--praxis-bone)]">
                   Replay every signal, operator touch, and decision edge without leaving the proof surface.
@@ -124,21 +89,19 @@ export function PraxisReplayWorkbench({
                   value={latest?.confidence_score != null ? (latest.confidence_score > 1 ? latest.confidence_score / 100 : latest.confidence_score).toFixed(2) : "n/a"}
                   tone="argon"
                 />
-                <ReplayStat label="Determinism" value={payload.determinism ? "True" : "Pending"} />
+                <ReplayStat label="Determinism" value={state === "matched" ? "Matched" : state === "mismatch" ? "Failed" : "Not checked"} tone={compared ? (state === "matched" ? "argon" : "crit") : "default"} />
                 <ReplayStat label="Impacted Assets" value={impactedAssets.length.toString()} />
               </div>
             </div>
-            {notice ? (
-              <div className="mt-5 inline-flex items-center gap-2 border border-[var(--praxis-plasma)] bg-[color-mix(in_srgb,var(--praxis-plasma)_12%,transparent)] px-4 py-2 font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--praxis-bone)]">
-                <ShieldCheck size={12} className="text-[var(--praxis-plasma)]" />
-                {notice}
-              </div>
-            ) : null}
+            <div role="status" data-testid="replay-state" data-state={state} className="mt-5 inline-flex items-center gap-2 border px-4 py-2 font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--praxis-bone)]" style={{ borderColor: replayCopy.tone === "default" ? "var(--praxis-line)" : `var(--praxis-${replayCopy.tone})` }}>
+              <ShieldCheck size={12} />
+              {replayCopy.detail}
+            </div>
           </section>
 
           <section className="grid grid-cols-12 grid-flow-dense gap-5 py-20 md:py-24">
             <div className="col-span-12 md:col-span-6 xl:col-span-3">
-              <ReplayStat label="Review Mode" value={mode === "live" ? "Live" : "Demo"} tone={mode === "live" ? "argon" : "plasma"} />
+              <ReplayStat label="Record Source" value={mode === "live" ? "Backend" : "Demo"} tone={mode === "live" ? "argon" : "plasma"} />
             </div>
             <div className="col-span-12 md:col-span-6 xl:col-span-3">
               <ReplayStat label="Asset" value={payload.original_event?.asset_id || "n/a"} />
@@ -147,7 +110,7 @@ export function PraxisReplayWorkbench({
               <ReplayStat label="Site" value={payload.original_event?.site || "n/a"} />
             </div>
             <div className="col-span-12 md:col-span-6 xl:col-span-3">
-              <ReplayStat label="Replay Status" value={payload.determinism ? "Matched" : "Review"} />
+              <ReplayStat label="Replay Status" value={replayCopy.label} tone={replayCopy.tone} />
             </div>
           </section>
 
@@ -157,20 +120,20 @@ export function PraxisReplayWorkbench({
                 <div className="flex items-center justify-between gap-3">
                   <div>
                     <div className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-[var(--praxis-mute)]">Replay Proof</div>
-                    <div className="mt-2 font-display text-[24px] tracking-[-0.03em] text-[var(--praxis-bone)]">Stored and replayed decisions share the same canonical path.</div>
+                    <div className="mt-2 font-display text-[24px] tracking-[-0.03em] text-[var(--praxis-bone)]">Stored and replayed hashes, side by side.</div>
                   </div>
-                  <Pill>{payload.determinism ? "deterministic" : "check required"}</Pill>
+                  <Pill tone={replayCopy.tone}>{replayCopy.label}</Pill>
                 </div>
                 <div className="mt-5 flex flex-col gap-3">
                   <div className="grid grid-cols-1 grid-flow-dense gap-3 border border-[var(--praxis-line)] bg-[rgba(10,10,20,0.54)] px-4 py-4 md:grid-cols-[150px_110px_minmax(0,1fr)] md:items-center">
                     <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--praxis-mute)]">Stored Hash</div>
-                    <Pill tone="plasma">recorded</Pill>
+                    <Pill tone="plasma">{payload.demo ? "sample" : payload.stored_replay_hash ? "recorded" : "missing"}</Pill>
                     <div className="mono-data min-w-0 break-all text-[13px] leading-6 text-[var(--praxis-bone)]">{payload.stored_replay_hash || "Unavailable"}</div>
                   </div>
                   <div className="grid grid-cols-1 grid-flow-dense gap-3 border border-[var(--praxis-line)] bg-[rgba(10,10,20,0.54)] px-4 py-4 md:grid-cols-[150px_110px_minmax(0,1fr)] md:items-center">
                     <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--praxis-mute)]">Replayed Hash</div>
-                    <Pill tone={payload.determinism ? "argon" : "plasma"}>{payload.determinism ? "matched" : "drift"}</Pill>
-                    <div className="mono-data min-w-0 break-all text-[13px] leading-6 text-[var(--praxis-bone)]">{payload.replayed_hash || "Unavailable"}</div>
+                    <Pill tone={compared ? replayCopy.tone : "default"}>{state === "matched" ? "matched" : state === "mismatch" ? "drift" : "not run"}</Pill>
+                    <div className="mono-data min-w-0 break-all text-[13px] leading-6 text-[var(--praxis-bone)]">{payload.replayed_hash || "No replay was run"}</div>
                   </div>
                 </div>
               </div>
@@ -181,7 +144,7 @@ export function PraxisReplayWorkbench({
                 <div className="flex items-center justify-between gap-3">
                   <div>
                     <div className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-[var(--praxis-mute)]">Event Context</div>
-                    <div className="mt-2 font-display text-[24px] tracking-[-0.03em] text-[var(--praxis-bone)]">The original event stays visible beside the proof.</div>
+                    <div className="mt-2 font-display text-[24px] tracking-[-0.03em] text-[var(--praxis-bone)]">The original event stays visible beside the record.</div>
                   </div>
                   <Pill tone="argon"><TrendUp size={12} /> {payload.original_event?.severity || "unknown"}</Pill>
                 </div>
@@ -233,43 +196,13 @@ export function PraxisReplayWorkbench({
             </div>
 
             <div className="col-span-12 xl:col-span-7">
-              <DecisionExplanationPanel
-                explanation={{
-                  integrity_score: {
-                    replayability: payload.determinism ? 1.0 : 0.72,
-                    evidence_coverage: 0.75,
-                    counterfactual_stability: 0.88,
-                    human_review_state: payload.feedback.length > 0 ? 1.0 : 0.0,
-                    uncertainty_penalty: 0.01,
-                    integrity_score: payload.determinism ? 0.94 : 0.81,
-                  },
-                  top_causal_factors: [
-                    { node_id: "sig-primary", node_type: "signal", source_id: payload.original_event?.asset_id || "upstream-source", provenance_weight: 0.82, confidence: latest?.confidence_score ?? 0.92, severity: "critical" },
-                    { node_id: `tick-${id.replace(/\D/g, "") || "0"}`, node_type: "ticket", source_id: "operator", provenance_weight: 0.71, confidence: latest?.confidence_score ?? 0.91, severity: "high" },
-                  ],
-                  missing_evidence: [],
-                  calibration_trace: payload.feedback.map((feedback) => ({
-                    decision_id: id,
-                    feedback_type: feedback.feedback_type ?? "review",
-                    operator_id: feedback.operator_id ?? feedback.actor ?? "operator",
-                    original_confidence: latest?.confidence_score ?? 0.85,
-                    calibrated_confidence: latest?.confidence_score ?? 0.85,
-                    calibration_delta: 0.0,
-                    timestamp: feedback.feedback_ts ?? feedback.created_at ?? "",
-                    note: feedback.feedback_note ?? feedback.note ?? "",
-                    preserved_audit_hash: "",
-                  })),
-                  counterfactuals: {
-                    baseline_score: latest?.priority_score ? latest.priority_score / 100 : 0.85,
-                    baseline_confidence: latest?.confidence_score ?? 0.85,
-                    perturbations: [
-                      { name: "Remove primary telemetry", action: "remove", target_node_id: "sig-primary", score_delta: -0.18, confidence_delta: -0.12, new_score: 0.73, new_confidence: 0.8 },
-                      { name: "Remove operator ticket", action: "remove", target_node_id: `tick-${id.replace(/\D/g, "") || "0"}`, score_delta: -0.09, confidence_delta: -0.06, new_score: 0.82, new_confidence: 0.86 },
-                    ],
-                    stability_score: 0.88,
-                  },
-                }}
-              />
+              {explanation ? (
+                <DecisionExplanationPanel explanation={explanation} />
+              ) : (
+                <div className="border border-[var(--praxis-line)] bg-[rgba(10,10,20,0.54)] px-4 py-5 text-sm text-[var(--praxis-muted)]">
+                  No decision explanation is recorded for this replay.
+                </div>
+              )}
             </div>
           </section>
 

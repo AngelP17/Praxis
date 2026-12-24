@@ -96,7 +96,8 @@ def replay_case(self, case_id: str) -> dict[str, Any]:
             "status": "success",
             "case_id": case_id,
             "result": result,
-            "verified": True,
+            # The stored result is only read back; nothing is recomputed here.
+            "verified": False,
             "task_id": self.request.id,
         }
     except Exception as exc:

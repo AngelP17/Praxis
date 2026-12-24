@@ -128,6 +128,8 @@ class ReplayService:
             payload=scenario.payload,
         )
         return {
+            # Built from the scenario registry, not from a recorded incident.
+            "sample": True,
             "incident_id": scenario.ticket_id,
             "incident": {
                 "id": scenario.incident_id,

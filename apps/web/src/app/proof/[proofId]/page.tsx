@@ -11,6 +11,7 @@ import { ProofDownloadButton } from "@/components/praxis/ProofDownloadButton";
 import { TopbarTitle, WorkbenchShell, GhostAction, PrimaryAction } from "@/components/praxis/workbench/WorkbenchShell";
 import { useProof } from "@/lib/hooks/useProof";
 import { formatCurrency, formatPercent } from "@/lib/praxis-client";
+import { proofStatus } from "@/lib/proof-status";
 import { getActiveCase, hrefWithActiveCase } from "@/lib/active-case";
 import { useParams, useSearchParams } from "next/navigation";
 
@@ -28,7 +29,7 @@ export default function ProofDetailPage() {
   const proofId = (params.proofId as string) ?? "";
   const packId = resolvePackId(proofId, searchParams.get("pack"));
   const activeCase = getActiveCase(packId, searchParams.get("scenario"), searchParams.get("ticket"));
-  const { proof } = useProof(packId);
+  const { proof, verification } = useProof(packId);
   const runId = proof?.run_id ?? proofId;
 
   return (
@@ -91,7 +92,7 @@ export default function ProofDetailPage() {
                 ["Evidence trust", formatPercent(proof.evidence.evidence_trust)],
                 ["Priority", formatPercent(proof.decision.priority_score)],
                 ["Annual value", formatCurrency(proof.value_case.estimated_annual_value)],
-                ["Conformance", "L0 verified"],
+                ["Conformance", proofStatus(verification).label],
               ].map(([label, value]) => (
                 <div key={label} className="bg-[var(--praxis-panel)] p-5">
                   <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--praxis-mute)]">{label}</div>

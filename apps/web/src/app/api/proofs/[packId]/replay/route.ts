@@ -1,16 +1,18 @@
 import { NextResponse } from "next/server";
-import { getDemoRoutePayload, IS_VERCEL_RUNTIME, proxyBackend } from "@/app/api/_lib/praxis-server";
+import { getDemoRoutePayload, IS_VERCEL_RUNTIME, markSample, proxyBackend } from "@/app/api/_lib/praxis-server";
+import { isSampleResponse } from "@/lib/sample-data-header";
 
 // Sample data, marked as such: no replay ran behind this response.
 function demoReplayResponse(packId: string) {
   const proof = getDemoRoutePayload(packId).proof;
-  return NextResponse.json({
-    demo: true,
-    equal: true,
-    hash_a: proof.proof_hash,
-    hash_b: proof.proof_hash,
-    pack_id: packId,
-  });
+  return markSample(
+    NextResponse.json({
+      demo: true,
+      equal: null,
+      hash_a: proof.proof_hash,
+      pack_id: packId,
+    }),
+  );
 }
 
 async function handleReplay(packId: string) {
@@ -23,6 +25,7 @@ async function handleReplay(packId: string) {
     { method: "POST" },
     () => demoReplayResponse(packId),
   );
+  if (isSampleResponse(proxied)) return proxied;
   try {
     return NextResponse.json(await proxied.json(), { status: proxied.status });
   } catch {

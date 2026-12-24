@@ -10,7 +10,7 @@ import { ErrorState } from "@/components/error-state";
 import { PipelineLive } from "@/components/praxis/PipelineLive";
 import { CurlWidget } from "@/components/praxis/CurlWidget";
 import { FlociHealth } from "@/components/praxis/FlociHealth";
-import { WorkbenchShell, TopbarTitle, Pill, PrimaryAction } from "./WorkbenchShell";
+import { WorkbenchShell, TopbarTitle, PrimaryAction } from "./WorkbenchShell";
 import { ProofJourneyTimeline } from "@/components/praxis/ProofJourneyTimeline";
 import { ProofNarrativeStrip } from "@/components/praxis/ProofNarrativeStrip";
 
@@ -48,7 +48,7 @@ export function ConsoleBoard({ packId: propPackId }: { packId?: string }) {
     <WorkbenchShell
       runId={runId}
       packName={packName}
-      topbar={<TopbarTitle title="Operator Console" subtitle="Live pipeline · Floci health · Active runs" right={topbarRight} />}
+      topbar={<TopbarTitle title="Operator Console" subtitle="Proof pipeline · Floci health · Solution packs" right={topbarRight} />}
     >
       <ProofNarrativeStrip proof={proof} packName={packName} />
       <div className="grid grid-cols-1 grid-flow-dense gap-[18px] p-6 md:p-8 lg:grid-cols-12">
@@ -57,8 +57,7 @@ export function ConsoleBoard({ packId: propPackId }: { packId?: string }) {
         </div>
         <article className="overflow-hidden border border-[var(--praxis-line)] bg-[linear-gradient(180deg,rgba(19,18,31,0.96),rgba(10,10,20,0.94))] p-6 lg:col-span-8">
           <div className="mb-4 flex items-center justify-between">
-            <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--praxis-mute)]">Live pipeline &middot; {packName}</div>
-            <Pill tone="argon">streaming</Pill>
+            <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--praxis-mute)]">Proof pipeline &middot; {packName}</div>
           </div>
           <PipelineLive packId={packId} />
         </article>
@@ -100,7 +99,7 @@ export function ConsoleBoard({ packId: propPackId }: { packId?: string }) {
 
         <section className="py-20 lg:col-span-12">
           <div className="mb-3 flex items-baseline justify-between">
-            <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--praxis-mute)]">Floci substrate &middot; localhost services</div>
+            <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--praxis-mute)]">Floci substrate &middot; resources FieldLab uses</div>
             <Link href={`/field-workbench?pack=${packId}`} className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--praxis-bone)] transition-transform hover:translate-x-1">
               Open FieldLab
             </Link>
@@ -118,7 +117,7 @@ export function ConsoleBoard({ packId: propPackId }: { packId?: string }) {
 
         <section className="py-20 lg:col-span-12">
           <div className="mb-3 flex items-baseline justify-between">
-            <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--praxis-mute)]">Active runs &middot; {packs.length}</div>
+            <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--praxis-mute)]">Solution packs &middot; {packs.length}</div>
             <Link href="/solution-packs" className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--praxis-bone)] transition-transform hover:translate-x-1">
               All packs
             </Link>

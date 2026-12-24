@@ -3,10 +3,16 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import Link from "next/link";
 import { ArrowSquareOut, CheckCircle, X } from "@phosphor-icons/react";
-import { praxisClient, type FieldLabExecuteResponse, type FieldLabRun } from "@/lib/praxis-client";
+import {
+  praxisClient,
+  type FieldLabExecuteResponse,
+  type FieldLabRun,
+  type PraxisProof,
+  type ProofVerificationResponse,
+} from "@/lib/praxis-client";
+import { proofStatus } from "@/lib/proof-status";
 import { useDemoSessionStore } from "@/lib/demo/demo-session-store";
 import { IS_DEMO_MODE } from "@/lib/demo-mode";
-import { getDemoProof } from "@/lib/praxis-demo-data";
 import { ProofDownloadButton } from "@/components/praxis/ProofDownloadButton";
 
 interface PipelineRunnerModalProps {
@@ -23,32 +29,32 @@ const MODAL_STAGES = [
   { id: "proof",    label: "Proof sealing",         color: "var(--praxis-plasma)" },
 ];
 
-function modalEventsFor(packId: string) {
-  const proof = getDemoProof(packId);
+type LogEntry = { stage: string; msg: string };
+
+/** The log lines for one proof. Every figure comes from the proof object itself. */
+function proofEvents(proof: PraxisProof): LogEntry[] {
   const sources = proof.evidence.sources;
   return [
-    { stage: "signal", msg: `${proof.evidence.raw_events} events received from ${sources.slice(0, 2).join(" + ")}` },
-    { stage: "signal", msg: `evidence trust ${proof.evidence.evidence_trust.toFixed(2)} / case ${packId}` },
+    { stage: "signal", msg: `${proof.evidence.raw_events} events from ${sources.slice(0, 2).join(" + ")}` },
+    { stage: "signal", msg: `evidence trust ${proof.evidence.evidence_trust.toFixed(2)}` },
     { stage: "ontology", msg: `${proof.ontology.objects_created} objects, ${proof.ontology.links_created} links compiled` },
-    { stage: "ontology", msg: `mapping confidence ${proof.ontology.mapping_confidence.toFixed(2)} / owner graph resolved` },
+    { stage: "ontology", msg: `mapping confidence ${proof.ontology.mapping_confidence.toFixed(2)}` },
     { stage: "decision", msg: `priority_score ${proof.decision.priority_score.toFixed(2)} / confidence ${proof.decision.confidence.toFixed(2)}` },
     { stage: "decision", msg: `root cause ${proof.decision.root_cause_hypothesis}` },
     { stage: "action", msg: `${proof.action.mode} / action ${proof.action.recommended_action}` },
-    { stage: "action", msg: "operator review captured in demo session state" },
-    { stage: "proof", msg: `canonical hash computed / ${proof.proof_hash.slice(0, 22)}...` },
-    { stage: "proof", msg: "Draft 2020-12 schema valid / L0 verifiable" },
+    { stage: "proof", msg: `proof hash ${proof.proof_hash.slice(0, 22)}...` },
   ];
 }
 
 export function PipelineRunnerModal({ open, onClose, packId = "manufacturing-printer-gpo" }: PipelineRunnerModalProps) {
   const runDemoPipeline = useDemoSessionStore((state) => state.runPipeline);
   const [activeStage, setActiveStage] = useState(-1);
-  const [events, setEvents] = useState<{ stage: string; msg: string }[]>([]);
+  const [events, setEvents] = useState<LogEntry[]>([]);
   const [done, setDone] = useState(false);
   const [run, setRun] = useState<FieldLabRun | null>(null);
   const [result, setResult] = useState<FieldLabExecuteResponse | null>(null);
+  const [verification, setVerification] = useState<ProofVerificationResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
   const runStartedRef = useRef(false);
   const runTokenRef = useRef(0);
   const logRef = useRef<HTMLDivElement>(null);
@@ -63,45 +69,52 @@ export function PipelineRunnerModal({ open, onClose, packId = "manufacturing-pri
     setDone(false);
     setRun(null);
     setResult(null);
+    setVerification(null);
     setError(null);
-    timersRef.current.forEach(clearTimeout);
-    timersRef.current = [];
+    const isCurrent = () => runTokenRef.current === token;
+    const log = (entry: LogEntry) => {
+      if (!isCurrent()) return;
+      setActiveStage(MODAL_STAGES.findIndex((stage) => stage.id === entry.stage));
+      setEvents((prev) => [...prev, entry]);
+    };
 
     void (async () => {
       try {
         const createdRun = IS_DEMO_MODE ? runDemoPipeline(packId) : await praxisClient.createRun(packId);
-        if (runTokenRef.current !== token) return;
+        if (!isCurrent()) return;
         setRun(createdRun);
+        log({ stage: "signal", msg: `run ${createdRun.run_id} created` });
         const executed = await praxisClient.executeRun(createdRun.run_id);
-        if (runTokenRef.current !== token) return;
+        if (!isCurrent()) return;
+        setResult(executed);
+
+        // The run is finished here; the lines are only paced so they can be read.
+        const entries = proofEvents(executed.proof);
+        const sealed = entries.pop();
+        for (const entry of entries) {
+          await new Promise((resolve) => setTimeout(resolve, 260));
+          if (!isCurrent()) return;
+          log(entry);
+        }
+
         await praxisClient.captureAction(createdRun.run_id, {
           action: executed.proof.action.recommended_action,
           status: "approved",
-          actor: "operator",
-          note: "Approved inside the public full-stack proof path.",
+          actor: "pipeline-runner",
+          note: "Recorded automatically by the pipeline runner. No person reviewed it.",
         });
-        if (runTokenRef.current === token) setResult(executed);
+        log({ stage: "action", msg: "action recorded automatically, no person reviewed it" });
+        if (sealed) log(sealed);
+
+        const checked = await praxisClient.verifyProof(executed.proof).catch(() => null);
+        if (!isCurrent()) return;
+        setVerification(checked);
+        log({ stage: "proof", msg: `verifier: ${proofStatus(checked).label.toLowerCase()}` });
+        setDone(true);
       } catch (err) {
-        if (runTokenRef.current === token) setError(err instanceof Error ? err.message : "Pipeline request failed");
+        if (isCurrent()) setError(err instanceof Error ? err.message : "Pipeline request failed");
       }
     })();
-
-    const modalEvents = modalEventsFor(packId);
-    modalEvents.forEach((ev, i) => {
-      const t = setTimeout(() => {
-        const stageIdx = MODAL_STAGES.findIndex((s) => s.id === ev.stage);
-        if (runTokenRef.current !== token) return;
-        setActiveStage(stageIdx);
-        setEvents((prev) => [...prev, ev]);
-        if (i === modalEvents.length - 1) {
-          const doneTimer = setTimeout(() => {
-            if (runTokenRef.current === token) setDone(true);
-          }, 400);
-          timersRef.current.push(doneTimer);
-        }
-      }, (i + 1) * 520);
-      timersRef.current.push(t);
-    });
   }, [packId, runDemoPipeline]);
 
   useEffect(() => {
@@ -109,14 +122,17 @@ export function PipelineRunnerModal({ open, onClose, packId = "manufacturing-pri
     if (!open) {
       runStartedRef.current = false;
       runTokenRef.current += 1;
-      timersRef.current.forEach(clearTimeout);
-      timersRef.current = [];
     }
-    return () => {
-      timersRef.current.forEach(clearTimeout);
-      timersRef.current = [];
-    };
   }, [open, runPipeline]);
+
+  useEffect(
+    () => () => {
+      // Stop a run that is still writing when the modal goes away.
+      runTokenRef.current += 1;
+      runStartedRef.current = false;
+    },
+    [],
+  );
 
   useEffect(() => {
     if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight;
@@ -135,6 +151,8 @@ export function PipelineRunnerModal({ open, onClose, packId = "manufacturing-pri
 
   if (!open) return null;
 
+  const status = proofStatus(verification);
+  const verified = status.tone === "argon";
   const stageProgress = activeStage >= 0 ? ((activeStage + 1) / MODAL_STAGES.length) * 100 : 0;
 
   return (
@@ -206,7 +224,7 @@ export function PipelineRunnerModal({ open, onClose, packId = "manufacturing-pri
                   </div>
                 );
               })}
-              {!done && activeStage >= 0 && (
+              {!done && !error && activeStage >= 0 && (
                 <div className="flex items-center gap-2 py-0.5" style={{ color: "var(--praxis-plasma)" }}>
                   <span className="animate-pulse">&#9618;</span>
                 </div>
@@ -216,7 +234,13 @@ export function PipelineRunnerModal({ open, onClose, packId = "manufacturing-pri
 
           {/* active stage detail or finale */}
           <div className="flex flex-col items-center justify-center p-6">
-            {!done ? (
+            {error ? (
+              <div className="text-center" role="alert">
+                <div className="font-display text-2xl font-semibold text-[var(--praxis-bone)]">Run failed</div>
+                <p className="mt-2 font-mono text-[10px] text-[var(--praxis-muted)]">No proof was sealed or verified.</p>
+                <p className="mt-4 border border-[var(--praxis-crit)] px-3 py-2 text-left font-mono text-[10px] text-[var(--praxis-crit)]">{error}</p>
+              </div>
+            ) : !done ? (
               activeStage >= 0 ? (
                 <div className="text-center">
                   <div
@@ -236,12 +260,12 @@ export function PipelineRunnerModal({ open, onClose, packId = "manufacturing-pri
               )
             ) : (
               <div className="text-center">
-                <CheckCircle className="mx-auto h-10 w-10" weight="fill" style={{ color: "var(--praxis-argon)" }} />
+                {verified ? <CheckCircle className="mx-auto h-10 w-10" weight="fill" style={{ color: "var(--praxis-argon)" }} /> : null}
                 <div className="mt-3 font-display text-2xl font-semibold" style={{ color: "var(--praxis-bone)" }}>
-                  Proof sealed
+                  {verified ? "Proof built and verified" : status.tone === "plasma" ? "Sample proof" : "Proof built"}
                 </div>
                 <div className="mt-2 font-mono text-[10px]" style={{ color: "var(--praxis-muted)" }}>
-                  {(result?.proof.proof_hash ?? "sha256:b4f9...c1a2").slice(0, 22)}... / L0 verified
+                  {result?.proof.proof_hash.slice(0, 22)}... / {status.label}
                 </div>
                 <div className="mt-2 font-mono text-[10px]" style={{ color: "var(--praxis-argon)" }}>
                   {run?.run_id ?? `fieldlab_run_${packId}`}
@@ -249,11 +273,6 @@ export function PipelineRunnerModal({ open, onClose, packId = "manufacturing-pri
                 <code className="mt-4 block overflow-x-auto rounded border px-3 py-2 font-mono text-[10px]" style={{ borderColor: "var(--praxis-line)", color: "var(--praxis-muted)", background: "var(--praxis-obsidian)" }}>
                   uvx --from ./packages/cli/praxis_verify praxis-verify artifacts/latest/praxis_proof.json --level L0
                 </code>
-                {error && (
-                  <div className="mt-4 border border-[var(--praxis-crit)] px-3 py-2 text-left font-mono text-[10px] text-[var(--praxis-crit)]">
-                    {error}
-                  </div>
-                )}
                 <div className="mt-5 grid grid-flow-dense gap-2 sm:grid-cols-2">
                   <Link
                     href={`/field-workbench/${run?.run_id ?? result?.run_id ?? `fieldlab_run_${packId}`}`}

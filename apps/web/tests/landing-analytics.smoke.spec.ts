@@ -4,7 +4,7 @@ test("landing portfolio analytics is fed by proof artifacts and is interactive",
   await page.goto("/", { waitUntil: "domcontentloaded" });
 
   await expect(page.getByText("Portfolio analytics").first()).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByText("Verified annual value by scenario pack").first()).toBeVisible();
+  await expect(page.getByText("Estimated annual value by scenario pack").first()).toBeVisible();
   await expect(page.getByText("Decision signal decomposition").first()).toBeVisible();
 
   const analyticsSection = page.locator("section", { hasText: "Portfolio analytics" }).first();

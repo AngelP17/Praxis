@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getDemoRoutePayload, IS_VERCEL_RUNTIME, proxyBackend } from "@/app/api/_lib/praxis-server";
+import { getDemoRoutePayload, IS_VERCEL_RUNTIME, markSample, proxyBackend } from "@/app/api/_lib/praxis-server";
 
 export async function GET(
   _request: Request,
@@ -15,5 +15,5 @@ export async function GET(
     );
   }
 
-  return NextResponse.json(getDemoRoutePayload(packId).proof);
+  return markSample(NextResponse.json(getDemoRoutePayload(packId).proof));
 }

@@ -1,14 +1,18 @@
 import { NextResponse } from "next/server";
-import { getDemoRoutePayload, IS_VERCEL_RUNTIME, proxyBackend } from "@/app/api/_lib/praxis-server";
+import { getDemoRoutePayload, IS_VERCEL_RUNTIME, markSample, proxyBackend } from "@/app/api/_lib/praxis-server";
 
 function demoVerifyResponse(packId: string) {
   const proof = getDemoRoutePayload(packId).proof;
-  return NextResponse.json({
-    valid: true,
-    status: "verified",
-    errors: [],
-    proof_hash: proof.proof_hash,
-  });
+  // No verifier runs here, so this must not read as a pass.
+  return markSample(
+    NextResponse.json({
+      demo: true,
+      valid: null,
+      status: "not_checked",
+      errors: [],
+      proof_hash: proof.proof_hash,
+    }),
+  );
 }
 
 export async function POST(request: Request) {

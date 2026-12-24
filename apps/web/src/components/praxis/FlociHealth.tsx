@@ -15,7 +15,8 @@ interface FlociHealthData {
   status: string;
   endpoint: string;
   message?: string;
-  services: Record<string, ServiceStatus>;
+  floci?: string;
+  services?: Record<string, ServiceStatus> | null;
 }
 
 const SERVICE_ICONS: Record<string, typeof Database> = {
@@ -29,9 +30,11 @@ function ServiceDot({ status }: { status: string }) {
   const color =
     status === "healthy"
       ? "bg-[var(--praxis-mint)]"
-      : status === "degraded"
+      : status === "degraded" || status === "sample"
         ? "bg-[var(--praxis-violet)]"
-        : "bg-[var(--praxis-crit)]";
+        : status === "unreachable"
+          ? "bg-[var(--praxis-crit)]"
+          : "bg-[var(--praxis-muted)]";
   return <span className={`h-1.5 w-1.5 rounded-full ${color}`} />;
 }
 
@@ -55,7 +58,8 @@ export function FlociHealth() {
           setHealth(data);
         }
       } catch {
-        // Floci not running, silently handle
+        // No answer means no known status, so an earlier "healthy" must not stay up.
+        if (!cancelled) setHealth(null);
       }
     };
     poll();
@@ -66,7 +70,8 @@ export function FlociHealth() {
     };
   }, []);
 
-  const overallStatus = health?.status || "unknown";
+  const sample = IS_DEMO_MODE || health?.status === "sample";
+  const overallStatus = sample ? "sample" : health?.floci || "unknown";
 
   return (
     <div className="relative">
@@ -94,7 +99,7 @@ export function FlociHealth() {
             FieldLab services
           </div>
           <div className="mt-3 space-y-2">
-            {Object.entries(health.services).map(([svc, info]) => {
+            {Object.entries(health.services ?? {}).map(([svc, info]) => {
               const Icon = SERVICE_ICONS[svc] || Database;
               return (
                 <div key={svc} className="flex items-center gap-2">
@@ -107,10 +112,12 @@ export function FlociHealth() {
                     className={`font-mono text-[10px] uppercase ${
                       info.status === "healthy"
                         ? "text-[var(--praxis-mint)]"
-                        : "text-[var(--praxis-crit)]"
+                        : info.status === "unreachable"
+                          ? "text-[var(--praxis-crit)]"
+                          : "text-[var(--praxis-muted)]"
                     }`}
                   >
-                    {info.status}
+                    {info.status.replace(/_/g, " ")}
                   </span>
                 </div>
               );

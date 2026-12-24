@@ -58,12 +58,10 @@ def test_replay_failure_does_not_reveal_the_exception(client, monkeypatch):
 
 
 def test_floci_health_failure_does_not_reveal_the_exception(client, monkeypatch):
-    class Broken:
-        def __init__(self, **_kwargs):
-            raise RuntimeError("secret detail")
+    def broken():
+        raise RuntimeError("secret detail")
 
-    monkeypatch.setattr(health, "HAS_FLOCI", True)
-    monkeypatch.setattr(health, "FlociClient", Broken, raising=False)
+    monkeypatch.setattr(health, "build_floci_client", broken)
     response = client.get("/health/floci")
     assert response.json()["floci"] == "unreachable"
     assert "secret detail" not in response.text

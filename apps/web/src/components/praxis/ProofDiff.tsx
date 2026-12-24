@@ -43,24 +43,29 @@ function compareObjects(a: unknown, b: unknown, prefix = ""): DiffLine[] {
 export function ProofDiff() {
   const [leftText, setLeftText] = useState("");
   const [rightText, setRightText] = useState("");
-  const [diffs, setDiffs] = useState<DiffLine[]>([]);
+  // null until the two inputs on screen have been compared.
+  const [diffs, setDiffs] = useState<DiffLine[] | null>(null);
+  const [sameHashField, setSameHashField] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [summary, setSummary] = useState<{ total: number; changed: number }>({ total: 0, changed: 0 });
+
+  const updateLeft = (text: string) => {
+    setLeftText(text);
+    setDiffs(null);
+  };
+  const updateRight = (text: string) => {
+    setRightText(text);
+    setDiffs(null);
+  };
 
   const handleCompare = () => {
     setError(null);
     try {
       const left = JSON.parse(leftText);
       const right = JSON.parse(rightText);
-      if (left.proof_hash && right.proof_hash && left.proof_hash === right.proof_hash) {
-        setDiffs([]);
-        setSummary({ total: 0, changed: 0 });
-        return;
-      }
-      const results = compareObjects(left, right);
-      setDiffs(results.filter((d) => d.changed));
-      setSummary({ total: results.length, changed: results.filter((d) => d.changed).length });
-    } catch (e) {
+      setSameHashField(Boolean(left?.proof_hash) && left.proof_hash === right?.proof_hash);
+      setDiffs(compareObjects(left, right).filter((line) => line.changed));
+    } catch {
+      setDiffs(null);
       setError("Invalid JSON in one or both inputs");
     }
   };
@@ -68,14 +73,14 @@ export function ProofDiff() {
   const handlePasteLeft = async () => {
     try {
       const text = await navigator.clipboard.readText();
-      setLeftText(text);
+      updateLeft(text);
     } catch {}
   };
 
   const handlePasteRight = async () => {
     try {
       const text = await navigator.clipboard.readText();
-      setRightText(text);
+      updateRight(text);
     } catch {}
   };
 
@@ -99,7 +104,7 @@ export function ProofDiff() {
           </div>
           <textarea
             value={leftText}
-            onChange={(e) => setLeftText(e.target.value)}
+            onChange={(e) => updateLeft(e.target.value)}
             placeholder="Paste proof JSON here…"
             className="w-full h-48 border border-[var(--praxis-line)] bg-[var(--praxis-bg)] p-3 font-mono text-xs text-[var(--praxis-muted)] resize-y focus:outline-none focus:border-[var(--praxis-violet)]"
           />
@@ -116,7 +121,7 @@ export function ProofDiff() {
           </div>
           <textarea
             value={rightText}
-            onChange={(e) => setRightText(e.target.value)}
+            onChange={(e) => updateRight(e.target.value)}
             placeholder="Paste proof JSON here…"
             className="w-full h-48 border border-[var(--praxis-line)] bg-[var(--praxis-bg)] p-3 font-mono text-xs text-[var(--praxis-muted)] resize-y focus:outline-none focus:border-[var(--praxis-violet)]"
           />
@@ -137,10 +142,10 @@ export function ProofDiff() {
         </div>
       )}
 
-      {diffs.length > 0 && (
+      {diffs && diffs.length > 0 && (
         <div className="mt-6">
           <div className="mb-2 font-mono text-[10px] uppercase text-[var(--praxis-muted)]">
-            {summary.changed} fields differ
+            {diffs.length} {diffs.length === 1 ? "field differs" : "fields differ"}{sameHashField ? ", although both carry the same proof_hash, so at least one was altered" : ""}
           </div>
           <div className="max-h-96 overflow-auto border border-[var(--praxis-line)] bg-[var(--praxis-bg)]">
             {diffs.map((diff) => (
@@ -162,11 +167,11 @@ export function ProofDiff() {
         </div>
       )}
 
-      {diffs.length === 0 && leftText && rightText && !error && (
+      {diffs && diffs.length === 0 && !error && (
         <div className="mt-6 border border-[var(--praxis-mint)] bg-[rgba(62,255,168,0.04)] p-4 text-center">
           <Check className="mx-auto h-6 w-6 text-[var(--praxis-mint)]" />
           <p className="mt-2 font-mono text-[10px] uppercase text-[var(--praxis-mint)]">
-            Proofs are identical, deterministic replay confirmed
+            Both proofs have the same content. This compares the two files, it does not replay or verify them.
           </p>
         </div>
       )}

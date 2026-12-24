@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { type ReactNode, useCallback, useEffect, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   ArrowClockwise,
@@ -13,12 +13,13 @@ import {
   XCircle,
 } from "@phosphor-icons/react";
 
-import { fetchJsonWithTimeout, postJsonWithTimeout } from "@/lib/api";
-import { DEMO_EVENT_STREAM, DEMO_TICKETS } from "@/lib/demo-scenario";
+import { ApiError, fetchJsonWithTimeout, postJsonWithTimeout } from "@/lib/api";
+import { fetchDecisionReplay } from "@/lib/decision-replay-client";
+import { REPLAY_STATE_COPY, readReplayState, type DecisionReplayResult } from "@/lib/decision-replay";
+import { DEMO_TICKETS } from "@/lib/demo-scenario";
 import { useDemoSessionStore } from "@/lib/demo/demo-session-store";
 import { IS_DEMO_MODE } from "@/lib/demo-mode";
-import { deterministicHash } from "@/lib/deterministic-hash";
-import { getScenarioByTicketId } from "@/lib/scenarios";
+import { isShowingSampleData } from "@/lib/sample-data";
 import { DecisionExplanationPanel } from "@/components/decision-explanation-panel";
 import { ErrorState } from "@/components/error-state";
 import { LoadingSkeleton } from "@/components/loading-skeleton";
@@ -60,101 +61,6 @@ type DecisionPayload = {
   replay_hash?: string;
 };
 
-type ReplayPayload = {
-  decision: DecisionPayload;
-  original_event?: {
-    event_id?: string;
-    event_type?: string;
-    asset_id?: string;
-    site?: string;
-    severity?: string;
-  };
-  replayed_decision?: {
-    rationale?: {
-      impacted_assets?: Array<{
-        asset_name?: string;
-        criticality?: string;
-        depth?: number;
-        relationship?: string;
-      }>;
-    };
-  };
-  stored_replay_hash?: string;
-  replayed_hash?: string;
-  determinism?: boolean;
-  replayed_at?: string;
-};
-
-async function buildDemoDecision(event: EventRow): Promise<DecisionPayload> {
-  const replayHash = await deterministicHash({
-    scenario_id: event.event_id,
-    source: event.source,
-    event_type: event.event_type,
-    asset_id: "",
-    site: event.site ?? "",
-    line: "",
-    payload: {
-      severity: event.severity,
-      raw: { event_id: event.event_id },
-    },
-  });
-  return {
-    id: 4800 + DEMO_EVENT_STREAM.findIndex((item) => item.event_id === event.event_id) + 1,
-    event_id: event.event_id,
-    priority_score: event.severity === "critical" ? 0.81 : 0.62,
-    confidence_score: 0.88,
-    root_cause_hypothesis: `${event.event_type}_operational_dependency_disruption`,
-    risk_level: event.severity === "critical" ? "high" : "medium",
-    decision_ts: event.occurred_at || new Date().toISOString(),
-    replay_hash: replayHash,
-    recommendations: [
-      {
-        id: 1,
-        rank: 1,
-        action_label: "Validate asset status, notify site owner, and queue remediation workflow.",
-        rationale: "Generated from the demo event stream and dependency context.",
-        risk_level: event.severity === "critical" ? "high" : "medium",
-        confidence: 0.88,
-        status: "proposed",
-      },
-    ],
-  };
-}
-
-function buildDemoReplay(event: EventDetail, decision: DecisionPayload): ReplayPayload {
-  return {
-    decision,
-    original_event: {
-      event_id: event.event_id,
-      event_type: event.event_type,
-      asset_id: event.asset_id || "unknown",
-      site: event.site || "Unknown site",
-      severity: event.severity,
-    },
-    replayed_decision: {
-      rationale: {
-        impacted_assets: (() => {
-          const matchedTicket = DEMO_TICKETS.find((t) => t.requester === event.source);
-          if (matchedTicket) {
-            const sc = getScenarioByTicketId(matchedTicket.ticket_id);
-            return sc.impactedSystems.slice(0, 3).map((name, idx) => ({
-              asset_name: name,
-              criticality: idx === 0 ? "critical" as const : "high" as const,
-              depth: idx === 0 ? 1 : 2,
-              relationship: "supports",
-            }));
-          }
-          return [];
-        })(),
-      },
-    },
-    stored_replay_hash: decision.replay_hash,
-    replayed_hash: decision.replay_hash,
-    determinism: true,
-    replayed_at: new Date().toISOString(),
-  };
-}
-
 function fmtLabel(value?: string | null) {
   if (!value) return "n/a";
   return value.replace(/[_-]+/g, " ");
@@ -168,9 +74,11 @@ export default function DecisionCenterPage() {
   const [selectedEventId, setSelectedEventId] = useState<string>("");
   const [eventDetail, setEventDetail] = useState<EventDetail | null>(null);
   const [decision, setDecision] = useState<DecisionPayload | null>(null);
-  const [replay, setReplay] = useState<ReplayPayload | null>(null);
+  const [replayResult, setReplayResult] = useState<DecisionReplayResult | null>(null);
+  const [decisionStatus, setDecisionStatus] = useState<"loading" | "ready" | "missing" | "error">("loading");
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [notice, setNotice] = useState<string | null>(null);
+  const surfaceRequest = useRef(0);
 
   const loadEvents = useCallback(async () => {
     setStatus("loading");
@@ -182,59 +90,39 @@ export default function DecisionCenterPage() {
         : null;
     try {
       const list = await fetchJsonWithTimeout<EventRow[]>("/api/events");
-      const normalized = requestedTicket && !eventForTicket(list) ? DEMO_EVENT_STREAM : list.length > 0 ? list : DEMO_EVENT_STREAM;
-      setEvents(normalized);
-      const matched = eventForTicket(normalized);
-      setSelectedEventId(matched?.event_id ?? normalized[0]?.event_id ?? "");
+      setEvents(list);
+      setSelectedEventId(eventForTicket(list)?.event_id ?? list[0]?.event_id ?? "");
       setStatus("ready");
     } catch {
-      setEvents(DEMO_EVENT_STREAM);
-      const matched = eventForTicket(DEMO_EVENT_STREAM);
-      setSelectedEventId(matched?.event_id ?? DEMO_EVENT_STREAM[0]?.event_id ?? "");
-      setStatus("ready");
+      setEvents([]);
+      setSelectedEventId("");
+      setStatus("error");
     }
   }, [searchParams]);
 
-  const loadReplay = useCallback(async (decisionId: number, detail: EventDetail, decisionData: DecisionPayload) => {
+  const loadDecisionSurface = useCallback(async (eventId: string) => {
+    const request = ++surfaceRequest.current;
+    const isCurrent = () => request === surfaceRequest.current;
+    setDecision(null);
+    setEventDetail(null);
+    setReplayResult(null);
+    setDecisionStatus("loading");
     try {
-      const replayPayload = await postJsonWithTimeout<ReplayPayload>(`/api/decisions/${decisionId}/replay`, {});
-      setReplay(replayPayload);
-    } catch {
-      setReplay(buildDemoReplay(detail, decisionData));
+      const [detail, decisionData] = await Promise.all([
+        fetchJsonWithTimeout<EventDetail>(`/api/events/${eventId}`),
+        fetchJsonWithTimeout<DecisionPayload>(`/api/events/${eventId}/decision`),
+      ]);
+      if (!isCurrent()) return;
+      setEventDetail(detail);
+      setDecision(decisionData);
+      setDecisionStatus("ready");
+      const replayed = await fetchDecisionReplay(String(decisionData.id));
+      if (isCurrent()) setReplayResult(replayed);
+    } catch (error) {
+      if (!isCurrent()) return;
+      setDecisionStatus(error instanceof ApiError && error.status === 404 ? "missing" : "error");
     }
   }, []);
-
-  const loadDecisionSurface = useCallback(
-    async (eventId: string) => {
-      try {
-        const [detail, decisionData] = await Promise.all([
-          fetchJsonWithTimeout<EventDetail>(`/api/events/${eventId}`),
-          fetchJsonWithTimeout<DecisionPayload>(`/api/events/${eventId}/decision`),
-        ]);
-        setEventDetail(detail);
-        setDecision(decisionData);
-        await loadReplay(decisionData.id, detail, decisionData);
-      } catch {
-        const fallbackEvent =
-          DEMO_EVENT_STREAM.find((item) => item.event_id === eventId) ?? DEMO_EVENT_STREAM[0];
-        const fallbackDetail: EventDetail = {
-          ...fallbackEvent,
-          asset_id: (() => {
-            const matchedTicket = DEMO_TICKETS.find((t) => t.requester === fallbackEvent.source);
-            if (matchedTicket) return getScenarioByTicketId(matchedTicket.ticket_id).assetId;
-            return `asset:${eventId}`;
-          })(),
-          source_ref: `asset:${eventId}`,
-          line: null,
-        };
-        const fallbackDecision = await buildDemoDecision(fallbackEvent);
-        setEventDetail(fallbackDetail);
-        setDecision(fallbackDecision);
-        setReplay(buildDemoReplay(fallbackDetail, fallbackDecision));
-      }
-    },
-    [loadReplay]
-  );
 
   useEffect(() => {
     void loadEvents();
@@ -253,7 +141,7 @@ export default function DecisionCenterPage() {
         type === "approve" ? "approved" : "rejected",
         type === "approve" ? "Operator approval from Decision Center." : "Operator rejection from Decision Center.",
       );
-      setNotice(type === "approve" ? "Decision approved." : "Decision rejected.");
+      setNotice(type === "approve" ? "Decision approved. Demo session only, nothing was sent." : "Decision rejected. Demo session only, nothing was sent.");
       return;
     }
     try {
@@ -263,7 +151,11 @@ export default function DecisionCenterPage() {
           ? { note: "Operator approval from Decision Center." }
           : { note: "Operator rejection from Decision Center." }
       );
-      setNotice(type === "approve" ? "Decision approved." : "Decision rejected.");
+      setNotice(
+        isShowingSampleData()
+          ? "Sample decision: the action was not recorded anywhere."
+          : type === "approve" ? "Decision approved." : "Decision rejected.",
+      );
       await loadDecisionSurface(eventDetail.event_id);
     } catch {
       setNotice(type === "approve" ? "Approval failed. Backend did not capture the action." : "Rejection failed. Backend did not capture the action.");
@@ -284,12 +176,15 @@ export default function DecisionCenterPage() {
     return (
       <WorkbenchShell topbar={<TopbarTitle title="Decision Center" subtitle="operational decisions / replay proof" />}>
         <div className="flex-1 p-4 sm:p-6 lg:p-8">
-          <ErrorState title="Decision center unavailable" message={notice || "Could not load decision workflow."} onRetry={loadEvents} />
+          <ErrorState title="Decision center unavailable" message={notice || "The backend did not return its events, so there is nothing to show."} onRetry={loadEvents} />
         </div>
       </WorkbenchShell>
     );
   }
 
+  const replay = replayResult?.outcome === "loaded" ? replayResult.replay : null;
+  const replayState = replayResult ? readReplayState(replayResult) : null;
+  const replayCopy = replayState ? REPLAY_STATE_COPY[replayState] : null;
   const impactedAssets = replay?.replayed_decision?.rationale?.impacted_assets ?? [];
   const selectedDecisionStatus = decision ? decisionStatuses[decision.id] ?? "pending" : "pending";
 
@@ -305,7 +200,7 @@ export default function DecisionCenterPage() {
                   Praxis Operational Decisions and Replay Proof
                 </h1>
                 <p className="mt-5 text-base text-zinc-400 leading-relaxed">
-                  Review live operational events, inspect graph-aware decision context, and confirm deterministic replay before approving action.
+                  Review operational events, inspect graph-aware decision context, and see whether each decision replays to the same hash before approving action.
                 </p>
               </div>
               <button onClick={() => void loadEvents()} className="btn-enhanced inline-flex min-h-11 items-center gap-2 rounded-full border border-zinc-600/50 bg-zinc-800/60 px-5 py-2.5 text-sm text-zinc-200 transition-transform duration-500 hover:scale-105 hover:border-zinc-500">
@@ -322,6 +217,9 @@ export default function DecisionCenterPage() {
                 <div className="praxis-v2-panel-enhanced h-full p-6">
                   <div className="praxis-v2-eyebrow-enhanced">Operational Event Queue</div>
                   <div className="mt-6 space-y-3">
+                    {events.length === 0 ? (
+                      <div className="text-sm text-zinc-400">The backend has no events yet.</div>
+                    ) : null}
                     {events.slice(0, 10).map((event) => {
                       const active = selectedEventId === event.event_id;
                       return active ? (
@@ -397,8 +295,8 @@ export default function DecisionCenterPage() {
                         <ContextStat label="Site" value={eventDetail.site || "Unknown site"} icon={<MapTrifold size={14} className="text-violet-200" />} />
                         <ContextStat
                           label="Replay Status"
-                          value={replay?.determinism ? "Deterministic" : "Pending"}
-                          icon={<ShieldCheck size={14} className={replay?.determinism ? "text-emerald-200" : "text-zinc-400"} />}
+                          value={replayCopy?.label ?? "Checking"}
+                          icon={<ShieldCheck size={14} className={replayState === "matched" ? "text-emerald-200" : replayCopy?.tone === "crit" ? "text-rose-300" : "text-zinc-400"} />}
                         />
                       </div>
 
@@ -430,8 +328,11 @@ export default function DecisionCenterPage() {
                         </div>
                         <div className="mt-4 grid grid-cols-1 gap-4 grid-flow-dense lg:grid-cols-2">
                           <ProofHash label="Stored Replay Hash" value={replay?.stored_replay_hash || decision.replay_hash || "Unavailable"} />
-                          <ProofHash label="Replayed Hash" value={replay?.replayed_hash || "Replay not loaded"} />
+                          <ProofHash label="Replayed Hash" value={replay?.replayed_hash || (replayCopy ? "No replayed hash" : "Replay not loaded")} />
                         </div>
+                        <p data-testid="replay-state" data-state={replayState ?? "loading"} className="mt-4 text-sm text-zinc-400">
+                          {replayCopy?.detail ?? "Asking the backend to replay this decision."}
+                        </p>
                       </div>
 
                       <div className="mt-7 border border-zinc-700/60 bg-zinc-800/50 p-5">
@@ -440,7 +341,7 @@ export default function DecisionCenterPage() {
                           Recommendations
                         </div>
                         <div className="mt-6 space-y-4">
-                          {decision.recommendations.map((recommendation) => (
+                          {(decision.recommendations ?? []).map((recommendation) => (
                             <div key={recommendation.id} className="card-hover-physics border border-zinc-700/60 bg-zinc-900/70 px-4 py-4 transition-transform duration-500 hover:scale-105">
                               <div className="flex items-center justify-between gap-3">
                                 <div className="text-base font-medium text-zinc-100">{recommendation.action_label}</div>
@@ -466,6 +367,12 @@ export default function DecisionCenterPage() {
                         </div>
                       ) : null}
                     </>
+                  ) : selectedEventId && decisionStatus !== "loading" ? (
+                    <div className="mt-7 border border-zinc-700/60 bg-zinc-900/70 px-4 py-4 text-sm text-zinc-400">
+                      {decisionStatus === "missing"
+                        ? "No decision is recorded for this event."
+                        : "The decision for this event did not load. Nothing was verified."}
+                    </div>
                   ) : null}
                 </div>
               </div>

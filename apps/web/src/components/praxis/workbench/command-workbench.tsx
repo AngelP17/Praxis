@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, ArrowsCounterClockwise, BracketsCurly, Export, ShieldCheck, SignOut } from "@phosphor-icons/react";
 import type { FeedMode, FeedStatus, QueueTicket } from "@/lib/hooks/use-command-feed";
@@ -23,7 +24,7 @@ function formatSync(seconds: number) {
 
 function statusLabel(feedStatus: FeedStatus, feedMode: FeedMode, visibleCount: number) {
   if (feedStatus === "loading") {
-    return { label: "Syncing live data", tone: "plasma" as const };
+    return { label: "Syncing data", tone: "plasma" as const };
   }
   if (feedMode === "live" && visibleCount > 0) {
     return { label: "Live data active", tone: "argon" as const };
@@ -32,14 +33,12 @@ function statusLabel(feedStatus: FeedStatus, feedMode: FeedMode, visibleCount: n
     return { label: "Stale data with last known records", tone: "plasma" as const };
   }
   if (feedMode === "demo") {
-    return { label: "operations snapshot", tone: "plasma" as const };
+    return { label: "Demo operations snapshot", tone: "plasma" as const };
   }
-  return { label: "operations snapshot", tone: "plasma" as const };
-}
-
-function confidenceFor(ticket?: QueueTicket) {
-  if (!ticket) return 0.84;
-  return Math.max(0.55, Math.min(0.95, ticket.score / 100));
+  if (feedMode === "live") {
+    return { label: "Connected, no open signals", tone: "default" as const };
+  }
+  return { label: "Live data unavailable", tone: "crit" as const };
 }
 
 function FieldMetric({
@@ -126,9 +125,8 @@ export function PraxisCommandWorkbench(props: {
   } = props;
 
   const status = statusLabel(feedStatus, feedMode, visibleCountForStatus);
-  const confidence = confidenceFor(selectedTicket);
+  const confidence = selectedTicket?.confidence;
   const score = selectedTicket?.score ?? 0;
-  const proofHash = `sha256:${(selectedTicket?.ticketId ?? "praxis-demo").replace(/[^a-zA-Z0-9]/g, "").toLowerCase().padEnd(12, "0")}c1a9fe42`;
 
   const topbarRight = (
     <>
@@ -243,7 +241,7 @@ export function PraxisCommandWorkbench(props: {
             </div>
             <div className="mt-6 grid grid-flow-dense grid-cols-2 gap-3 md:grid-cols-4">
               <FieldMetric label="Priority" value={selectedTicket ? `P${selectedTicket.score}` : "n/a"} tone="var(--praxis-plasma)" />
-              <FieldMetric label="Confidence" value={confidence.toFixed(2)} tone="var(--praxis-argon)" />
+              <FieldMetric label="Confidence" value={confidence === undefined ? "n/a" : (confidence > 1 ? confidence / 100 : confidence).toFixed(2)} tone="var(--praxis-argon)" />
               <FieldMetric label="Status" value={selectedTicket?.status ?? "n/a"} />
               <FieldMetric label="Category" value={selectedTicket?.category ?? "n/a"} />
             </div>
@@ -292,18 +290,17 @@ export function PraxisCommandWorkbench(props: {
               <BracketsCurly className="h-4 w-4 text-[var(--praxis-argon)]" />
               Replay hash chain
             </div>
-            <div className="mt-5 space-y-3">
-              {[
-                ["raw signals", proofHash.slice(0, 20)],
-                ["decision object", proofHash.slice(8, 28)],
-                ["workflow action", proofHash.slice(14, 34)],
-              ].map(([label, hash]) => (
-                <div key={label} className="flex items-center justify-between border border-[var(--praxis-line)] bg-[rgba(10,10,20,0.56)] px-4 py-3">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--praxis-muted)]">{label}</span>
-                  <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--praxis-bone)]">{hash}&hellip;</span>
-                </div>
-              ))}
-            </div>
+            <p className="mt-4 text-[14px] leading-7 text-[var(--praxis-bone)]">
+              No replay is run from this screen. Open the replay to compare the stored hash with a recomputed one.
+            </p>
+            {selectedTicket ? (
+              <Link
+                href={`/replay/${encodeURIComponent(selectedTicket.ticketId)}`}
+                className="mt-4 inline-flex border border-[var(--praxis-line)] bg-[rgba(10,10,20,0.56)] px-4 py-3 font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--praxis-bone)] transition-transform duration-700 hover:translate-x-1"
+              >
+                Replay {selectedTicket.ticketId}
+              </Link>
+            ) : null}
           </article>
         </section>
 

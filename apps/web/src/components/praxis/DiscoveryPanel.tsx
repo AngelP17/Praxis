@@ -6,6 +6,7 @@ import { Binoculars, GitBranch, Question } from "@phosphor-icons/react";
 
 import { useProof } from "@/lib/hooks/useProof";
 import { useSolutionPacks } from "@/lib/hooks/useSolutionPacks";
+import { ErrorState } from "@/components/error-state";
 import { LoadingSkeleton } from "@/components/loading-skeleton";
 import { WorkbenchShell, TopbarTitle, Pill } from "./workbench/WorkbenchShell";
 import { postJsonWithTimeout } from "@/lib/api";
@@ -28,12 +29,14 @@ function questionText(entry: string | Record<string, unknown>) {
 export function DiscoveryPanel({ packId = "manufacturing-printer-gpo" }: { packId?: string }) {
   const searchParams = useSearchParams();
   const resolvedPackId = searchParams.get("pack") ?? packId;
-  const { proof } = useProof(resolvedPackId);
+  const { proof, error } = useProof(resolvedPackId);
   const { packs } = useSolutionPacks();
+  const [failed, setFailed] = useState(false);
   const [snapshot, setSnapshot] = useState<DiscoverySnapshot | null>(null);
 
   useEffect(() => {
     let cancelled = false;
+    setFailed(false);
     const pack = packs.find((entry) => entry.id === resolvedPackId);
     const load = async () => {
       try {
@@ -44,22 +47,7 @@ export function DiscoveryPanel({ packId = "manufacturing-printer-gpo" }: { packI
         });
         if (!cancelled) setSnapshot(data);
       } catch {
-        if (!cancelled && proof) {
-          setSnapshot({
-            object_candidates: proof.evidence.sources.slice(0, proof.ontology.objects_created).map((source, index) => ({
-              object_key: `${source}-${index}`,
-              object_type: "Service",
-              display_name: source.replace(/_/g, " "),
-              confidence: proof.ontology.mapping_confidence,
-            })),
-            inferred_links: [
-              { source: proof.evidence.sources[0] ?? "signal", target: proof.decision.root_cause_hypothesis, relation: "correlates_with", confidence: proof.decision.confidence },
-            ],
-            mapping_confidence: proof.ontology.mapping_confidence,
-            next_best_questions: proof.decision.next_best_questions,
-            recommended_solution_pack: resolvedPackId,
-          });
-        }
+        if (!cancelled) setFailed(true);
       }
     };
     if (proof) {
@@ -69,6 +57,16 @@ export function DiscoveryPanel({ packId = "manufacturing-printer-gpo" }: { packI
       cancelled = true;
     };
   }, [packs, proof, resolvedPackId]);
+
+  if (error || failed) {
+    return (
+      <WorkbenchShell topbar={<TopbarTitle title="Discovery" subtitle="Unavailable" />}>
+        <div className="p-8">
+          <ErrorState title="Discovery unavailable" message="The backend did not return a discovery result, so there is nothing to show." />
+        </div>
+      </WorkbenchShell>
+    );
+  }
 
   if (!proof || !snapshot) {
     return (

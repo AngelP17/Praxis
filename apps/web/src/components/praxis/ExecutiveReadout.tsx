@@ -2,6 +2,8 @@
 
 import { FileText, CheckCircle, ArrowRight, GitBranch, Rocket } from "@phosphor-icons/react";
 import { getPackById } from "@/lib/api";
+import { useEffect } from "react";
+import { noteSampleData } from "@/lib/sample-data";
 import { PraxisMark } from "./PraxisMark";
 
 interface ExecutiveReadoutProps {
@@ -15,6 +17,11 @@ interface ReadoutSection {
 }
 
 export function ExecutiveReadout({ packId = "manufacturing-printer-gpo" }: ExecutiveReadoutProps) {
+  // These figures come from the built-in pack catalog, never from a backend run.
+  useEffect(() => {
+    noteSampleData();
+  }, []);
+
   const pack = getPackById(packId);
   if (!pack) return null;
 
@@ -92,7 +99,7 @@ export function ExecutiveReadout({ packId = "manufacturing-printer-gpo" }: Execu
         {[
           {
             title: "Action",
-            copy: `${pack.recommendedAction.replace(/_/g, " ")}. Gated by human approval with full audit trail and replay verification.`,
+            copy: `${pack.recommendedAction.replace(/_/g, " ")}. Gated by human approval with the decision and its replay hash recorded.`,
           },
           {
             title: "Expansion",
