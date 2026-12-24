@@ -13,6 +13,10 @@ updates:
     schedule:
       interval: "monthly"
     open-pull-requests-limit: 3
+    # The locked files in requirements/ share pins, so they move together.
+    groups:
+      python:
+        patterns: ["*"]
 
   # Enable version updates for Astraea Core package
   - package-ecosystem: "pip"
@@ -45,3 +49,8 @@ updates:
     schedule:
       interval: "monthly"
     open-pull-requests-limit: 2
+    # Refresh the pinned digest only. A new Python or Node version is a separate decision,
+    # because requirements/ is locked for Python 3.12.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
