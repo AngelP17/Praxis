@@ -6,6 +6,7 @@ Create Date: 2026-04-01 12:00:00
 """
 
 from alembic import op
+import sqlalchemy as sa
 
 
 revision = "20260401_120000"
@@ -14,18 +15,35 @@ branch_labels = None
 depends_on = None
 
 
-def upgrade() -> None:
-    op.execute("ALTER TABLE tickets ADD COLUMN IF NOT EXISTS clean_summary TEXT")
-    op.execute("ALTER TABLE tickets ADD COLUMN IF NOT EXISTS source_hash VARCHAR(64)")
-    op.execute("ALTER TABLE tickets ADD COLUMN IF NOT EXISTS site_id VARCHAR(100)")
-    op.execute("ALTER TABLE tickets ADD COLUMN IF NOT EXISTS asset_id INTEGER")
-    op.execute("ALTER TABLE tickets ADD COLUMN IF NOT EXISTS resolved_at TIMESTAMP")
-    op.execute("ALTER TABLE tickets ADD COLUMN IF NOT EXISTS source_system VARCHAR(50) DEFAULT 'legacy'")
-    op.execute("ALTER TABLE tickets ADD COLUMN IF NOT EXISTS is_active BOOLEAN DEFAULT TRUE")
+# init_db() creates missing tables from the models before this runs, so every
+# step here first checks what is already there.
+def _create_table(name: str, ddl: str) -> None:
+    if not sa.inspect(op.get_bind()).has_table(name):
+        op.execute(ddl)
 
-    op.execute(
+
+def _add_ticket_columns(*columns: sa.Column) -> None:
+    existing = {column["name"] for column in sa.inspect(op.get_bind()).get_columns("tickets")}
+    for column in columns:
+        if column.name not in existing:
+            op.add_column("tickets", column)
+
+
+def upgrade() -> None:
+    _add_ticket_columns(
+        sa.Column("clean_summary", sa.Text()),
+        sa.Column("source_hash", sa.String(length=64)),
+        sa.Column("site_id", sa.String(length=100)),
+        sa.Column("asset_id", sa.Integer()),
+        sa.Column("resolved_at", sa.DateTime()),
+        sa.Column("source_system", sa.String(length=50), server_default="legacy"),
+        sa.Column("is_active", sa.Boolean(), server_default=sa.true()),
+    )
+
+    _create_table(
+        "assets",
         """
-        CREATE TABLE IF NOT EXISTS assets (
+        CREATE TABLE assets (
             id SERIAL PRIMARY KEY,
             asset_name VARCHAR(255) NOT NULL,
             asset_type VARCHAR(100),
@@ -34,11 +52,12 @@ def upgrade() -> None:
             owner_team VARCHAR(100),
             dependency_json JSON
         )
-        """
+        """,
     )
-    op.execute(
+    _create_table(
+        "incidents",
         """
-        CREATE TABLE IF NOT EXISTS incidents (
+        CREATE TABLE incidents (
             id SERIAL PRIMARY KEY,
             incident_key VARCHAR(50) UNIQUE NOT NULL,
             title VARCHAR(255) NOT NULL,
@@ -51,11 +70,12 @@ def upgrade() -> None:
             opened_at TIMESTAMP DEFAULT NOW(),
             closed_at TIMESTAMP
         )
-        """
+        """,
     )
-    op.execute(
+    _create_table(
+        "decision_records",
         """
-        CREATE TABLE IF NOT EXISTS decision_records (
+        CREATE TABLE decision_records (
             id SERIAL PRIMARY KEY,
             ticket_id INTEGER NOT NULL,
             incident_id INTEGER,
@@ -77,11 +97,12 @@ def upgrade() -> None:
             model_version VARCHAR(20),
             explanation_json JSON
         )
-        """
+        """,
     )
-    op.execute(
+    _create_table(
+        "recommendations",
         """
-        CREATE TABLE IF NOT EXISTS recommendations (
+        CREATE TABLE recommendations (
             id SERIAL PRIMARY KEY,
             decision_record_id INTEGER NOT NULL,
             rank INTEGER NOT NULL,
@@ -95,11 +116,12 @@ def upgrade() -> None:
             recommended_runbook_id VARCHAR(50),
             status VARCHAR(20) DEFAULT 'proposed'
         )
-        """
+        """,
     )
-    op.execute(
+    _create_table(
+        "ticket_events",
         """
-        CREATE TABLE IF NOT EXISTS ticket_events (
+        CREATE TABLE ticket_events (
             id SERIAL PRIMARY KEY,
             ticket_id INTEGER NOT NULL,
             event_type VARCHAR(50) NOT NULL,
@@ -109,11 +131,12 @@ def upgrade() -> None:
             payload_json JSON,
             source_hash VARCHAR(64)
         )
-        """
+        """,
     )
-    op.execute(
+    _create_table(
+        "operator_feedback",
         """
-        CREATE TABLE IF NOT EXISTS operator_feedback (
+        CREATE TABLE operator_feedback (
             id SERIAL PRIMARY KEY,
             recommendation_id INTEGER NOT NULL,
             ticket_id INTEGER NOT NULL,
@@ -122,11 +145,12 @@ def upgrade() -> None:
             feedback_ts TIMESTAMP DEFAULT NOW(),
             operator_id VARCHAR(100)
         )
-        """
+        """,
     )
-    op.execute(
+    _create_table(
+        "audit_records",
         """
-        CREATE TABLE IF NOT EXISTS audit_records (
+        CREATE TABLE audit_records (
             id SERIAL PRIMARY KEY,
             entity_type VARCHAR(30) NOT NULL,
             entity_id VARCHAR(50) NOT NULL,
@@ -135,7 +159,7 @@ def upgrade() -> None:
             version_tag VARCHAR(30),
             reason VARCHAR(100)
         )
-        """
+        """,
     )
 
 

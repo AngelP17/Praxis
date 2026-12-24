@@ -48,8 +48,9 @@ infrastructure. They are required before claiming public production:
 - Set `ALLOWED_ORIGINS` to your exact public frontend domains.
 - Replace `users.json` with real, rotated credentials (or mount `USERS_FILE`),
   and confirm the boot guard passes.
-- Point `DATABASE_URL` at a managed Postgres instance (not SQLite) and run
-  migrations.
+- Point `DATABASE_URL` at a managed Postgres instance (not SQLite). The
+  API applies the migrations when it starts, so its user must be allowed to
+  alter tables. Back the database up before an upgrade.
 - Run and record a fresh Docker Compose production proof (requires Docker) after
   the above configuration is set.
 

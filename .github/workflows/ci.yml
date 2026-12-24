@@ -248,6 +248,45 @@ jobs:
           assert str(payload["stored_replay_hash"]).startswith("sha256:")
           print("Verified the backend's INC-4821 record through the web route")
           PY
+      - name: Record and replay a decision on new and upgraded Postgres
+        run: |
+          compose() { docker compose -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.ci-proof.yml "$@"; }
+          sql() { compose exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -At -U "$POSTGRES_USER" -d "$POSTGRES_DB"'; }
+          record_and_replay() {
+            token="$(curl -sS -f -H 'content-type: application/json' -d '{"username":"operator","password":"operator"}' \
+              http://localhost:3000/api/auth/login | python -c 'import json, sys; print(json.load(sys.stdin)["access_token"])')"
+            echo "::add-mask::$token"
+            decision_id="$(curl -sS -f -X POST -H "authorization: Bearer $token" \
+              http://localhost:3000/api/scenarios/printer-offline/run | python -c 'import json, sys; print(json.load(sys.stdin)["decision_id"])')"
+            curl -sS -f -X POST -H "authorization: Bearer $token" \
+              "http://localhost:3000/api/decisions/$decision_id/replay" | python -c '
+          import json, sys
+          payload = json.load(sys.stdin)
+          assert not payload.get("demo")
+          assert payload["determinism"] is True
+          assert payload["replayed_hash"].startswith("sha256:")
+          assert payload["replayed_hash"] == payload["stored_replay_hash"]
+          print("Recorded a decision on Postgres and replayed it to the same hash")
+          '
+          }
+
+          record_and_replay
+
+          # Put the database in the state that versions before 20261224_120000 left
+          # behind: a 20-character column and no migration history.
+          sql <<'SQL'
+          UPDATE decision_records SET rule_version = 'rules-2024-Q1';
+          ALTER TABLE decision_records ALTER COLUMN rule_version TYPE VARCHAR(20);
+          DROP TABLE alembic_version;
+          SQL
+          compose restart api-gateway
+          for _ in $(seq 1 60); do
+            [ "$(docker inspect -f '{{.State.Health.Status}}' praxis-api-gateway)" = "healthy" ] && break
+            sleep 2
+          done
+          record_and_replay
+          test "$(echo "SELECT count(*) FROM decision_records WHERE rule_version = 'rules-2024-Q1';" | sql)" = "1"
+          echo "Upgraded an existing database and kept its rows"
       - name: Show Compose status
         if: always()
         run: docker compose -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.ci-proof.yml ps

@@ -13,7 +13,7 @@
 
 | Badge | What it verifies |
 |-------|------------------|
-| **CI** | TypeScript typecheck, Ruff lint, pytest unit/integration, Next.js build, GPT-taste design gate (0 warnings), dependency audits, secret scan, and a Docker Compose boot that signs in and reads a registry replay record through the web app. The Playwright smoke tests run locally only. CodeQL and Scorecard are separate workflows |
+| **CI** | TypeScript typecheck, Ruff lint, pytest unit/integration, Next.js build, GPT-taste design gate (0 warnings), dependency audits, secret scan, and a Docker Compose boot that signs in, records a decision on Postgres and replays it through the web app, also after a database upgrade. The Playwright smoke tests run locally only. CodeQL and Scorecard are separate workflows |
 | **FieldLab Proof** | Strict Floci-backed fixture consumption (SQS), archival/state readback (S3/DynamoDB), EventBridge publish acknowledgements, L0 proof verification, and cross-process deterministic fixture replay |
 | **Determinism Gate** | Bit-identical replay hashes across runs; any tampering changes the SHA-256 proof hash |
 | **PPP v0.1** | Links to the Praxis Proof Protocol, the proof format defined in this repo. It is a label, not a check |
@@ -71,7 +71,7 @@ Praxis currently has two verified release modes and one functional-enough backen
 
 - **Frontend-only public demo**: verified. Deploy the Next.js app with `NEXT_PUBLIC_DEMO_MODE=1` and the flagship surfaces run on labeled sample data. Nothing is replayed, verified or probed in this mode, and the pages say so. This is the recommended public showcase path.
 - **Local FieldLab proof**: verified. Run `make praxis-proof` after `make praxis-fieldlab-up` to produce a deterministic, auditable proof artifact. This is the recommended technical credibility path.
-- **Docker Compose self-hosted**: boots, signs in and serves the API, but cannot record decisions on Postgres yet (see [known gaps](docs/status.md)). It has a green PR-run CI proof recorded in `docs/verification/2026-05-19-docker-compose-production-proof.md`. The repo ships `docker-compose.yml` + `docker-compose.prod.yml` for running the full backend stack. The API gateway enforces production safety at boot, and `.github/workflows/ci.yml` includes a Compose production-proof job. See [Deployment Guide](docs/architecture/deployment-guide.md) for setup steps, and [Public Launch Checklist](docs/release/public-launch-checklist.md) for remaining hardening items.
+- **Docker Compose self-hosted**: functional. CI boots it, signs in, records a decision on Postgres and replays it to the same hash. An earlier proof is recorded in `docs/verification/2026-05-19-docker-compose-production-proof.md`. The repo ships `docker-compose.yml` + `docker-compose.prod.yml` for running the full backend stack. The API gateway enforces production safety at boot, and `.github/workflows/ci.yml` includes a Compose production-proof job. See [Deployment Guide](docs/architecture/deployment-guide.md) for setup steps, and [Public Launch Checklist](docs/release/public-launch-checklist.md) for remaining hardening items.
 
 Before a real public production launch:
 

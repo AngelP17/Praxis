@@ -16,6 +16,9 @@ All notable changes to Praxis will be documented in this file.
 - Pages that filled a failed or empty request with sample records now show the failure or an empty state: audit, incidents, assets, reports, platform, event ingestion, ontology, recommendations, value case and proof.
 - Demo responses carry `x-praxis-data: sample`, and pages that use one show a "Sample data" banner. Demo answers no longer report a verified proof, a healthy service or a deterministic run.
 - `/health/floci` probes the database and each Floci service instead of answering "not configured". `/api/floci/health` no longer returns an invented uptime, and CloudWatch is `not_checked`.
+- On Postgres the API could not record any decision, because the 33-character rule version did not fit `decision_records.rule_version` (20). The column holds 64 now, and existing databases are widened when the API starts, with their rows kept.
+- Database migrations never ran, because `env.py` defined how to run them and did not call it. They now run on new and existing databases.
+- Starting the API switched off every logger that already existed, so errors after startup left no trace.
 - The Compose job in CI called the replay route without signing in. The API refused it and the web route returned sample data, so the step passed on a sample. The route now passes the refusal through, and the job checks for it, then signs in and reads the record from the backend.
 - The proof pipeline stream reports the steps it runs (load, build, hash, verify) and ends with `failed` when one fails.
 - Invented figures are gone from the overview, decision and readout pages: trend lines, signal weights, an "incidents per week" drop, and a hash chain in the command workbench.
