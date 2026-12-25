@@ -13,7 +13,7 @@ All notable changes to Praxis will be documented in this file.
 
 ### Fixed
 - The Decision Center and Replay pages say that a replay matched only when the backend replayed the decision and both hashes agree. A mismatch, an outage, a decision that was never replayed and demo data each have their own label.
-- A decision replay compares the recorded scores, root cause, risk level and review flag with the recomputed ones. The replay hash covers the event only, so before this an edited or no longer reproducible decision still replayed as `determinism: true` and "Hashes match". The response names the fields in `changed_fields`.
+- A decision replay compares the recorded scores, root cause, risk level, review flag and impacted assets with the recomputed ones. The replay hash covers the event only, so before this an edited or no longer reproducible decision still replayed as `determinism: true` and "Hashes match". The response names the fields in `changed_fields`.
 - Pages that filled a failed or empty request with sample records now show the failure or an empty state: audit, incidents, assets, reports, platform, event ingestion, ontology, recommendations, value case and proof.
 - Demo responses carry `x-praxis-data: sample`, and pages that use one show a "Sample data" banner. Demo answers no longer report a verified proof, a healthy service or a deterministic run.
 - `/health/floci` probes the database and each Floci service instead of answering "not configured". `/api/floci/health` no longer returns an invented uptime, and CloudWatch is `not_checked`.

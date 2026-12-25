@@ -632,6 +632,14 @@ class DecisionService:
             if not same(recorded.get(field), replayed.get(field))
         ]
 
+    @staticmethod
+    def _impacted_assets(rationale: object) -> list[str] | None:
+        """The impact list in a form that ignores row order; None when it was never recorded."""
+        assets = rationale.get("impacted_assets") if isinstance(rationale, dict) else None
+        if not isinstance(assets, list):
+            return None
+        return sorted(json.dumps(asset, sort_keys=True) for asset in assets)
+
     def replay_decision(self, decision_id: int) -> dict[str, object] | None:
         decision = self.get_decision_by_id(decision_id)
         if not decision:
@@ -653,7 +661,8 @@ class DecisionService:
                     oe.severity,
                     oe.payload,
                     oe.normalized_payload,
-                    oe.occurred_at
+                    oe.occurred_at,
+                    dr.explanation_json
                 FROM decision_records dr
                 JOIN operational_events oe ON oe.id = dr.event_id
                 WHERE dr.id = :decision_id
@@ -668,6 +677,7 @@ class DecisionService:
             return None
 
         event_dict = dict(event_row)
+        recorded_rationale = self._deserialize_payload(event_dict.pop("explanation_json"))
         event_dict["payload"] = self._deserialize_payload(event_dict.get("payload"))
         event_dict["normalized_payload"] = self._deserialize_payload(
             event_dict.get("normalized_payload")
@@ -696,6 +706,11 @@ class DecisionService:
         stored_hash = str(decision.get("replay_hash", ""))
         # The hash covers the event only, so the recorded outcome is compared on its own.
         changed_fields = self._changed_outcome_fields(decision, decision_payload)
+        # A swapped dependency of equal criticality moves no score, so the list is compared too.
+        if self._impacted_assets(recorded_rationale) != self._impacted_assets(
+            decision_result.rationale
+        ):
+            changed_fields.append("impacted_assets")
         deterministic = stored_hash == replayed_hash and not changed_fields
         return {
             "decision": decision,

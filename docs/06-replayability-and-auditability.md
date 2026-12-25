@@ -50,7 +50,7 @@ For the operational-resilience spine, `/api/decisions/{decision_id}/replay` now 
 2. rebuilds the asset blast radius from `asset_edges`
 3. recomputes the pure Astraea decision
 4. re-hashes the canonical event bundle (the hash covers the event, not the decision)
-5. compares the recomputed scores, root cause, risk level and review flag with the recorded ones
+5. compares the recomputed scores, root cause, risk level, review flag and impacted assets with the recorded ones
 6. returns both hashes, `changed_fields`, and a `determinism` boolean that is true only when the hashes are equal and nothing changed
 
 The blast radius comes from the asset graph as it is now, so a replay after the graph was edited can report a changed decision.
