@@ -49,6 +49,14 @@ test("a decision the backend marks as a sample reads as demo data", async ({ pag
   await expect(banner(page)).toBeVisible();
 });
 
+test("equal event hashes do not hide a decision that changed", async ({ page }) => {
+  await page.goto("/replay/10");
+  await expect(replayState(page)).toHaveAttribute("data-state", "changed");
+  await expect(replayState(page)).toContainText("priority_score");
+  await expect(page.getByText("Decision changed", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText(/^hashes match$/i)).toHaveCount(0);
+});
+
 test("a refused replay stays refused instead of turning into sample data", async ({ page, request }) => {
   const response = await request.post("/api/decisions/8/replay");
   expect(response.status()).toBe(401);

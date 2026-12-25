@@ -34,6 +34,7 @@ const REPLAYS = {
   3: replay(3, { stored_replay_hash: HASH_A, replayed_hash: HASH_B, determinism: true }),
   4: replay(4, { stored_replay_hash: HASH_A }),
   9: replay(9, { sample: true, stored_replay_hash: HASH_A, replayed_hash: HASH_A, determinism: true }),
+  10: replay(10, { stored_replay_hash: HASH_A, replayed_hash: HASH_A, determinism: false, changed_fields: ["priority_score"] }),
   8: { status: 401, body: { detail: "Authentication required" } },
   5: { status: 500, body: { detail: "boom" } },
 };

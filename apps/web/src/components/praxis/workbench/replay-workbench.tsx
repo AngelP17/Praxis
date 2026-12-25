@@ -36,7 +36,9 @@ export function PraxisReplayWorkbench({
   const mode = payload.demo ? "demo" : "live";
   const state = readReplayState({ outcome: "loaded", replay: payload });
   const replayCopy = REPLAY_STATE_COPY[state];
-  const compared = state === "matched" || state === "mismatch";
+  const compared = state === "matched" || state === "mismatch" || state === "changed";
+  const hashesMatch = state === "matched" || state === "changed";
+  const changedFields = payload.changed_fields ?? [];
   const explanation = payload.decision.explanation;
   const latest = payload.replayed_decision ?? payload.decision;
   const proofHash = payload.replayed_hash || payload.stored_replay_hash || payload.decision.replay_hash || "no replay hash recorded";
@@ -89,13 +91,14 @@ export function PraxisReplayWorkbench({
                   value={latest?.confidence_score != null ? (latest.confidence_score > 1 ? latest.confidence_score / 100 : latest.confidence_score).toFixed(2) : "n/a"}
                   tone="argon"
                 />
-                <ReplayStat label="Determinism" value={state === "matched" ? "Matched" : state === "mismatch" ? "Failed" : "Not checked"} tone={compared ? (state === "matched" ? "argon" : "crit") : "default"} />
+                <ReplayStat label="Determinism" value={state === "matched" ? "Matched" : compared ? "Failed" : "Not checked"} tone={compared ? (state === "matched" ? "argon" : "crit") : "default"} />
                 <ReplayStat label="Impacted Assets" value={impactedAssets.length.toString()} />
               </div>
             </div>
             <div role="status" data-testid="replay-state" data-state={state} className="mt-5 inline-flex items-center gap-2 border px-4 py-2 font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--praxis-bone)]" style={{ borderColor: replayCopy.tone === "default" ? "var(--praxis-line)" : `var(--praxis-${replayCopy.tone})` }}>
               <ShieldCheck size={12} />
               {replayCopy.detail}
+              {state === "changed" && changedFields.length > 0 ? ` Changed: ${changedFields.join(", ")}.` : null}
             </div>
           </section>
 
@@ -132,7 +135,7 @@ export function PraxisReplayWorkbench({
                   </div>
                   <div className="grid grid-cols-1 grid-flow-dense gap-3 border border-[var(--praxis-line)] bg-[rgba(10,10,20,0.54)] px-4 py-4 md:grid-cols-[150px_110px_minmax(0,1fr)] md:items-center">
                     <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--praxis-mute)]">Replayed Hash</div>
-                    <Pill tone={compared ? replayCopy.tone : "default"}>{state === "matched" ? "matched" : state === "mismatch" ? "drift" : "not run"}</Pill>
+                    <Pill tone={hashesMatch ? "argon" : compared ? replayCopy.tone : "default"}>{hashesMatch ? "matched" : compared ? "drift" : "not run"}</Pill>
                     <div className="mono-data min-w-0 break-all text-[13px] leading-6 text-[var(--praxis-bone)]">{payload.replayed_hash || "No replay was run"}</div>
                   </div>
                 </div>

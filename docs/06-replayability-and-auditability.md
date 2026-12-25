@@ -49,10 +49,13 @@ For the operational-resilience spine, `/api/decisions/{decision_id}/replay` now 
 1. loads the original `operational_events` row
 2. rebuilds the asset blast radius from `asset_edges`
 3. recomputes the pure Astraea decision
-4. re-hashes the canonical decision bundle
-5. returns both stored and replayed hashes plus a `determinism` boolean
+4. re-hashes the canonical event bundle (the hash covers the event, not the decision)
+5. compares the recomputed scores, root cause, risk level and review flag with the recorded ones
+6. returns both hashes, `changed_fields`, and a `determinism` boolean that is true only when the hashes are equal and nothing changed
 
-The web pages derive one of five states from that response: matched (both hashes present and equal), mismatch, not replayed (nothing to compare), unavailable (the backend failed) or demo (sample records). See `apps/web/src/lib/decision-replay.ts`.
+The blast radius comes from the asset graph as it is now, so a replay after the graph was edited can report a changed decision.
+
+The web pages derive one of six states from that response: matched, mismatch (the hashes differ), changed (the hashes are equal but the decision is not), not replayed (nothing to compare), unavailable (the backend failed) or demo (sample records). See `apps/web/src/lib/decision-replay.ts`.
 
 ## Timeline Reconstruction
 
