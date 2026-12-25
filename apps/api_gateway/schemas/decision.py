@@ -56,6 +56,7 @@ class DecisionReplayResponse(BaseModel):
     replayed_decision: dict
     stored_replay_hash: str
     replayed_hash: str
+    changed_fields: list[str]
     determinism: bool
     deterministic: bool
     feedback: list[dict]

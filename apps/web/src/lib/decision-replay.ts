@@ -44,7 +44,10 @@ export type DecisionReplay = {
   stored_replay_hash?: string;
   /** Present only when a backend recomputed the hash. */
   replayed_hash?: string;
+  /** False when the hash or any recorded outcome field was not reproduced. */
   determinism?: boolean;
+  /** Recorded outcome fields that the replay did not reproduce. */
+  changed_fields?: string[];
   feedback: ReplayFeedback[];
   replayed_at?: string;
 };
@@ -55,11 +58,12 @@ export type DecisionReplayResult =
   /** `status` is set when the backend refused the caller (401 or 403). */
   | { outcome: "unavailable"; status?: 401 | 403 };
 
-export type ReplayState = "matched" | "mismatch" | "not_replayed" | "unavailable" | "demo";
+export type ReplayState = "matched" | "mismatch" | "changed" | "not_replayed" | "unavailable" | "demo";
 
 /**
- * A replay counts as matched only when the backend recomputed the hash, said it
- * matches, and the two hashes really are equal. Everything else has its own name.
+ * A replay counts as matched only when the backend recomputed the hash, the two
+ * hashes really are equal, and the backend reproduced the recorded outcome. The
+ * hash covers the event only, so equal hashes with a different outcome is "changed".
  */
 export function readReplayState(result: DecisionReplayResult | null): ReplayState {
   if (!result || result.outcome === "unavailable") return "unavailable";
@@ -67,7 +71,8 @@ export function readReplayState(result: DecisionReplayResult | null): ReplayStat
   const { demo, determinism, stored_replay_hash: stored, replayed_hash: replayed } = result.replay;
   if (demo) return "demo";
   if (!stored || !replayed || typeof determinism !== "boolean") return "not_replayed";
-  return determinism && stored === replayed ? "matched" : "mismatch";
+  if (stored !== replayed) return "mismatch";
+  return determinism ? "matched" : "changed";
 }
 
 export const REPLAY_STATE_COPY: Record<
@@ -76,12 +81,17 @@ export const REPLAY_STATE_COPY: Record<
 > = {
   matched: {
     label: "Hashes match",
-    detail: "The backend recomputed the replay hash and it equals the stored one.",
+    detail: "The backend scored the event again and got the recorded decision and event hash.",
     tone: "argon",
   },
   mismatch: {
     label: "Hash mismatch",
     detail: "The recomputed replay hash differs from the stored one.",
+    tone: "crit",
+  },
+  changed: {
+    label: "Decision changed",
+    detail: "The event hash matches, but scoring the event again gives a different decision than the recorded one.",
     tone: "crit",
   },
   not_replayed: {
@@ -161,6 +171,7 @@ function mapDecisionReplay(id: string, payload: BackendDecisionReplay): Decision
     stored_replay_hash: payload.stored_replay_hash,
     replayed_hash: payload.replayed_hash,
     determinism: payload.determinism,
+    changed_fields: payload.changed_fields,
     feedback: payload.feedback ?? [],
     replayed_at: payload.replayed_at,
   };

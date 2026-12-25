@@ -1,5 +1,6 @@
 import json
 import logging
+import math
 from dataclasses import asdict
 from datetime import UTC, datetime
 
@@ -24,6 +25,23 @@ EVENT_POLICY = {
     "version": "operational-resilience-v1",
     "human_review_threshold": 0.45,
 }
+
+# What an operator acted on. A replay has to reproduce all of it.
+REPLAYED_OUTCOME_FIELDS = (
+    "severity_score",
+    "urgency_score",
+    "business_impact_score",
+    "sla_risk_score",
+    "recurrence_score",
+    "dependency_criticality_score",
+    "actionability_score",
+    "uncertainty_penalty",
+    "priority_score",
+    "root_cause_hypothesis",
+    "confidence_score",
+    "risk_level",
+    "requires_human_review",
+)
 
 
 class DecisionService:
@@ -597,6 +615,31 @@ class DecisionService:
             return None
         return self.get_decision_by_id(row["id"])
 
+    @staticmethod
+    def _changed_outcome_fields(
+        recorded: dict[str, object], replayed: dict[str, object]
+    ) -> list[str]:
+        """Name every recorded outcome field that the replay did not reproduce."""
+
+        def same(before: object, after: object) -> bool:
+            if isinstance(before, int | float) and isinstance(after, int | float):
+                return math.isclose(before, after, abs_tol=1e-9)
+            return before == after
+
+        return [
+            field
+            for field in REPLAYED_OUTCOME_FIELDS
+            if not same(recorded.get(field), replayed.get(field))
+        ]
+
+    @staticmethod
+    def _impacted_assets(rationale: object) -> list[str] | None:
+        """The impact list in a form that ignores row order; None when it was never recorded."""
+        assets = rationale.get("impacted_assets") if isinstance(rationale, dict) else None
+        if not isinstance(assets, list):
+            return None
+        return sorted(json.dumps(asset, sort_keys=True) for asset in assets)
+
     def replay_decision(self, decision_id: int) -> dict[str, object] | None:
         decision = self.get_decision_by_id(decision_id)
         if not decision:
@@ -618,7 +661,8 @@ class DecisionService:
                     oe.severity,
                     oe.payload,
                     oe.normalized_payload,
-                    oe.occurred_at
+                    oe.occurred_at,
+                    dr.explanation_json
                 FROM decision_records dr
                 JOIN operational_events oe ON oe.id = dr.event_id
                 WHERE dr.id = :decision_id
@@ -633,6 +677,7 @@ class DecisionService:
             return None
 
         event_dict = dict(event_row)
+        recorded_rationale = self._deserialize_payload(event_dict.pop("explanation_json"))
         event_dict["payload"] = self._deserialize_payload(event_dict.get("payload"))
         event_dict["normalized_payload"] = self._deserialize_payload(
             event_dict.get("normalized_payload")
@@ -659,14 +704,23 @@ class DecisionService:
         ).mappings()
 
         stored_hash = str(decision.get("replay_hash", ""))
+        # The hash covers the event only, so the recorded outcome is compared on its own.
+        changed_fields = self._changed_outcome_fields(decision, decision_payload)
+        # A swapped dependency of equal criticality moves no score, so the list is compared too.
+        if self._impacted_assets(recorded_rationale) != self._impacted_assets(
+            decision_result.rationale
+        ):
+            changed_fields.append("impacted_assets")
+        deterministic = stored_hash == replayed_hash and not changed_fields
         return {
             "decision": decision,
             "original_event": event_dict,
             "replayed_decision": decision_payload,
             "stored_replay_hash": stored_hash,
             "replayed_hash": replayed_hash,
-            "determinism": stored_hash == replayed_hash,
-            "deterministic": stored_hash == replayed_hash,
+            "changed_fields": changed_fields,
+            "determinism": deterministic,
+            "deterministic": deterministic,
             "feedback": [dict(r) for r in feedback_rows],
             "replayed_at": datetime.now(UTC).isoformat(),
         }
