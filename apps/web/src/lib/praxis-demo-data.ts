@@ -156,6 +156,12 @@ export function getDemoProof(packId = "manufacturing-printer-gpo", _runId?: stri
 
 export const DEMO_PROOF = getDemoProof();
 
+/** Demo runs are named `demo_<pack-id>` or, once run, `fieldlab_run_<pack_id>`. */
+export function getDemoPackId(runId: string): string {
+  const id = runId.replace(/^(demo|fieldlab_run)_/, "").replaceAll("_", "-");
+  return DEMO_PACK_IDS.find((packId) => packId === id) ?? DEMO_PACK_IDS[0];
+}
+
 export function getDemoRun(packId = "manufacturing-printer-gpo"): FieldLabRun {
   const pack = packFor(packId);
   const index = packIndexFor(packId);
