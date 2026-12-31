@@ -97,7 +97,7 @@ function ProofArtifactSpread({
   return (
     <section className="border-b border-[var(--praxis-line)] bg-[var(--praxis-bg)] py-24">
       <div className="mx-auto grid max-w-[1500px] grid-flow-dense gap-10 px-5 md:px-8 lg:grid-cols-[0.74fr_1.26fr]">
-        <div className="flex flex-col justify-between gap-10">
+        <div className="flex min-w-0 flex-col justify-between gap-10">
           <div>
             <h2 className="font-display text-[clamp(2.5rem,5.4vw,5.8rem)] font-semibold leading-[0.9] tracking-[-0.045em] text-[var(--praxis-bone)]">
               The proof is a product surface.
@@ -118,8 +118,8 @@ function ProofArtifactSpread({
           </div>
         </div>
 
-        <div className="grid grid-flow-dense gap-px border border-[var(--praxis-line)] bg-[var(--praxis-line)] md:grid-cols-[1.15fr_0.85fr]">
-          <div className="min-h-[440px] bg-[var(--praxis-surface)] p-6">
+        <div className="grid min-w-0 grid-flow-dense gap-px border border-[var(--praxis-line)] bg-[var(--praxis-line)] md:grid-cols-[1.15fr_0.85fr]">
+          <div className="min-h-[440px] min-w-0 bg-[var(--praxis-surface)] p-6">
             <div className="flex items-center justify-between border-b border-[var(--praxis-line)] pb-4">
               <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--praxis-mute)]">Canonical artifact</span>
               <CheckCircle className="h-5 w-5 text-[var(--praxis-argon)]" weight="fill" />

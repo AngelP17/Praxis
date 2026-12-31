@@ -7,6 +7,7 @@ import type {
   SolutionPack,
 } from "./praxis-client";
 import generatedProofs from "./generated/proofs.generated.json";
+import { verifyCommand } from "./verify-command";
 
 export const DEMO_PACK_IDS = [
   "manufacturing-printer-gpo",
@@ -155,6 +156,12 @@ export function getDemoProof(packId = "manufacturing-printer-gpo", _runId?: stri
 
 export const DEMO_PROOF = getDemoProof();
 
+/** Demo runs are named `demo_<pack-id>` or, once run, `fieldlab_run_<pack_id>`. */
+export function getDemoPackId(runId: string): string {
+  const id = runId.replace(/^(demo|fieldlab_run)_/, "").replaceAll("_", "-");
+  return DEMO_PACK_IDS.find((packId) => packId === id) ?? DEMO_PACK_IDS[0];
+}
+
 export function getDemoRun(packId = "manufacturing-printer-gpo"): FieldLabRun {
   const pack = packFor(packId);
   const index = packIndexFor(packId);
@@ -253,6 +260,6 @@ export function getDemoPipelineCompletion(packId = "manufacturing-printer-gpo", 
     evidence_trust: proof.evidence.evidence_trust,
     estimated_value: proof.value_case.estimated_annual_value,
     download_url: `/api/proofs/${packId}`,
-    verify_command: `uvx --from ./packages/cli/praxis_verify praxis-verify artifacts/latest/${packId}/praxis_proof.json --level L0`,
+    verify_command: verifyCommand(packId),
   };
 }
