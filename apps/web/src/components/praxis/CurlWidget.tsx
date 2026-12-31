@@ -5,6 +5,7 @@ import { BracketsCurly, Check, Copy } from "@phosphor-icons/react";
 import { PraxisMark } from "./PraxisMark";
 import { IS_DEMO_MODE } from "@/lib/demo-mode";
 import { authFetch } from "@/lib/api";
+import { verifyCommand } from "@/lib/verify-command";
 
 type ReplayResult =
   | { state: "verified"; hash: string }
@@ -58,10 +59,10 @@ export function CurlWidget({
   const [checking, setChecking] = useState(false);
   const [replayResult, setReplayResult] = useState<ReplayResult | null>(null);
 
-  const verifyCommand = `uvx --from ./packages/cli/praxis_verify praxis-verify artifacts/latest/${packId}/praxis_proof.json`;
+  const command = verifyCommand(packId);
 
   const handleCopy = async () => {
-    await navigator.clipboard.writeText(verifyCommand);
+    await navigator.clipboard.writeText(command);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -89,7 +90,7 @@ export function CurlWidget({
       <div className="flex items-center gap-4 border border-[var(--praxis-line)] bg-[var(--praxis-bg)] px-4 py-3">
         <BracketsCurly className="h-5 w-5 text-[var(--praxis-violet)] shrink-0" />
         <code className="flex-1 overflow-x-auto font-mono text-xs text-[var(--praxis-muted)]">
-          {verifyCommand}
+          {command}
         </code>
         <button
           onClick={handleCopy}

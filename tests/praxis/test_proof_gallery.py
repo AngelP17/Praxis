@@ -1,6 +1,7 @@
 """The published proof table must match the committed proof objects."""
 
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -28,6 +29,23 @@ def test_gallery_row_matches_the_proof(path):
         f"`{proof['proof_hash']}`",
     ):
         assert f"| {value} |" in row
+
+
+def test_demo_verify_command_checks_the_proof_on_screen():
+    """The command is pasted into a fresh clone, so its file must be committed."""
+    source = (ROOT / "apps/web/src/lib/verify-command.ts").read_text(encoding="utf-8")
+    template = re.search(r"praxis-verify (\S+\$\{packId\}\S+)", source).group(1)
+    shown = json.loads(
+        (ROOT / "apps/web/src/lib/generated/proofs.generated.json").read_text(encoding="utf-8")
+    )
+    assert shown
+    for pack_id, proof in shown.items():
+        path = template.replace("${packId}", pack_id)
+        tracked = subprocess.run(
+            ["git", "ls-files", "--error-unmatch", path], cwd=ROOT, capture_output=True, check=False
+        )
+        assert tracked.returncode == 0, f"{path} is not committed"
+        assert json.loads((ROOT / path).read_text(encoding="utf-8"))["proof_hash"] == proof["proof_hash"]
 
 
 def test_no_invented_hashes_in_proof_pages():

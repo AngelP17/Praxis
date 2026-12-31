@@ -13,6 +13,7 @@ import {
 import { proofStatus } from "@/lib/proof-status";
 import { useDemoSessionStore } from "@/lib/demo/demo-session-store";
 import { IS_DEMO_MODE } from "@/lib/demo-mode";
+import { verifyCommand } from "@/lib/verify-command";
 import { ProofDownloadButton } from "@/components/praxis/ProofDownloadButton";
 
 interface PipelineRunnerModalProps {
@@ -271,7 +272,7 @@ export function PipelineRunnerModal({ open, onClose, packId = "manufacturing-pri
                   {run?.run_id ?? `fieldlab_run_${packId}`}
                 </div>
                 <code className="mt-4 block overflow-x-auto rounded border px-3 py-2 font-mono text-[10px]" style={{ borderColor: "var(--praxis-line)", color: "var(--praxis-muted)", background: "var(--praxis-obsidian)" }}>
-                  uvx --from ./packages/cli/praxis_verify praxis-verify artifacts/latest/praxis_proof.json --level L0
+                  {verifyCommand(packId)}
                 </code>
                 <div className="mt-5 grid grid-flow-dense gap-2 sm:grid-cols-2">
                   <Link

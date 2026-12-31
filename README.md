@@ -235,14 +235,7 @@ make demo         # Starts API gateway, decision service, platform service, web
 make demo-seed    # Seeds flagship scenarios
 ```
 
-**Self-hosted / cloud backend (recommended for production):**
-```bash
-cp .env.example .env   # Set SECRET_KEY, POSTGRES_PASSWORD, ALLOWED_ORIGINS
-docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
-curl http://localhost:8000/health
-```
-
-Then set `NEXT_PUBLIC_API_URL=http://your-server:8000` in your frontend deployment and remove `NEXT_PUBLIC_DEMO_MODE`.
+**Self-hosted / cloud backend (recommended for production):** follow [Option 3](#option-3-self-hosted--cloud-backend).
 
 ---
 
@@ -520,13 +513,22 @@ The Docker Compose self-hosted path is the recommended backend deployment target
 
 Quick start for the recommended Docker Compose path:
 
-```bash
-cp .env.example .env   # edit: set SECRET_KEY, POSTGRES_PASSWORD, ALLOWED_ORIGINS
-docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
-curl http://localhost:8000/health
-```
+1. Run `cp .env.example .env`, then set `SECRET_KEY`, `POSTGRES_PASSWORD` and `ALLOWED_ORIGINS` in `.env`. `ALLOWED_ORIGINS` needs at least one public address, such as `https://praxis.example.com`.
+2. Replace the demo accounts in `users.json`. The gateway refuses to start in production while any of them keeps its demo password. This prints a new `password_hash` for the password you type:
 
-Then set `NEXT_PUBLIC_API_URL=http://your-server:8000` in your frontend deployment and remove `NEXT_PUBLIC_DEMO_MODE`.
+   ```bash
+   uvx --with bcrypt python -c 'import bcrypt, getpass; print(bcrypt.hashpw(getpass.getpass().encode(), bcrypt.gensalt()).decode())'
+   ```
+
+   Give every account in the file a new hash, or delete the accounts you don't need. The file is copied into the image, so rebuild after each change.
+3. Build and start the stack, then check the gateway:
+
+   ```bash
+   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build --wait
+   docker compose -f docker-compose.yml -f docker-compose.prod.yml exec api-gateway curl -fsS http://localhost:8000/health
+   ```
+
+Open `http://localhost:3000` and sign in with one of your accounts. Port 3000 is the only one published. The web app reaches the gateway inside the Docker network, so this path needs no `NEXT_PUBLIC_API_URL`.
 
 Full instructions for all three paths: [docs/architecture/deployment-guide.md](docs/architecture/deployment-guide.md)
 

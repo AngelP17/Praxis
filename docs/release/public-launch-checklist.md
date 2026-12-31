@@ -36,11 +36,7 @@ make praxis-fieldlab-down
 
 The recommended backend production path. The API gateway enforces production safety at boot, and `.github/workflows/ci.yml` includes a Docker Compose production-proof job. A green PR-run proof is recorded in `docs/verification/2026-05-19-docker-compose-production-proof.md`; still verify the active branch or release candidate before claiming a new production launch.
 
-```bash
-cp .env.example .env   # fill in real values
-docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
-curl http://localhost:8000/health
-```
+Follow [Path A in the deployment guide](../architecture/deployment-guide.md#path-a--vps--any-server-with-docker-compose-recommended).
 
 ## Required Before Real Public Production
 

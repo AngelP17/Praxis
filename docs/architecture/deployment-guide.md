@@ -118,6 +118,14 @@ ENV=production
 DEBUG=false
 ```
 
+Every path also needs its own accounts in `users.json`, because the file is copied into the gateway image. This prints a `password_hash` for the password you type:
+
+```bash
+uvx --with bcrypt python -c 'import bcrypt, getpass; print(bcrypt.hashpw(getpass.getpass().encode(), bcrypt.gensalt()).decode())'
+```
+
+Give every account a new hash, or delete the accounts you don't need, and rebuild after each change.
+
 The API gateway enforces at boot when `ENV=production`: it exits immediately with a descriptive error if `SECRET_KEY` is a placeholder, `DEBUG` is true, `ALLOWED_ORIGINS` is wildcard/localhost-only, or any account still uses a shipped demo password hash. At runtime in production it also requires a valid bearer token (and role) on state-mutating and customer-data routes via `require_operator` / `require_admin_gated`, and adds HSTS plus baseline security headers. These checks are a no-op outside production so the demo and local dev stay open.
 
 ---
@@ -134,17 +142,22 @@ git clone https://github.com/AngelP17/praxis && cd praxis
 cp .env.example .env
 # Edit .env: set SECRET_KEY, POSTGRES_PASSWORD, ALLOWED_ORIGINS
 
-# 3. Start the full stack in production mode
-docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+# 3. Replace the demo accounts in users.json (see above)
 
-# 4. Seed demo data (optional)
-docker compose exec api-gateway python scripts/run_scenario.py --all --approve
+# 4. Build and start the full stack in production mode
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build --wait
 
-# 5. Verify the gateway is healthy
-curl http://localhost:8000/health
+# 5. Verify the gateway is healthy, from inside the Docker network
+docker compose -f docker-compose.yml -f docker-compose.prod.yml exec api-gateway curl -fsS http://localhost:8000/health
+
+# 6. Record a sample decision (optional). Use an admin or agent account.
+TOKEN="$(curl -fsS http://localhost:3000/api/auth/login -H 'content-type: application/json' \
+  -d '{"username":"admin","password":"YOUR_PASSWORD"}' \
+  | python3 -c 'import json, sys; print(json.load(sys.stdin)["access_token"])')"
+curl -fsS -X POST -H "authorization: Bearer $TOKEN" http://localhost:3000/api/scenarios/printer-offline/run
 ```
 
-The `docker-compose.prod.yml` override sets `ENV=production`, removes dev port bindings for backend services, and passes secrets from your `.env`. Put Nginx or Caddy in front for TLS and routing.
+The `docker-compose.prod.yml` override sets `ENV=production`, removes dev port bindings for backend services, and passes secrets from your `.env`. Only the web app is published, on port 3000, and it reaches the gateway inside the Docker network. Put Nginx or Caddy in front for TLS and routing.
 
 **Stop / update:**
 ```bash
