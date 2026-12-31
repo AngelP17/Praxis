@@ -528,7 +528,7 @@ Quick start for the recommended Docker Compose path:
    docker compose -f docker-compose.yml -f docker-compose.prod.yml exec api-gateway curl -fsS http://localhost:8000/health
    ```
 
-Open `http://localhost:3000` and sign in with one of your accounts. Port 3000 is the only one published. The web app reaches the gateway inside the Docker network, so this path needs no `NEXT_PUBLIC_API_URL`.
+On the server itself, open `http://localhost:3000`. From any other computer, open the server's own address through a reverse proxy with HTTPS, such as Caddy or Nginx, because port 3000 is plain HTTP and your password goes through it. Sign in with one of your accounts. Port 3000 is the only one published. The web app reaches the gateway inside the Docker network, so this path needs no `NEXT_PUBLIC_API_URL`.
 
 Full instructions for all three paths: [docs/architecture/deployment-guide.md](docs/architecture/deployment-guide.md)
 
