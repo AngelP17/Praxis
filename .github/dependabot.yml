@@ -6,16 +6,15 @@ updates:
     schedule:
       interval: "monthly"
     open-pull-requests-limit: 3
-    # Tailwind and its PostCSS plugin are released together, so they move together.
+    # One pull request for all minor and patch updates. Packages that have to match,
+    # like react and react-dom or tailwindcss and its PostCSS plugin, move together.
     groups:
-      tailwind:
-        patterns:
-          - "tailwindcss"
-          - "@tailwindcss/*"
-    # CI and apps/web/Dockerfile run Node 22, so its type definitions stay on 22.
-    # Security updates still open.
+      npm:
+        patterns: ["*"]
+    # A new major version is a separate decision, such as Node types past the Node 22
+    # that CI and apps/web/Dockerfile run. Security updates still open.
     ignore:
-      - dependency-name: "@types/node"
+      - dependency-name: "*"
         update-types: ["version-update:semver-major"]
 
   # Enable version updates for Python dependencies at the monorepo root
@@ -28,10 +27,16 @@ updates:
     groups:
       python:
         patterns: ["*"]
-    # celery 5.7.0 requires python-dateutil==2.9.0.post0 exactly, so no newer version
-    # installs. Remove this when celery drops the exact pin. Security updates still open.
+    # Dependabot moves each pin in requirements/base.txt to its newest version without
+    # checking the others. Another locked package needs an exact version of each of
+    # these, so moving one alone can't install:
+    #   celery needs one python-dateutil, kombu one vine, pydantic one pydantic-core.
+    # `make lock` moves them together. Security updates still open.
     ignore:
       - dependency-name: "python-dateutil"
+      - dependency-name: "vine"
+      - dependency-name: "pydantic"
+      - dependency-name: "pydantic-core"
 
   # Enable version updates for Astraea Core package
   - package-ecosystem: "pip"
@@ -53,6 +58,10 @@ updates:
     schedule:
       interval: "monthly"
     open-pull-requests-limit: 2
+    # CodeQL's steps stop when init and analyze are different versions, so they move together.
+    groups:
+      codeql:
+        patterns: ["github/codeql-action/*"]
 
   # Keep the pinned Docker base images current
   - package-ecosystem: "docker"
