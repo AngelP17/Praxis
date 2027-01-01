@@ -4,7 +4,7 @@ version = "2.0.0"
 description = "Field-deployed operational intelligence platform for messy enterprise workflows"
 requires-python = ">=3.11"
 dependencies = [
-    "fastapi>=0.115.0",
+    "fastapi>=0.170.3",
     "starlette>=1.0.1",
     "uvicorn[standard]>=0.34.0",
     "sqlalchemy>=2.0.25",
@@ -14,7 +14,7 @@ dependencies = [
     "psycopg[binary]>=3.2,<4",
     "pydantic>=2.10.0",
     "pydantic-settings>=2.0.0",
-    "python-dotenv>=1.0.0",
+    "python-dotenv>=1.2.5",
     "openpyxl>=3.1.2",
     "pandas>=2.2.0",
     "python-multipart>=0.0.9",
@@ -27,7 +27,7 @@ dependencies = [
     "prometheus-client>=0.21.0",
     "structlog>=24.1.0",
     "jsonschema>=4.20.0",
-    "sse-starlette>=2.1.0",
+    "sse-starlette>=5.0.0",
 ]
 
 [project.optional-dependencies]
