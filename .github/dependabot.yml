@@ -6,6 +6,17 @@ updates:
     schedule:
       interval: "monthly"
     open-pull-requests-limit: 3
+    # Tailwind and its PostCSS plugin are released together, so they move together.
+    groups:
+      tailwind:
+        patterns:
+          - "tailwindcss"
+          - "@tailwindcss/*"
+    # CI and apps/web/Dockerfile run Node 22, so its type definitions stay on 22.
+    # Security updates still open.
+    ignore:
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
 
   # Enable version updates for Python dependencies at the monorepo root
   - package-ecosystem: "pip"
@@ -17,6 +28,10 @@ updates:
     groups:
       python:
         patterns: ["*"]
+    # celery 5.7.0 requires python-dateutil==2.9.0.post0 exactly, so no newer version
+    # installs. Remove this when celery drops the exact pin. Security updates still open.
+    ignore:
+      - dependency-name: "python-dateutil"
 
   # Enable version updates for Astraea Core package
   - package-ecosystem: "pip"
