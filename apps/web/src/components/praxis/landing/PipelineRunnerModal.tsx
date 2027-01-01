@@ -276,7 +276,7 @@ export function PipelineRunnerModal({ open, onClose, packId = "manufacturing-pri
                 </code>
                 <div className="mt-5 grid grid-flow-dense gap-2 sm:grid-cols-2">
                   <Link
-                    href={`/field-workbench/${run?.run_id ?? result?.run_id ?? `fieldlab_run_${packId}`}`}
+                    href={`/field-workbench/${run?.run_id ?? result?.run_id ?? `fieldlab_run_${packId}`}?pack=${packId}`}
                     onClick={onClose}
                     className="inline-flex items-center justify-center gap-2 rounded-full bg-[var(--praxis-bone)] px-4 py-3 font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--praxis-obsidian)] transition-transform duration-300 hover:scale-[1.02] active:scale-[0.98]"
                   >
@@ -296,7 +296,7 @@ export function PipelineRunnerModal({ open, onClose, packId = "manufacturing-pri
                     Dashboard
                   </Link>
                   <Link
-                    href={`/executive-readout/${result?.proof.run_id ?? run?.run_id ?? `fieldlab_run_${packId}`}`}
+                    href={`/executive-readout/${result?.proof.run_id ?? run?.run_id ?? `fieldlab_run_${packId}`}?pack=${packId}`}
                     onClick={onClose}
                     className="inline-flex items-center justify-center rounded-full border border-[var(--praxis-line)] px-4 py-3 font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--praxis-bone)] transition-transform duration-300 hover:scale-[1.02] active:scale-[0.98]"
                   >

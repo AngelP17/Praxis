@@ -81,6 +81,8 @@ jobs:
         run: pnpm install
       - name: TypeScript check
         run: pnpm exec tsc --noEmit
+      - name: Run web unit tests
+        run: pnpm test:unit
 
   next-build:
     runs-on: ubuntu-latest

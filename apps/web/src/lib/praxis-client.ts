@@ -6,11 +6,11 @@ import {
   DEMO_PACKS,
   getDemoActionCapture,
   getDemoExecuteResponse,
-  getDemoPackId,
   getDemoProof,
   getDemoRun,
   getDemoTimeline,
 } from "@/lib/praxis-demo-data";
+import { packForRun } from "@/lib/run-pack";
 
 export type SolutionPackId = string;
 
@@ -171,14 +171,14 @@ export const praxisClient = {
   },
   executeRun: async (runId: string) => {
     if (IS_DEMO_MODE) {
-      const packId = getDemoPackId(runId);
+      const packId = packForRun(runId);
       return getDemoExecuteResponse(packId, runId);
     }
     return (await api.post<FieldLabExecuteResponse>(`/fieldlab/runs/${runId}/execute`)).data;
   },
   getRunTimeline: async (runId: string) => {
     if (IS_DEMO_MODE) {
-      const packId = getDemoPackId(runId);
+      const packId = packForRun(runId);
       return getDemoTimeline(packId, runId);
     }
     return (await api.get<FieldLabTimeline>(`/fieldlab/runs/${runId}/events`)).data;
@@ -188,7 +188,7 @@ export const praxisClient = {
     action: { action: string; status: string; actor?: string; note?: string },
   ) => {
     if (IS_DEMO_MODE) {
-      const packId = getDemoPackId(runId);
+      const packId = packForRun(runId);
       return getDemoActionCapture(
         runId,
         packId,
