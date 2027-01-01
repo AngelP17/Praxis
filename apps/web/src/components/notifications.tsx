@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { CheckCircle, WarningCircle, Info, Bell, X } from "@phosphor-icons/react";
 
@@ -432,22 +432,19 @@ export function ToastContainer({ toasts, onRemove }: ToastContainerProps) {
   );
 }
 
+/** The same object on every render, so an effect or callback can depend on it. */
 export function useToast() {
-  const context = useContext(NotificationContext);
+  // Only the function: the context value changes with every notification.
+  const addNotification = useContext(NotificationContext)?.addNotification;
 
-  const toast = useCallback(
-    (type: NotificationType, title: string, message?: string) => {
-      if (context) {
-        context.addNotification(type, title, message);
-      }
-    },
-    [context]
-  );
-
-  return {
-    success: (title: string, message?: string) => toast("success", title, message),
-    error: (title: string, message?: string) => toast("error", title, message),
-    warning: (title: string, message?: string) => toast("warning", title, message),
-    info: (title: string, message?: string) => toast("info", title, message),
-  };
+  return useMemo(() => {
+    const toast = (type: NotificationType) => (title: string, message?: string) =>
+      addNotification?.(type, title, message);
+    return {
+      success: toast("success"),
+      error: toast("error"),
+      warning: toast("warning"),
+      info: toast("info"),
+    };
+  }, [addNotification]);
 }

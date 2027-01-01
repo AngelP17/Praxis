@@ -73,5 +73,6 @@ def production_guarded(*roles: str) -> Callable[[str | None], CurrentUser]:
 
 # Production-gated dependencies. Use these on routers/routes that mutate state or
 # expose customer records but must remain open in the deterministic demo.
+require_signed_in = production_guarded("viewer", "agent", "admin")
 require_operator = production_guarded("admin", "agent")
 require_admin_gated = production_guarded("admin")

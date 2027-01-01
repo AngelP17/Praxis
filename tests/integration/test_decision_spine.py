@@ -68,6 +68,7 @@ class TestDecisionSpine:
         assert "id" in data
         assert data["priority_score"] > 0
         assert data["confidence_score"] > 0
+        assert data["risk_level"]
 
     def test_decision_approval_creates_outbox(self, client, auth_headers):
         """Approving a decision should create an outbox message."""

@@ -5,6 +5,7 @@ All notable changes to Praxis will be documented in this file.
 ## [Unreleased]
 
 ### Security
+- Reading tickets and running a scenario require a sign-in when `ENV=production`.
 - Pack ids from requests are matched against the installed packs and never joined into a file path.
 - The proof replay and Floci health endpoints no longer return exception text. It goes to the log.
 - Password checks accept bcrypt hashes only. The unsalted SHA-256 fallback is gone, so an account that still has such a hash needs a password reset. None of the shipped accounts did.
@@ -12,6 +13,13 @@ All notable changes to Praxis will be documented in this file.
 - Workflow tokens are read-only unless a job needs more, and development-only web packages with known vulnerabilities are updated.
 
 ### Fixed
+- Self-hosted, the web app reads the backend's address when it runs. It was fixed when the image was built, so every API route without a handler of its own failed, Ingest + Evaluate among them. A test checks that each gateway route is reachable through the web app.
+- The ticket buttons in the Command Center open the ticket they were pressed for. They opened the newest event's decision or the printer example.
+- Files on tickets and comments open, whatever their name. They are fetched with the sign-in, and SVG files are downloaded instead of opened.
+- The Admin page loads its data once instead of without end.
+- Save buttons say "Save" instead of the icon's name.
+- The platform routes call the service at `PLATFORM_SERVICE_URL`, so the Platform page loads on Docker Compose.
+- An evaluated decision includes its risk level.
 - The Decision Center and Replay pages say that a replay matched only when the backend replayed the decision and both hashes agree. A mismatch, an outage, a decision that was never replayed and demo data each have their own label.
 - A decision replay compares the recorded scores, root cause, risk level, review flag and impacted assets with the recomputed ones. The replay hash covers the event only, so before this an edited or no longer reproducible decision still replayed as `determinism: true` and "Hashes match". The response names the fields in `changed_fields`.
 - Pages that filled a failed or empty request with sample records now show the failure or an empty state: audit, incidents, assets, reports, platform, event ingestion, ontology, recommendations, value case and proof.

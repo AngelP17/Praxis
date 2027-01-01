@@ -5,7 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
 import { ArrowSquareOut, BracketsCurly, Stack } from "@phosphor-icons/react";
 import { PraxisMark } from "@/components/praxis/PraxisMark";
-import { getActiveCase, hrefWithActiveCase } from "@/lib/active-case";
+import { getActiveCase, hrefWithActiveCase, queueTicketId } from "@/lib/active-case";
 import { getPackIdForScenario, SCENARIOS } from "@/lib/scenarios";
 
 type NavLink = [label: string, href: string, match: RegExp, packAware?: boolean];
@@ -40,6 +40,9 @@ const NAV_GROUPS: Array<[group: string, links: NavLink[]]> = [
   ],
 ];
 
+/** Pages that can show a ticket from the queue. The others show built-in cases only. */
+const TICKET_PAGES = ["/decision-center", "/decision", "/executive-readout", "/command-center"];
+
 const MOBILE_DOCK: NavLink[] = [
   ["Overview", "/field-workbench", /^\/field-workbench/, true],
   ["Packs", "/solution-packs", /^\/solution-packs/, true],
@@ -62,6 +65,11 @@ export function WorkbenchShell({
   const router = useRouter();
   const searchParams = useSearchParams();
   const activeCase = getActiveCase(searchParams.get("pack"), searchParams.get("scenario"), searchParams.get("ticket"));
+  const ticketId = queueTicketId(searchParams.get("ticket"));
+  const caseHref = (href: string) =>
+    ticketId && TICKET_PAGES.includes(href)
+      ? `${href}?ticket=${encodeURIComponent(ticketId)}`
+      : hrefWithActiveCase(href, activeCase);
   const switchCase = (scenarioId: string) => {
     const scenario = SCENARIOS.find((item) => item.id === scenarioId) ?? activeCase.scenario;
     const packId = getPackIdForScenario(scenario.id);
@@ -87,19 +95,20 @@ export function WorkbenchShell({
               <span className="inline-flex h-2 w-2 rounded-full bg-[var(--praxis-argon)] shadow-[0_0_14px_rgba(62,255,168,0.55)]" />
             </div>
             <div className="mt-3 font-display text-[17px] font-medium leading-[1.08] tracking-[-0.02em]">
-              {activeCase.scenario.label}
+              {ticketId ? "Ticket from the queue" : activeCase.scenario.label}
             </div>
             <div className="mt-3 flex items-center gap-2 font-mono text-[9.5px] uppercase tracking-[0.12em] text-[var(--praxis-muted)]">
               <BracketsCurly className="h-3.5 w-3.5 text-[var(--praxis-violet)]" />
-              {activeCase.ticketId} / {activeCase.scenario.site}
+              {ticketId ?? `${activeCase.ticketId} / ${activeCase.scenario.site}`}
             </div>
             <label className="mt-3 flex items-center gap-2 border border-[var(--praxis-line)] bg-[var(--praxis-obsidian)] px-2 py-2">
               <Stack className="h-3.5 w-3.5 text-[var(--praxis-plasma)]" />
               <select
-                value={activeCase.scenarioId}
+                value={ticketId ? "" : activeCase.scenarioId}
                 onChange={(event) => switchCase(event.target.value)}
                 className="min-w-0 flex-1 bg-transparent font-mono text-[9.5px] uppercase tracking-[0.08em] text-[var(--praxis-bone)] outline-none"
               >
+                {ticketId ? <option value="">Open a built-in case</option> : null}
                 {SCENARIOS.map((scenario) => (
                   <option key={scenario.id} value={scenario.id}>
                     {scenario.label}
@@ -120,7 +129,7 @@ export function WorkbenchShell({
                 return (
                   <Link
                     key={href}
-                    href={packAware ? hrefWithActiveCase(href, activeCase) : href}
+                    href={packAware ? caseHref(href) : href}
                     className="group relative flex min-h-[32px] w-full items-center overflow-hidden border px-3 py-[6px] text-[11.5px] leading-none transition-transform duration-300 hover:translate-x-1"
                     style={{
                       borderColor: active ? "var(--praxis-plasma)" : "var(--praxis-line)",
@@ -195,7 +204,7 @@ export function WorkbenchShell({
             return (
               <Link
                 key={href}
-                href={hrefWithActiveCase(href, activeCase)}
+                href={caseHref(href)}
                 className="flex flex-col items-center justify-center rounded-full px-3.5 py-1.5 transition-all duration-500"
                 style={{
                   color: active ? "var(--praxis-argon)" : "var(--praxis-mute)",

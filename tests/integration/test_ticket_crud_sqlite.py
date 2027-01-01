@@ -8,6 +8,7 @@ Regression coverage for the local-dev (SQLite) path:
 
 import re
 import uuid
+from urllib.parse import unquote
 
 import pytest
 from fastapi.testclient import TestClient
@@ -125,3 +126,33 @@ def test_ticket_labels_roundtrip():
     assert detail.status_code == 200
     labels = detail.json()["ticket"].get("labels") or []
     assert any(item["name"] == label_name for item in labels)
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "plain.txt",
+        "Screenshot 2027-01-01 at 9.41.00\u202fAM.txt",
+        "report \u2013 final \u8868 \U0001f600.txt",
+        "quote\" percent% semi; slash/x.txt",
+    ],
+)
+def test_attachment_opens_under_its_own_name(name):
+    headers = _auth_headers()
+    ticket = client.post("/api/tickets", json={"title": "With a file"}, headers=headers).json()
+    ticket_id = ticket["ticket"]["ticket_id"]
+    uploaded = client.post(
+        f"/api/tickets/{ticket_id}/attachments",
+        files={"file": (name, b"hello", "text/plain")},
+        headers=headers,
+    )
+    assert uploaded.status_code == 201
+    stored_name = uploaded.json()["original_name"]
+
+    served = client.get(uploaded.json()["url"], headers=headers)
+
+    assert served.status_code == 200
+    assert served.content == b"hello"
+    encoded = served.headers["content-disposition"].partition("filename*=UTF-8''")[2]
+    assert encoded.isascii()
+    assert unquote(encoded) == stored_name

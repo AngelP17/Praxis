@@ -39,6 +39,23 @@ export function getActiveCase(packId?: string | null, scenarioId?: string | null
   return caseFromScenario(SCENARIOS[0]);
 }
 
+/** Pack of the built-in case that owns this ticket. Tickets from the queue belong to none. */
+export function builtInPackForTicket(ticketId?: string | null): string | null {
+  const scenario = SCENARIOS.find((item) => item.ticketId === ticketId);
+  return scenario ? getPackIdForScenario(scenario.id) : null;
+}
+
+/** The ticket a page was opened for, unless it is a built-in case, which has its own pack and proof. */
+export function queueTicketId(ticketId?: string | null): string | null {
+  return ticketId && !builtInPackForTicket(ticketId) ? ticketId : null;
+}
+
+/** The event a built-in case starts from. A queue ticket has no event, and must not borrow another one's. */
+export function eventForBuiltInTicket<T extends { source: string }>(ticketId: string, events: T[]): T | undefined {
+  const scenario = SCENARIOS.find((item) => item.ticketId === ticketId);
+  return scenario && events.find((event) => event.source === scenario.source);
+}
+
 export function activeCaseParams(activeCase: ActiveCase) {
   const params = new URLSearchParams();
   params.set("pack", activeCase.packId);

@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -17,6 +16,7 @@ import {
 
 import { FileDropzone } from "@/components/file-dropzone";
 import { useToast } from "@/components/notifications";
+import { AttachmentLink, AttachmentPreview } from "@/components/ticket-attachment";
 import { Pill, TopbarTitle, WorkbenchShell } from "@/components/praxis/workbench/WorkbenchShell";
 import { authApi, catalogApi, ticketsApi } from "@/lib/api";
 import { canWriteTickets, isAdmin, readStoredUser, type AuthUser } from "@/lib/auth";
@@ -91,10 +91,6 @@ function formatFileSize(size: number) {
 
 function isImageAttachment(attachment: TicketAttachment) {
   return attachment.mime_type.startsWith("image/");
-}
-
-function attachmentLink(attachment: TicketAttachment) {
-  return attachment.url;
 }
 
 export function TicketWorkspace({ ticketId }: TicketWorkspaceProps) {
@@ -225,7 +221,7 @@ export function TicketWorkspace({ ticketId }: TicketWorkspaceProps) {
     }
   };
 
-  const handleFloppyDiskTicket = async () => {
+  const handleSaveTicket = async () => {
     if (!writable) {
       toast.error("Read-only account", "Your role does not allow ticket changes.");
       return;
@@ -279,7 +275,7 @@ export function TicketWorkspace({ ticketId }: TicketWorkspaceProps) {
       await refreshDetail();
     } catch (saveError) {
       const message = saveError instanceof Error ? saveError.message : "Unable to save the ticket.";
-      toast.error("FloppyDisk failed", message);
+      toast.error("Save failed", message);
     } finally {
       setIsSaving(false);
     }
@@ -586,12 +582,12 @@ export function TicketWorkspace({ ticketId }: TicketWorkspaceProps) {
               ) : null}
               <button
                 type="button"
-                onClick={handleFloppyDiskTicket}
+                onClick={handleSaveTicket}
                 disabled={isSaving}
                 className="inline-flex items-center gap-2 rounded-full bg-violet-500 px-4 py-2.5 text-sm font-semibold text-black transition hover:bg-violet-400 disabled:cursor-not-allowed disabled:opacity-70 hover:scale-[1.01] duration-500"
               >
                 <FloppyDisk className="h-4 w-4" />
-                {isSaving ? "Saving..." : ticketId ? "FloppyDisk changes" : "Create ticket"}
+                {isSaving ? "Saving..." : ticketId ? "Save changes" : "Create ticket"}
               </button>
             </div>
           </div>
@@ -824,14 +820,7 @@ export function TicketWorkspace({ ticketId }: TicketWorkspaceProps) {
                     <div key={attachment.id} className="rounded-[1.25rem] border border-zinc-800 bg-zinc-950/60 p-4">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <a
-                            href={attachmentLink(attachment)}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="truncate text-sm font-medium text-violet-100 hover:text-violet-200 hover:scale-[1.01] duration-500"
-                          >
-                            {attachment.original_name}
-                          </a>
+                          <AttachmentLink attachment={attachment} />
                           <div className="mt-1 text-xs text-zinc-500">
                             {formatFileSize(attachment.file_size)} · {formatRelativeDate(attachment.created_at)}
                           </div>
@@ -847,14 +836,7 @@ export function TicketWorkspace({ ticketId }: TicketWorkspaceProps) {
                         ) : null}
                       </div>
                       {isImageAttachment(attachment) ? (
-                        <Image
-                          src={attachmentLink(attachment)}
-                          alt={attachment.original_name}
-                          width={1200}
-                          height={900}
-                          unoptimized
-                          className="mt-4 max-h-56 border border-zinc-800 object-cover"
-                        />
+                        <AttachmentPreview attachment={attachment} className="mt-4 max-h-56 border border-zinc-800 object-cover" />
                       ) : null}
                     </div>
                   ))}
@@ -936,7 +918,7 @@ export function TicketWorkspace({ ticketId }: TicketWorkspaceProps) {
                               onClick={handleUpdateComment}
                               className="rounded-full bg-violet-500 px-4 py-2 text-sm font-semibold text-black transition hover:bg-violet-400 hover:scale-[1.01] duration-500"
                             >
-                              FloppyDisk edit
+                              Save edit
                             </button>
                             <button
                               type="button"
@@ -959,14 +941,7 @@ export function TicketWorkspace({ ticketId }: TicketWorkspaceProps) {
                             <div key={attachment.id} className="border border-zinc-800 bg-black/20 p-3">
                               <div className="flex items-start justify-between gap-3">
                                 <div className="min-w-0">
-                                  <a
-                                    href={attachmentLink(attachment)}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="truncate text-sm font-medium text-violet-100 hover:text-violet-200 hover:scale-[1.01] duration-500"
-                                  >
-                                    {attachment.original_name}
-                                  </a>
+                                  <AttachmentLink attachment={attachment} />
                                   <div className="mt-1 text-xs text-zinc-500">
                                     {formatFileSize(attachment.file_size)} · {formatRelativeDate(attachment.created_at)}
                                   </div>
@@ -982,14 +957,7 @@ export function TicketWorkspace({ ticketId }: TicketWorkspaceProps) {
                                 ) : null}
                               </div>
                               {isImageAttachment(attachment) ? (
-                                <Image
-                                  src={attachmentLink(attachment)}
-                                  alt={attachment.original_name}
-                                  width={1200}
-                                  height={900}
-                                  unoptimized
-                                  className="mt-3 max-h-48 border border-zinc-800 object-cover"
-                                />
+                                <AttachmentPreview attachment={attachment} className="mt-3 max-h-48 border border-zinc-800 object-cover" />
                               ) : null}
                             </div>
                           ))}

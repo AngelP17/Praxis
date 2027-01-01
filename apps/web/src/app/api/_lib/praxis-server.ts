@@ -79,6 +79,53 @@ export async function proxyBackend(
   }
 }
 
+/** Headers that belong to one connection, or to a body that fetch encodes or decodes again. */
+const CONNECTION_HEADERS = [
+  "accept-encoding",
+  "connection",
+  "content-encoding",
+  "content-length",
+  "expect",
+  "host",
+  "keep-alive",
+  "transfer-encoding",
+  "upgrade",
+];
+
+function withoutConnectionHeaders(source: Headers) {
+  const copy = new Headers(source);
+  CONNECTION_HEADERS.forEach((name) => copy.delete(name));
+  return copy;
+}
+
+/**
+ * Route handler that sends the request to the same path on the backend as it is,
+ * and streams the answer back. The hosted demo has no backend, so there it is a 404.
+ */
+export async function forwardToBackend(request: Request) {
+  if (IS_VERCEL_RUNTIME) return Response.json({ detail: "Not Found" }, { status: 404 });
+  const { pathname, search } = new URL(request.url);
+  const init: RequestInit & { duplex: "half" } = {
+    method: request.method,
+    headers: withoutConnectionHeaders(request.headers),
+    body: request.body,
+    duplex: "half",
+    cache: "no-store",
+    redirect: "manual",
+    signal: request.signal,
+  };
+  try {
+    const response = await fetch(buildBackendUrl(`${pathname}${search}`), init);
+    return new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers: withoutConnectionHeaders(response.headers),
+    });
+  } catch {
+    return Response.json({ error: "Backend unavailable" }, { status: 502 });
+  }
+}
+
 export function sseHeaders() {
   return {
     "Content-Type": "text/event-stream; charset=utf-8",

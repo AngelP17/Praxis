@@ -1,26 +1,8 @@
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
-import { registerHooks } from "node:module";
 import { after, before, test } from "node:test";
 
-const SRC = new URL("../src/", import.meta.url);
-
-// The routes are written for Next's bundler. Resolve "@/" imports, file names
-// without an extension and JSON imports the way it does, so the real files run here.
-registerHooks({
-  resolve(specifier, context, nextResolve) {
-    if (/^next\/[a-z]+$/.test(specifier)) return nextResolve(`${specifier}.js`, context);
-    if (!/^(@|\.\.?)\//.test(specifier)) return nextResolve(specifier, context);
-    const url = specifier.startsWith("@/")
-      ? new URL(specifier.slice(2), SRC)
-      : new URL(specifier, context.parentURL);
-    if (!url.href.startsWith(SRC.href)) return nextResolve(specifier, context);
-    if (url.pathname.endsWith(".json")) {
-      return { url: url.href, format: "json", importAttributes: { type: "json" }, shortCircuit: true };
-    }
-    return nextResolve(url.pathname.endsWith(".ts") ? url.href : `${url.href}.ts`, context);
-  },
-});
+import { SRC } from "./support/src-loader.mjs";
 
 const received = [];
 const backend = createServer((request, response) => {
