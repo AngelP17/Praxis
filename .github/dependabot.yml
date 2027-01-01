@@ -31,12 +31,17 @@ updates:
     # checking the others. Another locked package needs an exact version of each of
     # these, so moving one alone can't install:
     #   celery needs one python-dateutil, kombu one vine, pydantic one pydantic-core.
-    # `make lock` moves them together. Security updates still open.
+    # `make lock` moves them together. The update types are listed because GitHub only
+    # promises that security updates still open when they are.
     ignore:
       - dependency-name: "python-dateutil"
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
       - dependency-name: "vine"
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
       - dependency-name: "pydantic"
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
       - dependency-name: "pydantic-core"
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
 
   # Enable version updates for Astraea Core package
   - package-ecosystem: "pip"
