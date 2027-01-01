@@ -10,7 +10,12 @@ LOCAL_ORIGIN_PREFIXES = (
     "https://localhost",
     "https://127.0.0.1",
 )
-INSECURE_SECRET_PREFIXES = ("change-me-in-production", "replace-me", "example-secret")
+INSECURE_SECRET_PREFIXES = (
+    "change-me-in-production",
+    "replace-me",
+    "replace-with-",
+    "example-secret",
+)
 
 
 class Settings(BaseSettings):
