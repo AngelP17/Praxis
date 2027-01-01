@@ -250,6 +250,37 @@ jobs:
           assert str(payload["stored_replay_hash"]).startswith("sha256:")
           print("Verified the backend's INC-4821 record through the web route")
           PY
+      - name: Run a proof for every scenario through the web routes
+        run: |
+          python - <<'PY'
+          import json, pathlib, urllib.request
+
+          def call(method, path, payload=None, token=None):
+              headers = {"content-type": "application/json"}
+              if token:
+                  headers["authorization"] = f"Bearer {token}"
+              data = None if payload is None else json.dumps(payload).encode()
+              request = urllib.request.Request(f"http://localhost:3000/api{path}", data, headers, method=method)
+              with urllib.request.urlopen(request, timeout=30) as response:
+                  assert response.headers.get("x-praxis-data") != "sample", f"{path} answered with sample data"
+                  return json.load(response)
+
+          account = {"username": "operator", "password": "operator"}
+          token = call("POST", "/auth/login", account)["access_token"]
+          packs = sorted(path.parent.name for path in pathlib.Path("solution-packs").glob("*/scenario.yaml"))
+          assert packs
+          for pack in packs:
+              committed = json.loads(pathlib.Path("benchmarks/results", pack, "praxis_proof.json").read_text())
+              run_id = call("POST", "/fieldlab/runs", {"solution_pack_id": pack}, token)["run_id"]
+              executed = call("POST", f"/fieldlab/runs/{run_id}/execute", token=token)["proof"]
+              for proof in (call("GET", f"/proofs/{pack}", token=token), executed):
+                  for part in ("solution_pack", "evidence", "ontology", "decision", "value_case"):
+                      assert proof[part] == committed[part], f"{pack}: {part} differs from the committed proof"
+                  assert call("POST", "/proofs/verify", proof, token)["valid"] is True
+              action = {"action": executed["action"]["recommended_action"], "status": "approved"}
+              assert call("POST", f"/fieldlab/runs/{run_id}/action", action, token)["run_id"] == run_id
+              print(f"{pack}: run and proof match the committed proof and verify")
+          PY
       - name: Record and replay a decision on new and upgraded Postgres
         run: |
           compose() { docker compose -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.ci-proof.yml "$@"; }

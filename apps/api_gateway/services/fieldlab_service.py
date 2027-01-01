@@ -129,7 +129,8 @@ class FieldLabService:
         return self.resources.provision_all()
 
     def create_run(self, payload: dict) -> dict:
-        run_id = f"flr_{uuid.uuid4().hex[:12]}"
+        # A proof carries its run id, and the proof schema accepts only this prefix.
+        run_id = f"fieldlab_run_{uuid.uuid4().hex[:12]}"
         pack_id = payload.get("solution_pack_id", "")
         profile = payload.get("customer_profile", {})
 

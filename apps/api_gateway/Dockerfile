@@ -14,6 +14,9 @@ COPY users.json .
 COPY packages/ packages/
 COPY apps/api_gateway/ apps/api_gateway/
 COPY infrastructure/ infrastructure/
+# Read while it runs: the schema every proof is checked against, and the scenarios.
+COPY docs/spec/ docs/spec/
+COPY solution-packs/ solution-packs/
 
 RUN pip install --no-cache-dir --require-hashes -r requirements/base.txt \
     && pip install --no-cache-dir --no-deps --no-build-isolation -e . -e packages/astraea-core -e packages/domain -e packages/pipelines

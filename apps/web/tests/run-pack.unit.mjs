@@ -14,6 +14,6 @@ test("every shipped scenario's run opens that scenario", () => {
     assert.equal(packForRun(`demo_${packId}`), packId);
     assert.equal(packForRun(proof.run_id), packId);
     assert.equal(packForRun(`fieldlab_run_replay_${packId}`), packId);
-    assert.equal(packForRun("flr_0123456789ab", packId), packId);
+    assert.equal(packForRun("fieldlab_run_0123456789ab", packId), packId);
   }
 });

@@ -3,21 +3,27 @@ import { IS_VERCEL_RUNTIME, markSample, proxyBackend } from "@/app/api/_lib/prax
 import { getDemoRun } from "@/lib/praxis-demo-data";
 import { DEMO_PACK_IDS } from "@/lib/run-pack";
 
+function requestedPack(body: string): string {
+  try {
+    return JSON.parse(body)?.solution_pack_id ?? "manufacturing-printer-gpo";
+  } catch {
+    return "manufacturing-printer-gpo";
+  }
+}
+
 export async function POST(request: Request) {
+  const body = await request.text();
+  const demoResponse = () => NextResponse.json(getDemoRun(requestedPack(body)));
+
   if (!IS_VERCEL_RUNTIME) {
-    const bodyClone = request.clone();
-    const body = await request.json().catch(() => ({}));
-    const packId = body?.solution_pack_id ?? "manufacturing-printer-gpo";
-    return proxyBackend("/api/fieldlab/runs", {
-      method: "POST",
-      body: bodyClone.body,
-    } as RequestInit, () => NextResponse.json(getDemoRun(packId)));
+    return proxyBackend(
+      "/api/fieldlab/runs",
+      { method: "POST", body, headers: { "Content-Type": "application/json" } },
+      demoResponse,
+    );
   }
 
-  const body = await request.json().catch(() => ({}));
-  const packId = body?.solution_pack_id ?? "manufacturing-printer-gpo";
-
-  return markSample(NextResponse.json(getDemoRun(packId)));
+  return markSample(demoResponse());
 }
 
 export async function GET(request: Request) {

@@ -242,6 +242,36 @@ class TestFieldLabLifecycle:
         assert "run_id" in data
         assert data["status"] in ["created", "running", "completed"]
 
+    @pytest.mark.parametrize(
+        "pack_id",
+        [
+            "manufacturing-printer-gpo",
+            "network-edge-failover",
+            "identity-onboarding-drift",
+            "database-failover-lag",
+        ],
+    )
+    def test_created_run_executes_and_records_an_action(self, client, auth_headers, pack_id):
+        """A run made through the API must go all the way to a proof that verifies."""
+        created = client.post(
+            "/api/fieldlab/runs", json={"solution_pack_id": pack_id}, headers=auth_headers
+        ).json()
+        run_url = f"/api/fieldlab/runs/{created['run_id']}"
+
+        executed = client.post(f"{run_url}/execute", headers=auth_headers)
+        assert executed.status_code == 200
+        proof = executed.json()["proof"]
+        assert proof["run_id"] == created["run_id"]
+        assert proof["solution_pack"] == pack_id
+
+        verified = client.post("/api/proofs/verify", json=proof, headers=auth_headers)
+        assert verified.json()["valid"] is True
+
+        action = {"action": proof["action"]["recommended_action"], "status": "approved"}
+        recorded = client.post(f"{run_url}/action", json=action, headers=auth_headers)
+        assert recorded.status_code == 200
+        assert recorded.json()["status"] == "action_captured"
+
     def test_solution_packs_list(self, client, auth_headers):
         """Should list available solution packs."""
         response = client.get(
