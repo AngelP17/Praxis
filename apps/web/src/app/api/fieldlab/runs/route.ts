@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { IS_VERCEL_RUNTIME, markSample, proxyBackend } from "@/app/api/_lib/praxis-server";
-import { getDemoRun, DEMO_PACK_IDS } from "@/lib/praxis-demo-data";
+import { getDemoRun } from "@/lib/praxis-demo-data";
+import { DEMO_PACK_IDS } from "@/lib/run-pack";
 
 export async function POST(request: Request) {
   if (!IS_VERCEL_RUNTIME) {

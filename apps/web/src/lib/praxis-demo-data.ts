@@ -7,14 +7,8 @@ import type {
   SolutionPack,
 } from "./praxis-client";
 import generatedProofs from "./generated/proofs.generated.json";
+import { DEMO_PACK_IDS } from "./run-pack";
 import { verifyCommand } from "./verify-command";
-
-export const DEMO_PACK_IDS = [
-  "manufacturing-printer-gpo",
-  "network-edge-failover",
-  "identity-onboarding-drift",
-  "database-failover-lag",
-] as const;
 
 export const DEMO_PACKS: SolutionPack[] = [
   {
@@ -155,12 +149,6 @@ export function getDemoProof(packId = "manufacturing-printer-gpo", _runId?: stri
 }
 
 export const DEMO_PROOF = getDemoProof();
-
-/** Demo runs are named `demo_<pack-id>` or, once run, `fieldlab_run_<pack_id>`. */
-export function getDemoPackId(runId: string): string {
-  const id = runId.replace(/^(demo|fieldlab_run)_/, "").replaceAll("_", "-");
-  return DEMO_PACK_IDS.find((packId) => packId === id) ?? DEMO_PACK_IDS[0];
-}
 
 export function getDemoRun(packId = "manufacturing-printer-gpo"): FieldLabRun {
   const pack = packFor(packId);

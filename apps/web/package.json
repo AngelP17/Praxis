@@ -11,6 +11,7 @@
     "lint:gpt-taste:ci": "eslint -c eslint.gpt-taste.config.mjs --max-warnings=0 \"src/**/*.{tsx,ts,jsx,js}\"",
     "lint:gpt-taste:json": "eslint -c eslint.gpt-taste.config.mjs --format json \"src/**/*.{tsx,ts,jsx,js}\"",
     "typecheck": "tsc --noEmit",
+    "test:unit": "node --test tests/*.unit.mjs",
     "test:smoke": "playwright test tests/*.smoke.spec.ts",
     "test:live": "playwright test -c playwright.live.config.ts"
   },

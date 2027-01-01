@@ -44,7 +44,7 @@ export function ReadoutBoard({ packId: propPackId, runId }: { packId?: string; r
 
   const topbarRight = (
     <>
-      <GhostAction href={`/readout/${runId_}/print`}>Print view</GhostAction>
+      <GhostAction href={`/readout/${runId_}/print?pack=${packId}`}>Print view</GhostAction>
       <GhostAction href={hrefWithActiveCase("/value-case", activeCase)}>Value model</GhostAction>
       <PrimaryAction href={hrefWithActiveCase(`/proof/${runId_}`, activeCase)}>Open proof</PrimaryAction>
     </>

@@ -1,13 +1,14 @@
 import { NextResponse } from "next/server";
 import { IS_VERCEL_RUNTIME, markSample, proxyBackend } from "@/app/api/_lib/praxis-server";
-import { getDemoExecuteResponse, getDemoPackId } from "@/lib/praxis-demo-data";
+import { getDemoExecuteResponse } from "@/lib/praxis-demo-data";
+import { packForRun } from "@/lib/run-pack";
 
 export async function POST(
   _request: Request,
   { params }: { params: Promise<{ runId: string }> },
 ) {
   const { runId } = await params;
-  const packId = getDemoPackId(runId);
+  const packId = packForRun(runId);
 
   if (!IS_VERCEL_RUNTIME) {
     return proxyBackend(

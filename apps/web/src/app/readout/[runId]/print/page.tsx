@@ -1,25 +1,20 @@
 "use client";
 
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { PraxisShell } from "@/components/praxis/PraxisShell";
 import { ExecutiveReadout } from "@/components/praxis/ExecutiveReadout";
 import { ValueCasePanel } from "@/components/praxis/ValueCasePanel";
 import { ExpansionMap } from "@/components/praxis/ExpansionMap";
 import Link from "next/link";
+import { packForRun } from "@/lib/run-pack";
 import { verifyCommand } from "@/lib/verify-command";
 import { ArrowLeft, FileText, Printer } from "@phosphor-icons/react";
 
-function resolvePackId(runId: string): string {
-  if (runId.includes("erp") || runId.includes("onboarding") || runId.includes("identity")) return "identity-onboarding-drift";
-  if (runId.includes("k8s") || runId.includes("ingress") || runId.includes("db") || runId.includes("database") || runId.includes("failover")) return "database-failover-lag";
-  if (runId.includes("wan") || runId.includes("network") || runId.includes("isp") || runId.includes("starlink")) return "network-edge-failover";
-  return "manufacturing-printer-gpo";
-}
-
 export default function ReadoutPrintPage() {
   const params = useParams();
+  const searchParams = useSearchParams();
   const runId = (params.runId as string) ?? "unknown";
-  const packId = resolvePackId(runId);
+  const packId = packForRun(runId, searchParams.get("pack"));
 
   return (
     <PraxisShell>
@@ -27,7 +22,7 @@ export default function ReadoutPrintPage() {
         <header className="border-b border-[var(--praxis-line)] bg-[var(--praxis-panel)] px-6 py-4 print:hidden">
           <div className="mx-auto flex max-w-7xl items-center justify-between">
             <div className="flex items-center gap-4">
-              <Link href={`/executive-readout/${runId}`} className="text-[var(--praxis-muted)] transition-transform duration-500 hover:scale-105 hover:text-[var(--praxis-bone)]">
+              <Link href={`/executive-readout/${runId}?pack=${packId}`} className="text-[var(--praxis-muted)] transition-transform duration-500 hover:scale-105 hover:text-[var(--praxis-bone)]">
                 <ArrowLeft className="h-5 w-5" />
               </Link>
               <FileText className="h-6 w-6 text-[var(--praxis-mint)]" />
