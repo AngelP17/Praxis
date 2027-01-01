@@ -1,19 +1,18 @@
 import httpx
 from fastapi import APIRouter, Depends, HTTPException
 
+from apps.api_gateway.config import settings
 from apps.api_gateway.security import require_admin_gated
 
 _REQUIRE_ADMIN_GATED_DEPENDENCY = Depends(require_admin_gated)
 
 router = APIRouter()
 
-PLATFORM_SERVICE_URL = "http://localhost:8080"
-
 
 async def _proxy_platform(path: str):
     async with httpx.AsyncClient() as client:
         try:
-            response = await client.get(f"{PLATFORM_SERVICE_URL}{path}", timeout=10.0)
+            response = await client.get(f"{settings.PLATFORM_SERVICE_URL}{path}", timeout=10.0)
             response.raise_for_status()
             return response.json()
         except httpx.HTTPError as exc:
@@ -60,7 +59,7 @@ async def platform_chaos_degraded(_: dict = _REQUIRE_ADMIN_GATED_DEPENDENCY):
     async with httpx.AsyncClient() as client:
         try:
             response = await client.post(
-                f"{PLATFORM_SERVICE_URL}/platform/chaos/degraded", timeout=10.0
+                f"{settings.PLATFORM_SERVICE_URL}/platform/chaos/degraded", timeout=10.0
             )
             response.raise_for_status()
             return response.json()
@@ -73,7 +72,7 @@ async def platform_chaos_reset(_: dict = _REQUIRE_ADMIN_GATED_DEPENDENCY):
     async with httpx.AsyncClient() as client:
         try:
             response = await client.post(
-                f"{PLATFORM_SERVICE_URL}/platform/chaos/reset", timeout=10.0
+                f"{settings.PLATFORM_SERVICE_URL}/platform/chaos/reset", timeout=10.0
             )
             response.raise_for_status()
             return response.json()

@@ -8,13 +8,20 @@ import { LoadingSkeleton } from "@/components/loading-skeleton";
 import { ErrorState } from "@/components/error-state";
 import { WorkbenchShell, TopbarTitle, Pill, PrimaryAction, GhostAction } from "./WorkbenchShell";
 import { DecisionSignals } from "./DecisionSignals";
+import { TicketCaseBoard } from "./TicketCaseBoard";
 import { ProofNarrativeStrip } from "@/components/praxis/ProofNarrativeStrip";
 import { proofStatus } from "@/lib/proof-status";
-import { getActiveCase, hrefWithActiveCase } from "@/lib/active-case";
+import { builtInPackForTicket, getActiveCase, hrefWithActiveCase, queueTicketId } from "@/lib/active-case";
 
-export function DecisionBoard({ packId: propPackId, runId }: { packId?: string; runId?: string }) {
+export function DecisionBoard(props: { packId?: string; runId?: string }) {
+  const ticketId = queueTicketId(useSearchParams().get("ticket"));
+  return ticketId && !props.packId ? <TicketCaseBoard ticketId={ticketId} surface="decision" /> : <PackDecisionBoard {...props} />;
+}
+
+function PackDecisionBoard({ packId: propPackId, runId }: { packId?: string; runId?: string }) {
   const searchParams = useSearchParams();
-  const packId = propPackId ?? searchParams.get("pack") ?? "manufacturing-printer-gpo";
+  const packId =
+    propPackId ?? searchParams.get("pack") ?? builtInPackForTicket(searchParams.get("ticket")) ?? "manufacturing-printer-gpo";
   const activeCase = getActiveCase(packId, searchParams.get("scenario"), searchParams.get("ticket"));
   const { proof, verification, loading, error, reload } = useProof(packId);
   const { packs } = useSolutionPacks();

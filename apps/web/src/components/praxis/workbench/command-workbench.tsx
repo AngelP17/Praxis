@@ -63,17 +63,20 @@ function FieldMetric({
 function ActionButton({
   label,
   onClick,
+  disabled,
   tone = "primary",
 }: {
   label: string;
   onClick: () => void;
+  disabled?: boolean;
   tone?: "primary" | "ghost";
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex min-h-12 items-center justify-center gap-2 border px-4 py-3 font-mono text-[10px] uppercase tracking-[0.12em] transition-transform duration-700 hover:scale-105 ${
+      disabled={disabled}
+      className={`inline-flex min-h-12 items-center justify-center gap-2 border px-4 py-3 font-mono text-[10px] uppercase tracking-[0.12em] transition-transform duration-700 hover:scale-105 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100 ${
         tone === "primary"
           ? "border-[var(--praxis-plasma)] bg-[linear-gradient(135deg,var(--praxis-plasma),color-mix(in_srgb,var(--praxis-plasma)_70%,var(--praxis-bone)))] text-[var(--praxis-obsidian)]"
           : "border-[var(--praxis-line)] bg-[rgba(10,10,20,0.56)] text-[var(--praxis-bone)]"
@@ -127,6 +130,9 @@ export function PraxisCommandWorkbench(props: {
   const status = statusLabel(feedStatus, feedMode, visibleCountForStatus);
   const confidence = selectedTicket?.confidence;
   const score = selectedTicket?.score ?? 0;
+  const openTicket = (path: string) => {
+    if (selectedTicket) router.push(`${path}?ticket=${encodeURIComponent(selectedTicket.ticketId)}`);
+  };
 
   const topbarRight = (
     <>
@@ -268,17 +274,20 @@ export function PraxisCommandWorkbench(props: {
                 <div className="mt-5 grid grid-flow-dense grid-cols-3 gap-3">
                   <ActionButton
                     label="Approve workflow"
-                    onClick={() => router.push(`/decision-center?ticket=${encodeURIComponent(selectedTicket?.ticketId ?? "")}`)}
+                    disabled={!selectedTicket}
+                    onClick={() => openTicket("/decision-center")}
                   />
                   <ActionButton
                     label="Edit & re-rank"
                     tone="ghost"
-                    onClick={() => router.push(`/decision?ticket=${encodeURIComponent(selectedTicket?.ticketId ?? "")}`)}
+                    disabled={!selectedTicket}
+                    onClick={() => openTicket("/decision")}
                   />
                   <ActionButton
                     label="Escalate to responsible team"
                     tone="ghost"
-                    onClick={() => router.push(`/executive-readout?ticket=${encodeURIComponent(selectedTicket?.ticketId ?? "")}`)}
+                    disabled={!selectedTicket}
+                    onClick={() => openTicket("/executive-readout")}
                   />
                 </div>
               </div>
@@ -342,8 +351,9 @@ export function PraxisCommandWorkbench(props: {
             </div>
             <button
               type="button"
-              onClick={() => router.push(`/proof/${encodeURIComponent(selectedTicket?.ticketId ?? "command-center")}`)}
-              className="mt-5 inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--praxis-bone)] transition-transform duration-700 hover:translate-x-1"
+              disabled={!selectedTicket}
+              onClick={() => openTicket(`/proof/${encodeURIComponent(selectedTicket?.ticketId ?? "")}`)}
+              className="mt-5 inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--praxis-bone)] transition-transform duration-700 hover:translate-x-1 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Inspect proof surface
               <ArrowRight className="h-4 w-4" />

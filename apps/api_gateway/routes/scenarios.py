@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
 
 from apps.api_gateway.deps import get_db
+from apps.api_gateway.security import require_operator
 from apps.api_gateway.services.scenario_service import ScenarioService
 
 _GET_DB_DEPENDENCY = Depends(get_db)
@@ -38,7 +39,7 @@ def scenario_ontology(scenario_id: str, db=_GET_DB_DEPENDENCY):
     return ontology
 
 
-@router.post("/api/scenarios/{scenario_id}/run")
+@router.post("/api/scenarios/{scenario_id}/run", dependencies=[Depends(require_operator)])
 def run_scenario(
     scenario_id: str,
     auto_approve: bool = Query(False),

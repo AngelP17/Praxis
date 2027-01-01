@@ -1,4 +1,4 @@
-from email.utils import quote
+from urllib.parse import quote
 
 from fastapi import UploadFile
 from sqlalchemy import text
@@ -193,7 +193,8 @@ class AttachmentService:
             "original_name": row["original_name"],
             "mime_type": row["mime_type"],
             "file_data": bytes(row["file_data"]),
-            "content_disposition": f'inline; filename="{quote(row["original_name"])}"',
+            # Headers are latin-1, so the name travels percent-encoded (RFC 5987).
+            "content_disposition": f"inline; filename*=UTF-8''{quote(row['original_name'], safe='')}",
         }
 
     def delete_attachment(self, attachment_id: int, actor: dict[str, str]):

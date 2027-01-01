@@ -8,19 +8,25 @@ import { ProofDiff } from "@/components/praxis/ProofDiff";
 import { ProofJourneyTimeline } from "@/components/praxis/ProofJourneyTimeline";
 import { ProofNarrativeStrip } from "@/components/praxis/ProofNarrativeStrip";
 import { ProofDownloadButton } from "@/components/praxis/ProofDownloadButton";
+import { TicketCaseBoard } from "@/components/praxis/workbench/TicketCaseBoard";
 import { TopbarTitle, WorkbenchShell, GhostAction, PrimaryAction } from "@/components/praxis/workbench/WorkbenchShell";
 import { useProof } from "@/lib/hooks/useProof";
 import { formatCurrency, formatPercent } from "@/lib/praxis-client";
 import { proofStatus } from "@/lib/proof-status";
-import { getActiveCase, hrefWithActiveCase } from "@/lib/active-case";
+import { builtInPackForTicket, getActiveCase, hrefWithActiveCase, queueTicketId } from "@/lib/active-case";
 import { packForRun } from "@/lib/run-pack";
 import { useParams, useSearchParams } from "next/navigation";
 
 export default function ProofDetailPage() {
+  const ticketId = queueTicketId(useSearchParams().get("ticket"));
+  return ticketId ? <TicketCaseBoard ticketId={ticketId} surface="proof" /> : <PackProofPage />;
+}
+
+function PackProofPage() {
   const params = useParams();
   const searchParams = useSearchParams();
   const proofId = (params.proofId as string) ?? "";
-  const packId = packForRun(proofId, searchParams.get("pack"));
+  const packId = packForRun(proofId, searchParams.get("pack") ?? builtInPackForTicket(searchParams.get("ticket")));
   const activeCase = getActiveCase(packId, searchParams.get("scenario"), searchParams.get("ticket"));
   const { proof, verification } = useProof(packId);
   const runId = proof?.run_id ?? proofId;

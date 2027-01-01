@@ -109,6 +109,8 @@ Resolve an incident.
 
 ## Tickets
 
+In production every ticket route needs a bearer token.
+
 ### GET /api/tickets
 List tickets with optional limit filter.
 

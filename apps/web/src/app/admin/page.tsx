@@ -107,7 +107,7 @@ export default function AdminPage() {
     }
   };
 
-  const handleFloppyDiskUser = async (entry: EditableUser) => {
+  const handleSaveUser = async (entry: EditableUser) => {
     try {
       await authApi.updateUser(entry.username, {
         role: entry.role,
@@ -415,10 +415,10 @@ export default function AdminPage() {
                     <div className="flex gap-2">
                       <button
                         type="button"
-                        onClick={() => handleFloppyDiskUser(entry)}
+                        onClick={() => handleSaveUser(entry)}
                         className="rounded-full border border-zinc-700 bg-black/30 px-3 py-2 text-xs font-medium text-zinc-200 transition hover:border-zinc-500 hover:scale-[1.01] duration-500"
                       >
-                        FloppyDisk
+                        Save
                       </button>
                       {entry.username !== "admin" ? (
                         <button

@@ -10,17 +10,23 @@ from apps.api_gateway.schemas.management import (
     TicketUpdateRequest,
 )
 from apps.api_gateway.schemas.ticket import TicketDetailResponse, TicketResponse
-from apps.api_gateway.security import require_ticket_write
+from apps.api_gateway.security import require_signed_in, require_ticket_write
 from apps.api_gateway.services.ticket_service import TicketService
 
 _GET_DB_DEPENDENCY = Depends(get_db)
 _REQUIRE_TICKET_WRITE_DEPENDENCY = Depends(require_ticket_write)
+_REQUIRE_SIGNED_IN = [Depends(require_signed_in)]
 
 router = APIRouter()
 
 
-@router.get("/", response_model=list[TicketResponse], include_in_schema=False)
-@router.get("", response_model=list[TicketResponse])
+@router.get(
+    "/",
+    response_model=list[TicketResponse],
+    include_in_schema=False,
+    dependencies=_REQUIRE_SIGNED_IN,
+)
+@router.get("", response_model=list[TicketResponse], dependencies=_REQUIRE_SIGNED_IN)
 def list_tickets(
     status: str | None = Query(None),
     priority: str | None = Query(None),
@@ -43,7 +49,7 @@ def list_tickets(
     )
 
 
-@router.get("/{ticket_id}", response_model=TicketDetailResponse)
+@router.get("/{ticket_id}", response_model=TicketDetailResponse, dependencies=_REQUIRE_SIGNED_IN)
 def get_ticket(ticket_id: str, db: Session = _GET_DB_DEPENDENCY):
     service = TicketService(db)
     ticket = service.get_ticket_detail(ticket_id)
@@ -52,7 +58,7 @@ def get_ticket(ticket_id: str, db: Session = _GET_DB_DEPENDENCY):
     return ticket
 
 
-@router.get("/{ticket_id}/events")
+@router.get("/{ticket_id}/events", dependencies=_REQUIRE_SIGNED_IN)
 def get_ticket_events(ticket_id: str, db: Session = _GET_DB_DEPENDENCY):
     service = TicketService(db)
     return service.get_ticket_events(ticket_id)

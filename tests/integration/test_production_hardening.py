@@ -70,6 +70,43 @@ class TestProductionGatedAuth:
         assert response.status_code == 401
 
 
+def _token(client, username):
+    login = client.post("/api/auth/login", json={"username": username, "password": username})
+    assert login.status_code == 200
+    return {"Authorization": f"Bearer {login.json()['access_token']}"}
+
+
+class TestTicketReadsAndScenarioRuns:
+    """Ticket reads and scenario runs require sign-in in production, like their neighbours."""
+
+    READS = ("/api/tickets", "/api/tickets/", "/api/tickets/IT-1", "/api/tickets/IT-1/events")
+    RUN = "/api/scenarios/printer-offline/run"
+
+    @pytest.mark.parametrize("path", READS)
+    def test_ticket_reads_require_sign_in_in_production(self, client, monkeypatch, path):
+        monkeypatch.setattr(settings, "ENV", "production")
+        assert client.get(path).status_code == 401
+        assert client.get(path, headers={"Authorization": "Bearer no"}).status_code == 401
+
+    @pytest.mark.parametrize("username", ["viewer", "operator", "admin"])
+    def test_every_role_still_reads_tickets(self, client, monkeypatch, username):
+        headers = _token(client, username)
+        monkeypatch.setattr(settings, "ENV", "production")
+        assert client.get("/api/tickets", headers=headers).status_code == 200
+        assert client.get("/api/tickets/IT-1/events", headers=headers).status_code == 200
+
+    def test_scenario_runs_need_an_operator_in_production(self, client, monkeypatch):
+        viewer, operator = _token(client, "viewer"), _token(client, "operator")
+        monkeypatch.setattr(settings, "ENV", "production")
+        assert client.post(self.RUN).status_code == 401
+        assert client.post(self.RUN, headers=viewer).status_code == 403
+        assert client.post(self.RUN, headers=operator).status_code == 200
+
+    def test_both_stay_open_in_development(self, client):
+        assert client.get("/api/tickets").status_code == 200
+        assert client.post(self.RUN).status_code == 200
+
+
 class TestCredentialBootGuard:
     def test_blocks_shipped_demo_credentials_in_production(self, monkeypatch):
         monkeypatch.setattr(settings, "ENV", "production")

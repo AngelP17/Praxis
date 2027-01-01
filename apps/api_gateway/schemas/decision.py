@@ -42,6 +42,7 @@ class DecisionResponse(BaseModel):
     uncertainty_penalty: float | None = None
     root_cause_hypothesis: str
     confidence_score: float
+    risk_level: str | None = None
     decision_ts: datetime
     recommendations: list[RecommendationResponse] = Field(default_factory=list)
     explanation: DecisionExplanationResponse | None = None

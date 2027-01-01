@@ -71,7 +71,7 @@ Praxis currently has two verified release modes and one functional-enough backen
 
 - **Frontend-only public demo**: verified. Deploy the Next.js app with `NEXT_PUBLIC_DEMO_MODE=1` and the flagship surfaces run on labeled sample data. Nothing is replayed, verified or probed in this mode, and the pages say so. This is the recommended public showcase path.
 - **Local FieldLab proof**: verified. Run `make praxis-proof` after `make praxis-fieldlab-up` to produce a deterministic, auditable proof artifact. This is the recommended technical credibility path.
-- **Docker Compose self-hosted**: functional. CI boots it, signs in, records a decision on Postgres and replays it to the same hash. An earlier proof is recorded in `docs/verification/2026-05-19-docker-compose-production-proof.md`. The repo ships `docker-compose.yml` + `docker-compose.prod.yml` for running the full backend stack. The API gateway enforces production safety at boot, and `.github/workflows/ci.yml` includes a Compose production-proof job. See [Deployment Guide](docs/architecture/deployment-guide.md) for setup steps, and [Public Launch Checklist](docs/release/public-launch-checklist.md) for remaining hardening items.
+- **Docker Compose self-hosted**: functional, with [known gaps](#known-gaps-when-self-hosted). CI boots it, signs in, records a decision on Postgres and replays it to the same hash. An earlier proof is recorded in `docs/verification/2026-05-19-docker-compose-production-proof.md`. The repo ships `docker-compose.yml` + `docker-compose.prod.yml` for running the full backend stack. The API gateway enforces production safety at boot, and `.github/workflows/ci.yml` includes a Compose production-proof job. See [Deployment Guide](docs/architecture/deployment-guide.md) for setup steps, and [Public Launch Checklist](docs/release/public-launch-checklist.md) for remaining hardening items.
 
 Before a real public production launch:
 
@@ -507,7 +507,7 @@ The Docker Compose self-hosted path is the recommended backend deployment target
 
 | Path | Config file | Status |
 |---|---|---|
-| **VPS / Docker Compose** (recommended) | [`docker-compose.prod.yml`](docker-compose.prod.yml) | Functional, green PR-run CI proof |
+| **VPS / Docker Compose** (recommended) | [`docker-compose.prod.yml`](docker-compose.prod.yml) | Works for tickets, events, decisions and proofs, with [known gaps](#known-gaps-when-self-hosted). CI boots it on every pull request |
 | Fly.io | [`fly.toml`](fly.toml) | Secondary reference |
 | Railway | [`railway.toml`](railway.toml) | Secondary reference |
 
@@ -531,6 +531,23 @@ Quick start for the recommended Docker Compose path:
 On the server itself, open `http://localhost:3000`. From any other computer, open the server's own address through a reverse proxy with HTTPS, such as Caddy or Nginx, because port 3000 is plain HTTP and your password goes through it. Sign in with one of your accounts. Port 3000 is the only one published. The web app reaches the gateway inside the Docker network, so this path needs no `NEXT_PUBLIC_API_URL`.
 
 Full instructions for all three paths: [docs/architecture/deployment-guide.md](docs/architecture/deployment-guide.md)
+
+#### Known gaps when self-hosted
+
+Signing in, tickets with comments and files, event ingestion, decisions, replays, proof runs, the platform page and the reports download work. CI covers the sign-in, a recorded decision, its replay and a proof run for every scenario on each pull request. The rest was checked by hand on a fresh stack: [what was run](docs/verification/2027-01-01-self-hosted-pass.md).
+
+These parts don't work yet:
+
+- **Accounts:** users and passwords changed on the Admin page are lost when the gateway container is rebuilt, which every update does. Change `users.json` instead.
+- **Incidents:** they open, but Resolve, the timeline and the audit export fail.
+- **Approvals:** an approved or rejected decision still shows as pending. The approval is stored, and other systems hear of it only if you set up EventBridge.
+- **Recommendations page:** Accept and Reject are not recorded.
+- **Viewer accounts:** they can read tickets, but most other pages show as unavailable.
+- **Live updates:** pages don't refresh by themselves. Press Refresh.
+- **Sign-in:** it lasts 30 minutes. After that, saving fails until you sign in again.
+- **Times:** comments and files show no time, and other times are in UTC.
+- **Proof runs:** they are kept in memory and disappear when the gateway restarts.
+- **Phones:** the ticket form is cut off on a narrow screen.
 
 ---
 
