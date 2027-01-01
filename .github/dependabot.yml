@@ -6,6 +6,16 @@ updates:
     schedule:
       interval: "monthly"
     open-pull-requests-limit: 3
+    # One pull request for all minor and patch updates. Packages that have to match,
+    # like react and react-dom or tailwindcss and its PostCSS plugin, move together.
+    groups:
+      npm:
+        patterns: ["*"]
+    # A new major version is a separate decision, such as Node types past the Node 22
+    # that CI and apps/web/Dockerfile run. Security updates still open.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   # Enable version updates for Python dependencies at the monorepo root
   - package-ecosystem: "pip"
@@ -17,6 +27,21 @@ updates:
     groups:
       python:
         patterns: ["*"]
+    # Dependabot moves each pin in requirements/base.txt to its newest version without
+    # checking the others. Another locked package needs an exact version of each of
+    # these, so moving one alone can't install:
+    #   celery needs one python-dateutil, kombu one vine, pydantic one pydantic-core.
+    # `make lock` moves them together. The update types are listed because GitHub only
+    # promises that security updates still open when they are.
+    ignore:
+      - dependency-name: "python-dateutil"
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
+      - dependency-name: "vine"
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
+      - dependency-name: "pydantic"
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
+      - dependency-name: "pydantic-core"
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
 
   # Enable version updates for Astraea Core package
   - package-ecosystem: "pip"
@@ -38,6 +63,10 @@ updates:
     schedule:
       interval: "monthly"
     open-pull-requests-limit: 2
+    # CodeQL's steps stop when init and analyze are different versions, so they move together.
+    groups:
+      codeql:
+        patterns: ["github/codeql-action/*"]
 
   # Keep the pinned Docker base images current
   - package-ecosystem: "docker"

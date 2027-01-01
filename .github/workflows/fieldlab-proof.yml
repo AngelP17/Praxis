@@ -18,7 +18,7 @@ jobs:
           python-version: "3.12"
       - name: Install dependencies
         run: |
-          pip install --require-hashes -r requirements/base.txt -r requirements/ci-tools.txt
+          pip install --require-hashes -r requirements/base.txt
           pip install --no-deps --no-build-isolation -e . -e packages/astraea-core -e packages/domain -e packages/pipelines
       - name: Verify Docker is available
         run: docker info > /dev/null 2>&1 || (echo "Docker is not available" && exit 1)

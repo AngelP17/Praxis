@@ -20,12 +20,22 @@ jobs:
           python-version: "3.12"
       - name: Install dependencies
         run: |
-          pip install --require-hashes -r requirements/base.txt -r requirements/ci-tools.txt
+          pip install --require-hashes -r requirements/base.txt
           pip install --no-deps --no-build-isolation -e . -e packages/astraea-core -e packages/domain -e packages/pipelines
+      # Dependabot updates base.txt without ci-tools.txt, so packages that are in both can
+      # differ. The tools get their own environment and the tests keep base.txt's versions.
+      - name: Install the audit tool on its own
+        run: |
+          python -m venv "$RUNNER_TEMP/ci-tools"
+          "$RUNNER_TEMP/ci-tools/bin/pip" install --require-hashes -r requirements/ci-tools.txt
       - name: Run Python unit and integration tests
         run: pytest tests/unit tests/integration tests/praxis -v
       - name: Audit Python dependencies
-        run: pip-audit --progress-spinner off
+        run: |
+          for lock in requirements/base.txt requirements/ci-tools.txt; do
+            echo "$lock"
+            "$RUNNER_TEMP/ci-tools/bin/pip-audit" --progress-spinner off --require-hashes --disable-pip -r "$lock"
+          done
       - name: Run Ruff lint
         run: ruff check apps packages services
       - name: Validate all solution packs
