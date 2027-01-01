@@ -8,7 +8,7 @@ export const DEMO_PACK_IDS = [
 /**
  * Pack a run belongs to. `queryPack` is the page's `?pack=` value and wins.
  * Demo and proof run ids contain the pack id, with `-` or `_`. Live run ids
- * (`flr_<hex>`) do not, so a link to a live run has to pass `?pack=`.
+ * (`fieldlab_run_<hex>`) do not, so a link to a live run has to pass `?pack=`.
  */
 export function packForRun(runId: string, queryPack?: string | null): string {
   const id = runId.replaceAll("_", "-");
